@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>7강: 생각하는 몬스터: 상태 머신(FSM) 적군 AI | 나만의 웹 아케이드 게임 만들기</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Pretendard & JetBrains Mono Fonts -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen bg-slate-50 flex flex-col font-sans text-slate-800 antialiased selection:bg-violet-500 selection:text-white">
+
+  <!-- ======================================================================= -->
+  <!-- [상단 고정 풀 너비 GNB 헤더] 1강 최신 표준 (w-full px-4 sm:px-6 lg:px-8)   -->
+  <!-- ======================================================================= -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 h-16 flex-none">
+    <div class="w-full px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-4">
+
+      <!-- 1. [좌측]: 브랜드 로고 & 강의 타이틀 -->
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="../../index.html" class="w-9 h-9 rounded-xl bg-gradient-to-tr from-violet-600 to-cyan-500 text-white flex items-center justify-center shrink-0 shadow-sm hover:opacity-90 transition-opacity" title="게임 트랙 홈으로 이동">
+          <i data-lucide="gamepad-2" class="w-5 h-5"></i>
+        </a>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-sm text-slate-500 font-medium truncate">VS Code + Kilo 12강</span>
+            <span class="text-slate-300">/</span>
+            <span class="text-sm font-bold text-slate-900 truncate">7강: 생각하는 몬스터: 상태 머신(FSM) 적군 AI</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. [우측]: 4단계 스테이지 스위처 버튼 그룹 (20px 정원형 배지) -->
+      <nav class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" role="tablist">
+        <button
+          type="button"
+          id="btn-stage1"
+          onclick="switchStage('stage1')"
+          role="tab"
+          aria-selected="true"
+          class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all bg-white text-indigo-700 shadow-sm cursor-pointer"
+        >
+          <span class="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold">1</span>
+          <span>미션 &amp; 원리</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-stage2"
+          onclick="switchStage('stage2')"
+          role="tab"
+          aria-selected="false"
+          class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer"
+        >
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">2</span>
+          <span>몬스터 FSM 실습</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-stage3"
+          onclick="switchStage('stage3')"
+          role="tab"
+          aria-selected="false"
+          class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer"
+        >
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">3</span>
+          <span>실전 Kilo 퀘스트</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-stage4"
+          onclick="switchStage('stage4')"
+          role="tab"
+          aria-selected="false"
+          class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer"
+        >
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">4</span>
+          <span>자가 점검</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-all"
+          onclick="switchStage('all')"
+          role="tab"
+          aria-selected="false"
+          class="px-3 py-1.5 rounded-lg text-sm font-bold text-slate-500 hover:text-slate-800 transition-all cursor-pointer ml-1"
+        >
+          전체 보기
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- [모바일 전용 스테이지 탭 바 (md:hidden)] -->
+  <nav class="md:hidden flex items-center justify-around gap-1 px-3 py-2 bg-white border-b border-slate-200 sticky top-16 z-30 overflow-x-auto" aria-label="모바일 단계 선택">
+    <button type="button" onclick="switchStage('stage1')" id="m-btn-stage1" class="px-2.5 py-1 rounded-lg text-sm font-bold text-indigo-700 bg-indigo-50 whitespace-nowrap">1. 미션&amp;원리</button>
+    <button type="button" onclick="switchStage('stage2')" id="m-btn-stage2" class="px-2.5 py-1 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap">2. 몬스터 FSM</button>
+    <button type="button" onclick="switchStage('stage3')" id="m-btn-stage3" class="px-2.5 py-1 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap">3. Kilo 퀘스트</button>
+    <button type="button" onclick="switchStage('stage4')" id="m-btn-stage4" class="px-2.5 py-1 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap">4. 자가 점검</button>
+    <button type="button" onclick="switchStage('all')" id="m-btn-all" class="px-2 py-1 rounded-lg text-sm font-bold text-slate-500 whitespace-nowrap">전체</button>
+  </nav>
+
+  <!-- ======================================================================= -->
+  <!-- [단일 컨테이너 몰입형 워크스페이스] max-w-4xl mx-auto                      -->
+  <!-- ======================================================================= -->
+  <main class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 space-y-10 flex-1">
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 01: 퀘스트 미션 브리핑 & 핵심 개념 원리                           -->
+    <!-- ===================================================================== -->
+    <section id="stage-content-1" class="space-y-8" aria-labelledby="stage-1-title">
+
+      <article class="bg-gradient-to-br from-cyan-950 via-slate-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-6 border border-cyan-500/20">
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold bg-cyan-500/30 text-cyan-200 border border-cyan-400/30">
+              <i data-lucide="ghost" class="w-4 h-4 text-cyan-300"></i>
+              시즌 2 시작 · 7강 · 자율 게임 AI
+            </span>
+            <span class="text-sm font-semibold text-slate-300">
+              Finite State Machine (FSM) + @js/enemy.js
+            </span>
+          </div>
+          <h2 id="stage-1-title" class="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight leading-snug">
+            생각하는 몬스터! 상태 머신(FSM) 적군 AI 만들기 👾
+          </h2>
+          <p class="text-sm text-slate-300 leading-relaxed max-w-3xl">
+            시즌 2에 오신 것을 환영합니다! 이제 가만히 서 있는 가시 함정 대신, 플레이어를 보면 달려들고 체력이 떨어지면 도망치는 살아있는 몬스터를 만듭니다.
+            게임 AI의 교과서인 <strong>유한 상태 머신(FSM)</strong>을 <span class="font-mono text-cyan-300">js/enemy.js</span>에 구현해 봅시다!
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
+            <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center">
+              <i data-lucide="footprints" class="w-4 h-4"></i>
+            </div>
+            <h4 class="text-base font-bold text-white">😴 순찰 (PATROL)</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              플레이어가 멀리 있을 때는 정해진 구역을 천천히 오가며 순찰하기
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
+            <div class="w-8 h-8 rounded-lg bg-rose-500/20 text-rose-300 flex items-center justify-center">
+              <i data-lucide="flame" class="w-4 h-4"></i>
+            </div>
+            <h4 class="text-base font-bold text-white">😡 추격 (CHASE)</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              감지 반경 안에 플레이어가 들어오면 눈이 빨개지며 빠르게 쫓아오기
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
+            <div class="w-8 h-8 rounded-lg bg-violet-500/20 text-violet-300 flex items-center justify-center">
+              <i data-lucide="wind" class="w-4 h-4"></i>
+            </div>
+            <h4 class="text-base font-bold text-white">😱 도망 (FLEE)</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              체력이 30% 이하로 떨어지면 반대 방향으로 필사적으로 도망치기
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-6">
+        <div class="space-y-1">
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="layers" class="w-5 h-5 text-indigo-600"></i>
+            <span>🧠 몬스터에게 두뇌를 심어주는 3가지 원리</span>
+          </h3>
+          <p class="text-sm text-slate-500 leading-relaxed">
+            복잡해 보이는 게임 속 적군 AI도 사실 "현재 감정 상태 1개"와 "상태를 바꾸는 조건"의 조합입니다.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div class="flex items-center gap-2 text-indigo-600">
+              <i data-lucide="cpu" class="w-5 h-5"></i>
+              <h4 class="text-base font-bold text-slate-900">유한 상태 머신 (FSM)</h4>
+            </div>
+            <p class="text-sm text-slate-700 font-medium">
+              🧸 <strong>어린이 비유:</strong> 신호등이 한 번에 빨강·초록·노랑 중 딱 1개만 켜지듯, 몬스터도 한 번에 딱 1가지 기분 상태만 가집니다!
+            </p>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              🎓 <strong>개발자 원리:</strong> <span class="font-mono text-indigo-700">switch (this.state)</span>로 상태별 행동을 깔끔하게 분리합니다.
+            </p>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div class="flex items-center gap-2 text-indigo-600">
+              <i data-lucide="radar" class="w-5 h-5"></i>
+              <h4 class="text-base font-bold text-slate-900">거리 감지 (Math.hypot)</h4>
+            </div>
+            <p class="text-sm text-slate-700 font-medium">
+              🧸 <strong>어린이 비유:</strong> 몬스터와 나 사이의 줄자 길이를 매 순간 재어, 160px 안으로 들어오면 "찾았다!" 반응하기!
+            </p>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              🎓 <strong>개발자 원리:</strong> <span class="font-mono text-indigo-700">Math.hypot(px - ex, py - ey)</span> 피타고라스 정리로 직선 거리를 구합니다.
+            </p>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div class="flex items-center gap-2 text-indigo-600">
+              <i data-lucide="file-plus" class="w-5 h-5"></i>
+              <h4 class="text-base font-bold text-slate-900">모듈 확장 (enemy.js)</h4>
+            </div>
+            <p class="text-sm text-slate-700 font-medium">
+              🧸 <strong>어린이 비유:</strong> 2강에서 옷장을 잘 정리해 둔 덕분에, 오늘은 새 서랍(enemy.js)만 하나 쏙 끼워 넣으면 끝!
+            </p>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              🎓 <strong>개발자 원리:</strong> 기존 <span class="font-mono text-indigo-700">player.js</span>를 건드리지 않고 적군 클래스를 독립 모듈로 추가합니다.
+            </p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 flex items-start gap-3 text-indigo-900">
+          <i data-lucide="lightbulb" class="w-5 h-5 text-indigo-600 shrink-0 mt-0.5"></i>
+          <div class="text-sm leading-relaxed">
+            <strong class="font-bold">주니어 개발자 제7원칙:</strong> "몬스터가 순찰하다가 추격하고 도망가는 모습을 플레이어가 눈으로 바로 알 수 있게 색상이나 이모지(😴/😡/😱)로 상태를 표현해 주세요!"
+          </div>
+        </div>
+      </article>
+
+      <div class="flex items-center justify-end pt-2">
+        <button
+          type="button"
+          onclick="switchStage('stage2')"
+          class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold transition-all shadow-md flex items-center gap-2 cursor-pointer"
+        >
+          <span>다음: 2단계 몬스터 FSM 실습</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 02: 실시간 몬스터 FSM 상태 머신 시뮬레이터                        -->
+    <!-- ===================================================================== -->
+    <section id="stage-content-2" class="space-y-8 hidden" aria-labelledby="stage-2-title">
+
+      <article class="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-6 border border-slate-800">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <i data-lucide="ghost" class="w-5 h-5 text-cyan-400"></i>
+              <h3 id="stage-2-title" class="text-base sm:text-lg font-bold text-white">몬스터 FSM 상태 머신 시뮬레이터</h3>
+            </div>
+            <p class="text-sm text-slate-400">
+              키보드 <strong>방향키(←↑↓→)</strong>로 파란 플레이어를 움직여 몬스터의 감지 원에 다가가거나, 아래 버튼으로 몬스터 HP를 깎아보세요!
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="resetFsmArena()"
+            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-bold border border-slate-700 flex items-center gap-1.5 cursor-pointer"
+          >
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span>초기화</span>
+          </button>
+        </div>
+
+        <!-- FSM 텔레메트리 HUD -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+          <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700/80 flex items-center justify-between">
+            <span class="text-slate-400 font-semibold">현재 몬스터 상태</span>
+            <span id="stat-fsm-state" class="font-mono font-extrabold text-emerald-400">😴 PATROL</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700/80 flex items-center justify-between">
+            <span class="text-slate-400 font-semibold">플레이어와의 거리</span>
+            <span id="stat-fsm-dist" class="font-mono font-extrabold text-cyan-400">0 px</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700/80 flex items-center justify-between">
+            <span class="text-slate-400 font-semibold">몬스터 체력 (HP)</span>
+            <span id="stat-fsm-hp" class="font-mono font-extrabold text-amber-400">100 / 100</span>
+          </div>
+        </div>
+
+        <!-- 캔버스 -->
+        <div class="relative w-full aspect-[16/9] bg-slate-950 rounded-2xl border-2 border-slate-700 overflow-hidden shadow-2xl">
+          <canvas id="fsmCanvas" class="w-full h-full block"></canvas>
+        </div>
+
+        <!-- 조작 & 몬스터 공격 버튼 -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onmousedown="setMove('left', true)" onmouseup="setMove('left', false)" onmouseleave="setMove('left', false)" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 cursor-pointer">←</button>
+            <button type="button" onmousedown="setMove('up', true)" onmouseup="setMove('up', false)" onmouseleave="setMove('up', false)" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 cursor-pointer">↑</button>
+            <button type="button" onmousedown="setMove('down', true)" onmouseup="setMove('down', false)" onmouseleave="setMove('down', false)" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 cursor-pointer">↓</button>
+            <button type="button" onmousedown="setMove('right', true)" onmouseup="setMove('right', false)" onmouseleave="setMove('right', false)" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 cursor-pointer">→</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              id="btn-damage-enemy"
+              onclick="damageEnemy()"
+              class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm transition-all flex items-center gap-1.5 cursor-pointer"
+            >
+              <i data-lucide="zap" class="w-4 h-4"></i>
+              <span>⚡ 몬스터 HP 40 깎기</span>
+            </button>
+            <button
+              type="button"
+              onclick="healEnemy()"
+              class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition-all cursor-pointer"
+            >
+              💚 HP 회복
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <div class="flex items-center justify-between pt-2">
+        <button
+          type="button"
+          onclick="switchStage('stage1')"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전: 1단계 미션 &amp; 원리</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="switchStage('stage3')"
+          class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold transition-all shadow-md flex items-center gap-2 cursor-pointer"
+        >
+          <span>다음: 3단계 실전 Kilo 퀘스트</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 03: 실전! VS Code + Kilo Code 5대 퀘스트                        -->
+    <!-- ===================================================================== -->
+    <section id="stage-content-3" class="space-y-8 hidden" aria-labelledby="stage-3-title">
+
+      <div class="space-y-1">
+        <div class="flex items-center gap-2 text-indigo-600">
+          <i data-lucide="terminal" class="w-5 h-5"></i>
+          <span class="text-sm font-extrabold uppercase tracking-wider">STAGE 03 · 실전 VS CODE + KILO 5대 퀘스트</span>
+        </div>
+        <h3 id="stage-3-title" class="text-base sm:text-lg font-bold text-slate-900">
+          Architect 모드로 enemy.js를 설계하고, 지능형 몬스터를 소환하세요!
+        </h3>
+      </div>
+
+      <!-- STEP 0 -->
+      <article class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-2xl border border-indigo-500/30 p-6 sm:p-7 shadow-md space-y-3">
+        <div class="flex items-center gap-2 text-cyan-300">
+          <i data-lucide="compass" class="w-5 h-5"></i>
+          <h4 class="text-base font-bold text-white">STEP 0. 시즌 2 첫 번째 설계: Architect 모드로 시작하기</h4>
+        </div>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          시즌 1에서 완성한 프로젝트 폴더를 열고, QUEST 01에서는 Kilo 모드를 <strong>Architect</strong>로 설정해 <span class="font-mono text-white">js/enemy.js</span> 설계도부터 먼저 확인합니다.
+        </p>
+      </article>
+
+      <div class="space-y-6">
+
+        <!-- QUEST 01 -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-violet-100 text-violet-700 font-mono text-sm font-extrabold">Architect 모드</span>
+              <div>
+                <h4 class="text-base font-bold text-slate-900">QUEST 01. js/enemy.js FSM 몬스터 설계하기</h4>
+                <span class="text-sm font-mono text-indigo-600 font-bold block">PATROL / CHASE / FLEE 상태 전이 계획</span>
+              </div>
+            </div>
+            <button type="button" onclick="copyPromptText(this, 'prompt-text-1')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>프롬프트 복사</span>
+            </button>
+          </div>
+          <div id="prompt-text-1" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Architect]
+
+[Goal]:
+@SPEC.md 와 @js/main.js 를 읽고, 새 파일 js/enemy.js 에 3가지 상태(PATROL, CHASE, FLEE)를 가진 Enemy 클래스를 추가하는 설계도를 작성해 줘.
+
+[Condition]:
+1. 아직 코드는 만들지 말고, 상태가 바뀌는 거리 기준(예: 180px)과 체력 기준(30% 이하)을 정리해 줘.
+2. 기존 점프런 게임의 발판·충돌과 어떻게 어울릴지 간단히 제안해 줘.</div>
+        </article>
+
+        <!-- QUEST 02 -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 font-mono text-sm font-extrabold">Code 모드</span>
+              <div>
+                <h4 class="text-base font-bold text-slate-900">QUEST 02. js/enemy.js 생성 &amp; 3단계 FSM 구현하기</h4>
+                <span class="text-sm font-mono text-indigo-600 font-bold block">switch (this.state) 기반 상태 머신</span>
+              </div>
+            </div>
+            <button type="button" onclick="copyPromptText(this, 'prompt-text-2')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>프롬프트 복사</span>
+            </button>
+          </div>
+          <div id="prompt-text-2" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+
+[Goal]:
+js/enemy.js 파일을 새로 만들어서 Enemy 클래스를 export 해줘.
+
+[Condition]:
+1. state 속성은 'PATROL', 'CHASE', 'FLEE' 중 하나를 가지며, hp(기본 100)와 maxHp 속성을 포함해 줘.
+2. update(player, canvasWidth)에서 Math.hypot로 플레이어와의 거리를 계산해 상태를 전환하고, switch (this.state)로 이동 로직을 구현해 줘.
+3. draw(ctx)에서는 상태에 따라 몬스터 색상을 다르게(초록/빨강/보라) 그리고 위에 상태 텍스트를 띄워 줘.
+4. .kilorules 규칙에 따라 친절한 한국어 주석을 달아줘.</div>
+        </article>
+
+        <!-- QUEST 03 -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 font-mono text-sm font-extrabold">Code 모드</span>
+              <div>
+                <h4 class="text-base font-bold text-slate-900">QUEST 03. @js/main.js 에 몬스터 소환 &amp; 반격 연동하기</h4>
+                <span class="text-sm font-mono text-indigo-600 font-bold block">기존 MVP와 몬스터 AI 결합</span>
+              </div>
+            </div>
+            <button type="button" onclick="copyPromptText(this, 'prompt-text-3')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>프롬프트 복사</span>
+            </button>
+          </div>
+          <div id="prompt-text-3" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+
+[Goal]:
+@js/main.js 에서 @js/enemy.js 를 import 해서 게임 화면에 FSM 몬스터 1마리를 등장시켜 줘.
+
+[Condition]:
+1. 플레이어가 위에서 몬스터를 밟거나(vy > 0) 공격 키(F키)를 누르면 몬스터 hp가 40 깎이게 해줘.
+2. 몬스터 hp가 30 이하로 내려가면 FLEE 상태로 변해 도망가는지 테스트할 수 있게 해줘.
+3. 기존 시즌 1의 코인·발판·사운드 기능은 그대로 유지해야 해.</div>
+        </article>
+
+        <!-- QUEST 04 -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-cyan-100 text-cyan-800 font-mono text-sm font-extrabold">Ask 모드</span>
+              <div>
+                <h4 class="text-base font-bold text-slate-900">QUEST 04. FSM 패턴이 왜 게임 AI에 필수인지 물어보기</h4>
+                <span class="text-sm font-mono text-indigo-600 font-bold block">AI 설계 원리 복습</span>
+              </div>
+            </div>
+            <button type="button" onclick="copyPromptText(this, 'prompt-text-4')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>프롬프트 복사</span>
+            </button>
+          </div>
+          <div id="prompt-text-4" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Ask]
+
+[Goal]:
+@js/enemy.js 처럼 상태 머신(FSM)으로 코드를 짜면, 그냥 if/else를 마구 섞어 쓸 때보다 어떤 점이 좋은지 2가지로 설명해 줘.
+그리고 만약 '공격(ATTACK)' 상태를 4번째로 추가하려면 어디를 고치면 되는지 알려줘!</div>
+        </article>
+
+        <!-- QUEST 05 -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-mono text-sm font-extrabold">문서 동기화</span>
+              <div>
+                <h4 class="text-base font-bold text-slate-900">QUEST 05. @SPEC.md 에 7강 완료 및 enemy.js 기록하기</h4>
+                <span class="text-sm font-mono text-indigo-600 font-bold block">설계도 업데이트</span>
+              </div>
+            </div>
+            <button type="button" onclick="copyPromptText(this, 'prompt-text-5')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>프롬프트 복사</span>
+            </button>
+          </div>
+          <div id="prompt-text-5" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+
+[Goal]:
+@SPEC.md 에 7강(FSM 몬스터 AI 구현 완료)과 새 모듈 @js/enemy.js 를 추가해 줘.</div>
+        </article>
+
+      </div>
+
+      <div class="flex items-center justify-between pt-2">
+        <button
+          type="button"
+          onclick="switchStage('stage2')"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전: 2단계 몬스터 FSM 실습</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="switchStage('stage4')"
+          class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold transition-all shadow-md flex items-center gap-2 cursor-pointer"
+        >
+          <span>다음: 4단계 점검 &amp; 언락</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 04: 전문 용어 돋보기 & 자가 점검 체크리스트                       -->
+    <!-- ===================================================================== -->
+    <section id="stage-content-4" class="space-y-6 hidden" aria-labelledby="stage-4-title">
+
+      <article class="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-6 border border-slate-800">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 text-cyan-400">
+            <i data-lucide="search" class="w-4 h-4"></i>
+            <h3 id="stage-4-title" class="text-base sm:text-lg font-bold text-white">🔍 주니어 개발자를 위한 전문 용어 돋보기</h3>
+          </div>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            오늘 7강에서 몬스터 AI를 설계하며 배운 핵심 알고리즘 용어를 정리합니다.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-800/90 border border-slate-700/80 space-y-2">
+            <div>
+              <h4 class="text-base font-bold text-white tracking-wide">🤖 유한 상태 머신</h4>
+              <span class="text-sm font-mono text-slate-400 block pl-5.5">FSM (Finite State Machine)</span>
+            </div>
+            <p class="text-sm text-cyan-300 font-medium">
+              🧸 <strong>어린이 비유:</strong> 정해진 몇 가지 기분 상태 중 딱 1개만 유지하다가, 조건이 맞으면 다른 상태로 갈아타는 두뇌 설계도!
+            </p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              🎓 <strong>개발자 정의:</strong> 유한한 개수의 상태와 상태 간 전이 규칙으로 객체의 행동을 제어하는 수학적 모델.
+            </p>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-800/90 border border-slate-700/80 space-y-2">
+            <div>
+              <h4 class="text-base font-bold text-white tracking-wide">🔄 상태 전이</h4>
+              <span class="text-sm font-mono text-slate-400 block pl-5.5">State Transition</span>
+            </div>
+            <p class="text-sm text-cyan-300 font-medium">
+              🧸 <strong>어린이 비유:</strong> 평화롭게 순찰하던 몬스터가 플레이어를 보고 "순찰 → 추격"으로 모드를 바꾸는 순간!
+            </p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              🎓 <strong>개발자 정의:</strong> 특정 이벤트나 조건(거리, 체력 등)이 충족될 때 현재 상태에서 다음 상태로 변경되는 과정.
+            </p>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-800/90 border border-slate-700/80 space-y-2">
+            <div>
+              <h4 class="text-base font-bold text-white tracking-wide">📡 감지 반경</h4>
+              <span class="text-sm font-mono text-slate-400 block pl-5.5">Detection Radius</span>
+            </div>
+            <p class="text-sm text-cyan-300 font-medium">
+              🧸 <strong>어린이 비유:</strong> 몬스터 주변에 펼쳐진 투명 레이더 원! 이 안에 들어가면 몬스터가 나를 알아챕니다.
+            </p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              🎓 <strong>개발자 정의:</strong> AI 에이전트가 대상의 존재를 인식하고 반응하기 시작하는 임계 거리 범위.
+            </p>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-800/90 border border-slate-700/80 space-y-2">
+            <div>
+              <h4 class="text-base font-bold text-white tracking-wide">📏 유클리드 거리</h4>
+              <span class="text-sm font-mono text-slate-400 block pl-5.5">Euclidean Distance (Math.hypot)</span>
+            </div>
+            <p class="text-sm text-cyan-300 font-medium">
+              🧸 <strong>어린이 비유:</strong> 두 점 사이를 자로 잰 것처럼 가장 짧은 직선 거리를 구하는 피타고라스 마법 공식!
+            </p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              🎓 <strong>개발자 정의:</strong> 2차원 좌표 평면에서 두 점 사이의 직선 거리를 √(dx² + dy²)로 계산하는 표준 거리 측정법.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 체크리스트 -->
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="check-square" class="w-5 h-5 text-emerald-600"></i>
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">자가 점검 체크리스트</h3>
+              <p class="text-sm text-slate-500">오늘 배운 6가지 몬스터 FSM AI 실습을 모두 완료했는지 점검해 보세요.</p>
+            </div>
+          </div>
+          <span id="checklist-counter" class="text-sm font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+            0 / 6 완료
+          </span>
+        </div>
+
+        <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+          <div id="checklist-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-indigo-600 rounded-full transition-all duration-300 w-0"></div>
+        </div>
+
+        <div class="space-y-2.5">
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-1" onchange="toggleChecklist(1)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">1. Stage 2 시뮬레이터에서 몬스터의 상태가 PATROL → CHASE → FLEE로 변하는 것을 모두 체험했나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-2" onchange="toggleChecklist(2)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">2. Kilo <span class="font-mono text-indigo-600 font-bold">Architect 모드</span>로 <span class="font-mono text-indigo-600 font-bold">js/enemy.js</span> 설계도를 먼저 확인했나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-3" onchange="toggleChecklist(3)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">3. <span class="font-mono text-indigo-600 font-bold">js/enemy.js</span>에 <span class="font-mono text-indigo-600 font-bold">Math.hypot</span> 거리 계산과 상태 머신을 구현했나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-4" onchange="toggleChecklist(4)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">4. <span class="font-mono text-indigo-600 font-bold">@js/main.js</span>에 몬스터를 등장시키고 HP를 깎았을 때 도망가는지 테스트했나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-5" onchange="toggleChecklist(5)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">5. 기존 1~6강 기능(점프, 코인, 사운드)이 망가지지 않았는지 확인했나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-6" onchange="toggleChecklist(6)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">6. <span class="font-mono text-indigo-600 font-bold">@SPEC.md</span>에 7강 완료 및 <span class="font-mono text-indigo-600 font-bold">js/enemy.js</span>를 기록했나요?</span>
+          </label>
+        </div>
+      </article>
+
+      <!-- 완료 카드 -->
+      <article id="completion-card" class="p-6 sm:p-7 rounded-2xl bg-gradient-to-r from-emerald-900 via-slate-900 to-indigo-950 text-white border-2 border-emerald-500/50 shadow-lg space-y-4 hidden animate-pulse">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+            <i data-lucide="award" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h4 class="text-base font-bold text-emerald-300">7강 완주! 스스로 생각하는 FSM 몬스터 AI 완성 🎉</h4>
+            <p class="text-sm text-slate-300">이제 8강에서 몬스터가 벽을 투시하지 못하게 막는 레이캐스팅 시야와 A* 길찾기를 배워 봅시다!</p>
+          </div>
+        </div>
+        <div class="p-4 rounded-xl bg-white/10 backdrop-blur-sm border border-white/10 flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <span class="text-sm text-emerald-300 font-semibold block">다음 학습 코스 잠금 해제</span>
+            <p class="text-sm text-white font-bold">8강: 벽 뒤는 안 보여! 시야 판정 &amp; A* 길찾기 AI</p>
+          </div>
+          <a href="../08-vision-pathfinding/index.html" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-extrabold transition-all shadow-md flex items-center gap-2 cursor-pointer">
+            <span>8강 시작하기</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+      </article>
+
+      <div class="flex items-center justify-between pt-2">
+        <button
+          type="button"
+          onclick="switchStage('stage3')"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전: 3단계 실전 Kilo 퀘스트</span>
+        </button>
+        <button
+          type="button"
+          onclick="window.scrollTo({top: 0, behavior: 'smooth'})"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="arrow-up" class="w-4 h-4"></i>
+          <span>맨 위로</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="mt-auto border-t border-slate-200 bg-white py-6">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-500">
+      <div class="flex items-center gap-2 whitespace-nowrap">
+        <i data-lucide="gamepad-2" class="w-4 h-4 text-violet-600"></i>
+        <span class="font-bold text-slate-700">나만의 웹 아케이드 게임 만들기 (VS Code + Kilo 12강)</span>
+      </div>
+      <span>7강 · 상태 머신(FSM) 적군 AI</span>
+    </div>
+  </footer>
+
+  <script src="../../assets/js/game-app.js"></script>
+  <script>
+    function switchStage(target) {
+      const stages = ['stage1', 'stage2', 'stage3', 'stage4'];
+      const isAll = target === 'all';
+      stages.forEach((st, idx) => {
+        const num = idx + 1;
+        const sec = document.getElementById(`stage-content-${num}`);
+        const btn = document.getElementById(`btn-${st}`);
+        const mBtn = document.getElementById(`m-btn-${st}`);
+        const isActive = !isAll && st === target;
+        if (sec) sec.classList.toggle('hidden', !isAll && st !== target);
+        if (btn) {
+          btn.setAttribute('aria-selected', String(isActive));
+          btn.className = isActive
+            ? 'px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all bg-white text-indigo-700 shadow-sm cursor-pointer'
+            : 'px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer';
+          const badge = btn.querySelector('span:first-child');
+          if (badge) {
+            badge.className = isActive
+              ? 'w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold'
+              : 'w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold';
+          }
+        }
+        if (mBtn) {
+          mBtn.className = isActive
+            ? 'px-2.5 py-1 rounded-lg text-sm font-bold text-indigo-700 bg-indigo-50 whitespace-nowrap'
+            : 'px-2.5 py-1 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap';
+        }
+      });
+      const allBtn = document.getElementById('btn-all');
+      const mAllBtn = document.getElementById('m-btn-all');
+      if (allBtn) {
+        allBtn.setAttribute('aria-selected', String(isAll));
+        allBtn.className = isAll
+          ? 'px-3 py-1.5 rounded-lg text-sm font-bold bg-white text-indigo-700 shadow-sm transition-all cursor-pointer ml-1'
+          : 'px-3 py-1.5 rounded-lg text-sm font-bold text-slate-500 hover:text-slate-800 transition-all cursor-pointer ml-1';
+      }
+      if (mAllBtn) {
+        mAllBtn.className = isAll
+          ? 'px-2 py-1 rounded-lg text-sm font-bold text-indigo-700 bg-indigo-50 whitespace-nowrap'
+          : 'px-2 py-1 rounded-lg text-sm font-bold text-slate-500 whitespace-nowrap';
+      }
+      if (target === 'stage2' || isAll) {
+        setTimeout(resizeCanvas, 50);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function copyPromptText(btn, elementId) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const text = el.innerText || el.textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<i data-lucide="check" class="w-4 h-4 text-emerald-600"></i><span class="text-emerald-700">복사됨! ✨</span>';
+        lucide.createIcons();
+        setTimeout(() => {
+          btn.innerHTML = originalHTML;
+          lucide.createIcons();
+        }, 1800);
+      }).catch(() => {});
+    }
+
+    // Stage 2: FSM 몬스터 AI 시뮬레이터
+    const canvas = document.getElementById('fsmCanvas');
+    const ctx = canvas ? canvas.getContext('2d') : null;
+    const move = { left: false, right: false, up: false, down: false };
+    const player = { x: 100, y: 200, r: 16, speed: 4 };
+    const enemy = { x: 520, y: 200, r: 20, hp: 100, maxHp: 100, state: 'PATROL', patrolDir: 1, detectRadius: 170 };
+
+    function resizeCanvas() {
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+      }
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    window.addEventListener('keydown', (e) => {
+      const s2 = document.getElementById('stage-content-2');
+      if (!s2 || s2.classList.contains('hidden')) return;
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) e.preventDefault();
+      if (e.key === 'ArrowLeft' || e.key === 'a') move.left = true;
+      if (e.key === 'ArrowRight' || e.key === 'd') move.right = true;
+      if (e.key === 'ArrowUp' || e.key === 'w') move.up = true;
+      if (e.key === 'ArrowDown' || e.key === 's') move.down = true;
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a') move.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd') move.right = false;
+      if (e.key === 'ArrowUp' || e.key === 'w') move.up = false;
+      if (e.key === 'ArrowDown' || e.key === 's') move.down = false;
+    });
+
+    function setMove(dir, val) { move[dir] = val; }
+
+    function damageEnemy() {
+      enemy.hp = Math.max(0, enemy.hp - 40);
+      if (typeof RetroAudio !== 'undefined') RetroAudio.playLaser();
+    }
+
+    function healEnemy() {
+      enemy.hp = 100;
+      if (typeof RetroAudio !== 'undefined') RetroAudio.playCoin();
+    }
+
+    function resetFsmArena() {
+      player.x = 100; player.y = 200;
+      enemy.x = (canvas?.width || 700) * 0.7;
+      enemy.y = (canvas?.height || 400) * 0.5;
+      enemy.hp = 100;
+      enemy.state = 'PATROL';
+    }
+
+    function fsmLoop() {
+      if (ctx && canvas && canvas.width > 0) {
+        const w = canvas.width;
+        const h = canvas.height;
+
+        if (move.left) player.x -= player.speed;
+        if (move.right) player.x += player.speed;
+        if (move.up) player.y -= player.speed;
+        if (move.down) player.y += player.speed;
+        player.x = Math.max(player.r, Math.min(w - player.r, player.x));
+        player.y = Math.max(player.r, Math.min(h - player.r, player.y));
+
+        const dx = player.x - enemy.x;
+        const dy = player.y - enemy.y;
+        const dist = Math.hypot(dx, dy);
+
+        // FSM 상태 전이
+        if (enemy.hp <= 30) {
+          enemy.state = 'FLEE';
+        } else if (dist <= enemy.detectRadius) {
+          enemy.state = 'CHASE';
+        } else {
+          enemy.state = 'PATROL';
+        }
+
+        // 상태별 행동 실행
+        if (enemy.state === 'PATROL') {
+          enemy.y += enemy.patrolDir * 1.4;
+          if (enemy.y < 50 || enemy.y > h - 50) enemy.patrolDir *= -1;
+        } else if (enemy.state === 'CHASE' && dist > 1) {
+          enemy.x += (dx / dist) * 2.4;
+          enemy.y += (dy / dist) * 2.4;
+        } else if (enemy.state === 'FLEE' && dist > 1) {
+          enemy.x -= (dx / dist) * 2.8;
+          enemy.y -= (dy / dist) * 2.8;
+        }
+        enemy.x = Math.max(enemy.r, Math.min(w - enemy.r, enemy.x));
+        enemy.y = Math.max(enemy.r, Math.min(h - enemy.r, enemy.y));
+
+        ctx.clearRect(0, 0, w, h);
+
+        // 감지 반경 점선 원
+        const stateColor = enemy.state === 'CHASE' ? '#f43f5e' : enemy.state === 'FLEE' ? '#a855f7' : '#10b981';
+        ctx.save();
+        ctx.strokeStyle = stateColor;
+        ctx.globalAlpha = 0.35;
+        ctx.setLineDash([6, 6]);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(enemy.x, enemy.y, enemy.detectRadius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // 플레이어
+        ctx.save();
+        ctx.fillStyle = '#06b6d4';
+        ctx.shadowColor = 'rgba(6, 182, 212, 0.8)';
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 몬스터
+        ctx.save();
+        ctx.fillStyle = stateColor;
+        ctx.shadowColor = stateColor;
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.arc(enemy.x, enemy.y, enemy.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 몬스터 상태 라벨
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 13px sans-serif';
+        ctx.textAlign = 'center';
+        const emoji = enemy.state === 'CHASE' ? '😡 CHASE' : enemy.state === 'FLEE' ? '😱 FLEE' : '😴 PATROL';
+        ctx.fillText(emoji, enemy.x, enemy.y - enemy.r - 10);
+
+        const sEl = document.getElementById('stat-fsm-state');
+        const dEl = document.getElementById('stat-fsm-dist');
+        const hEl = document.getElementById('stat-fsm-hp');
+        if (sEl) {
+          sEl.textContent = emoji;
+          sEl.className = `font-mono font-extrabold ${enemy.state === 'CHASE' ? 'text-rose-400' : enemy.state === 'FLEE' ? 'text-violet-400' : 'text-emerald-400'}`;
+        }
+        if (dEl) dEl.textContent = `${Math.round(dist)} px`;
+        if (hEl) hEl.textContent = `${enemy.hp} / ${enemy.maxHp}`;
+      }
+      requestAnimationFrame(fsmLoop);
+    }
+
+    const checklistState = { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false };
+
+    function updateChecklistProgress() {
+      const checkedCount = Object.values(checklistState).filter(Boolean).length;
+      const pct = Math.round((checkedCount / 6) * 100);
+      const counterEl = document.getElementById('checklist-counter');
+      const barEl = document.getElementById('checklist-progress-bar');
+      const cardEl = document.getElementById('completion-card');
+
+      const gnbText = document.getElementById('gnb-progress-text');
+      const gnbBar = document.getElementById('gnb-progress-bar');
+      const gateSlot = document.getElementById('gnb-gate-slot');
+
+      if (counterEl) counterEl.textContent = `${checkedCount} / 6 완료`;
+      if (barEl) barEl.style.width = `${pct}%`;
+      if (gnbText) gnbText.textContent = `${checkedCount}/6 (${pct}%)`;
+      if (gnbBar) gnbBar.style.width = `${pct}%`;
+      if (gateSlot) gateSlot.textContent = checkedCount === 6 ? '언락 완료' : `${checkedCount}/6`;
+
+      if (checkedCount === 6) {
+        if (cardEl) cardEl.classList.remove('hidden');
+        try { localStorage.setItem('game_lesson_07_completed', 'true'); } catch (_) {}
+      } else {
+        if (cardEl) cardEl.classList.add('hidden');
+        try { localStorage.removeItem('game_lesson_07_completed'); } catch (_) {}
+      }
+    }
+
+    function toggleChecklist(num) {
+      const cb = document.getElementById(`check-${num}`);
+      checklistState[num] = cb ? cb.checked : false;
+      try { localStorage.setItem('game_lesson_07_checklist', JSON.stringify(checklistState)); } catch (_) {}
+      updateChecklistProgress();
+      if (Object.values(checklistState).every(Boolean) && typeof RetroAudio !== 'undefined') {
+        RetroAudio.playPowerup();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      resizeCanvas();
+      requestAnimationFrame(fsmLoop);
+      try {
+        const saved = localStorage.getItem('game_lesson_07_checklist');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          for (let i = 1; i <= 6; i++) {
+            if (parsed[i]) {
+              checklistState[i] = true;
+              const cb = document.getElementById(`check-${i}`);
+              if (cb) cb.checked = true;
+            }
+          }
+        }
+      } catch (_) {}
+      updateChecklistProgress();
+    });
+  </script>
+</body>
+</html>

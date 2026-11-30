@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>9강: 거대 보스 레이드: 3단계 패턴 &amp; 회귀 테스트 | 나만의 웹 아케이드 게임 만들기</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Pretendard & JetBrains Mono Fonts -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen bg-slate-50 flex flex-col font-sans text-slate-800 antialiased selection:bg-violet-500 selection:text-white">
+
+  <!-- ======================================================================= -->
+  <!-- [상단 고정 풀 너비 GNB 헤더] 1강 최신 표준 (w-full px-4 sm:px-6 lg:px-8)   -->
+  <!-- ======================================================================= -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 h-16 flex-none">
+    <div class="w-full px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-4">
+
+      <!-- 1. [좌측]: 브랜드 로고 & 강의 타이틀 -->
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="../../index.html" class="w-9 h-9 rounded-xl bg-gradient-to-tr from-violet-600 to-cyan-500 text-white flex items-center justify-center shrink-0 shadow-sm hover:opacity-90 transition-opacity" title="게임 트랙 홈으로 이동">
+          <i data-lucide="gamepad-2" class="w-5 h-5"></i>
+        </a>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-sm text-slate-500 font-medium truncate">VS Code + Kilo 12강</span>
+            <span class="text-slate-300">/</span>
+            <span class="text-sm font-bold text-slate-900 truncate">9강: 거대 보스 레이드: 3단계 패턴 &amp; 회귀 테스트</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. [우측]: 4단계 스테이지 스위처 버튼 그룹 (20px 정원형 배지) -->
+      <nav class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" role="tablist">
+        <button
+          type="button"
+          id="btn-stage1"
+          onclick="switchStage('stage1')"
+          role="tab"
+          aria-selected="true"
+          class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all bg-white text-indigo-700 shadow-sm cursor-pointer"
+        >
+          <span class="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold">1</span>
+          <span>미션 &amp; 원리</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-stage2"
+          onclick="switchStage('stage2')"
+          role="tab"
+          aria-selected="false"
+          class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer"
+        >
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">2</span>
+          <span>보스 레이드 실습</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-stage3"
+          onclick="switchStage('stage3')"
+          role="tab"
+          aria-selected="false"
+          class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer"
+        >
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">3</span>
+          <span>실전 Kilo 퀘스트</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-stage4"
+          onclick="switchStage('stage4')"
+          role="tab"
+          aria-selected="false"
+          class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer"
+        >
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">4</span>
+          <span>자가 점검</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-all"
+          onclick="switchStage('all')"
+          role="tab"
+          aria-selected="false"
+          class="px-3 py-1.5 rounded-lg text-sm font-bold text-slate-500 hover:text-slate-800 transition-all cursor-pointer ml-1"
+        >
+          전체 보기
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- [모바일 전용 스테이지 탭 바 (md:hidden)] -->
+  <nav class="md:hidden flex items-center justify-around gap-1 px-3 py-2 bg-white border-b border-slate-200 sticky top-16 z-30 overflow-x-auto" aria-label="모바일 단계 선택">
+    <button type="button" onclick="switchStage('stage1')" id="m-btn-stage1" class="px-2.5 py-1 rounded-lg text-sm font-bold text-indigo-700 bg-indigo-50 whitespace-nowrap">1. 미션&amp;원리</button>
+    <button type="button" onclick="switchStage('stage2')" id="m-btn-stage2" class="px-2.5 py-1 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap">2. 보스 레이드</button>
+    <button type="button" onclick="switchStage('stage3')" id="m-btn-stage3" class="px-2.5 py-1 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap">3. Kilo 퀘스트</button>
+    <button type="button" onclick="switchStage('stage4')" id="m-btn-stage4" class="px-2.5 py-1 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap">4. 자가 점검</button>
+    <button type="button" onclick="switchStage('all')" id="m-btn-all" class="px-2 py-1 rounded-lg text-sm font-bold text-slate-500 whitespace-nowrap">전체</button>
+  </nav>
+
+  <!-- ======================================================================= -->
+  <!-- [단일 컨테이너 몰입형 워크스페이스] max-w-4xl mx-auto                      -->
+  <!-- ======================================================================= -->
+  <main class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 space-y-10 flex-1">
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 01: 퀘스트 미션 브리핑 & 핵심 개념 원리                           -->
+    <!-- ===================================================================== -->
+    <section id="stage-content-1" class="space-y-8" aria-labelledby="stage-1-title">
+
+      <article class="bg-gradient-to-br from-rose-950 via-slate-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-6 border border-rose-500/20">
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold bg-rose-500/30 text-rose-200 border border-rose-400/30">
+              <i data-lucide="skull" class="w-4 h-4 text-rose-300"></i>
+              시즌 2 · 9강 · 보스전과 회귀 테스트
+            </span>
+            <span class="text-sm font-semibold text-slate-300">
+              Boss Phase Engine + Projectiles + Regression Test
+            </span>
+          </div>
+          <h2 id="stage-1-title" class="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight leading-snug">
+            거대 보스 레이드! 3단계 패턴 진화 &amp; 도미노 방지 테스트 👾
+          </h2>
+          <p class="text-sm text-slate-300 leading-relaxed max-w-3xl">
+            체력이 깎일수록 패턴이 거세지는 3단계 거대 보스(<span class="font-mono text-cyan-300">js/boss.js</span>)를 소환합니다!
+            동시에, 거대한 새 기능을 넣었을 때 기존 점프·코인·사운드가 도미노처럼 무너지지 않는지 지키는 <strong>회귀 테스트</strong>를 실전으로 훈련합니다.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
+            <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-300 flex items-center justify-center">
+              <i data-lucide="zap" class="w-4 h-4"></i>
+            </div>
+            <h4 class="text-base font-bold text-white">3단계 보스 페이즈</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              HP 100% 단발 → HP 60% 3연발 확산탄 → HP 30% 광폭화 5발 탄막
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
+            <div class="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center">
+              <i data-lucide="crosshair" class="w-4 h-4"></i>
+            </div>
+            <h4 class="text-base font-bold text-white">투사체 메모리 청소</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              화면 밖으로 나간 탄막을 배열에서 제거해 60FPS 쾌적하게 유지하기
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
+            <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+            </div>
+            <h4 class="text-base font-bold text-white">도미노 방지 테스트</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              보스 추가 후에도 1~8강 핵심 기능이 모두 살아있는지 검증하기
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-6">
+        <div class="space-y-1">
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="layers" class="w-5 h-5 text-indigo-600"></i>
+            <span>🔥 보스전과 안전 업데이트의 3가지 핵심 원리</span>
+          </h3>
+          <p class="text-sm text-slate-500 leading-relaxed">
+            화려한 탄막 슈팅 보스를 만들면서도 기존 게임이 망가지지 않게 지키는 개발자 원칙입니다.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div class="flex items-center gap-2 text-indigo-600">
+              <i data-lucide="zap" class="w-5 h-5"></i>
+              <h4 class="text-base font-bold text-slate-900">체력 구간별 페이즈</h4>
+            </div>
+            <p class="text-sm text-slate-700 font-medium">
+              🧸 <strong>어린이 비유:</strong> 보스가 아플수록 화가 나서 1단계 평타 → 2단계 3방향 공격 → 3단계 필살기를 쓰는 변신 규칙!
+            </p>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              🎓 <strong>개발자 원리:</strong> <span class="font-mono text-indigo-700">hp / maxHp</span> 비율로 <span class="font-mono text-indigo-700">phase = 1 | 2 | 3</span>을 계산합니다.
+            </p>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div class="flex items-center gap-2 text-indigo-600">
+              <i data-lucide="trash-2" class="w-5 h-5"></i>
+              <h4 class="text-base font-bold text-slate-900">화면 밖 탄막 청소</h4>
+            </div>
+            <p class="text-sm text-slate-700 font-medium">
+              🧸 <strong>어린이 비유:</strong> 날아간 화살을 안 치우면 수만 개가 쌓여 컴퓨터가 느려지므로, 화면 밖 화살은 바로 치우기!
+            </p>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              🎓 <strong>개발자 원리:</strong> <span class="font-mono text-indigo-700">bullets.filter(...)</span>로 화면 바깥 투사체를 배열에서 제거합니다.
+            </p>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div class="flex items-center gap-2 text-indigo-600">
+              <i data-lucide="shield-check" class="w-5 h-5"></i>
+              <h4 class="text-base font-bold text-slate-900">도미노 방지 테스트</h4>
+            </div>
+            <p class="text-sm text-slate-700 font-medium">
+              🧸 <strong>어린이 비유:</strong> 새 레고 탑을 올린 뒤에도 1층 문이 잘 열리는지 확인하는 안전 점검!
+            </p>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              🎓 <strong>개발자 원리:</strong> 코드 변경 후 기존 기능이 정상 동작하는지 확인하는 회귀 테스트(Regression Test)입니다.
+            </p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 flex items-start gap-3 text-indigo-900">
+          <i data-lucide="lightbulb" class="w-5 h-5 text-indigo-600 shrink-0 mt-0.5"></i>
+          <div class="text-sm leading-relaxed">
+            <strong class="font-bold">주니어 개발자 제9원칙:</strong> "보스전처럼 복잡한 기능을 추가할 때는 반드시 <strong>js/boss.js</strong>로 모듈을 분리하고, 기존 점프·코인·사운드가 살아있는지 바로 테스트하세요!"
+          </div>
+        </div>
+      </article>
+
+      <div class="flex items-center justify-end pt-2">
+        <button
+          type="button"
+          onclick="switchStage('stage2')"
+          class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold transition-all shadow-md flex items-center gap-2 cursor-pointer"
+        >
+          <span>다음: 2단계 보스 레이드 실습</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 02: 실시간 3단계 보스 레이드 시뮬레이터                           -->
+    <!-- ===================================================================== -->
+    <section id="stage-content-2" class="space-y-8 hidden" aria-labelledby="stage-2-title">
+
+      <article class="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-6 border border-slate-800">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <i data-lucide="skull" class="w-5 h-5 text-rose-400"></i>
+              <h3 id="stage-2-title" class="text-base sm:text-lg font-bold text-white">3단계 광폭화 보스 레이드 시뮬레이터</h3>
+            </div>
+            <p className="text-sm text-slate-400" class="text-sm text-slate-400">
+              좌우 방향키(← / →)로 탄막을 피하고, <strong>Space(미사일 발사)</strong> 또는 아래 버튼으로 보스를 공략해 보세요!
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="resetBossArena()"
+            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-bold border border-slate-700 flex items-center gap-1.5 cursor-pointer"
+          >
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span>보스 부활</span>
+          </button>
+        </div>
+
+        <!-- 보스 HUD -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+          <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700/80 flex items-center justify-between">
+            <span class="text-slate-400 font-semibold">현재 보스 페이즈</span>
+            <span id="stat-boss-phase" class="font-mono font-extrabold text-amber-400">PHASE 1 (기본)</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700/80 flex items-center justify-between">
+            <span class="text-slate-400 font-semibold">보스 체력 (HP)</span>
+            <span id="stat-boss-hp" class="font-mono font-extrabold text-rose-400">300 / 300</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700/80 flex items-center justify-between">
+            <span class="text-slate-400 font-semibold">활성 탄막 개수</span>
+            <span id="stat-boss-bullets" class="font-mono font-extrabold text-cyan-400">0개</span>
+          </div>
+        </div>
+
+        <!-- 캔버스 -->
+        <div class="relative w-full aspect-[16/9] bg-slate-950 rounded-2xl border-2 border-slate-700 overflow-hidden shadow-2xl">
+          <canvas id="bossCanvas" class="w-full h-full block"></canvas>
+        </div>
+
+        <!-- 조작 버튼 -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onmousedown="setKey('left', true)" onmouseup="setKey('left', false)" onmouseleave="setKey('left', false)" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 cursor-pointer">← 왼쪽</button>
+            <button type="button" onclick="firePlayerBullet()" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-sm cursor-pointer">🚀 미사일 (Space)</button>
+            <button type="button" onmousedown="setKey('right', true)" onmouseup="setKey('right', false)" onmouseleave="setKey('right', false)" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 cursor-pointer">오른쪽 →</button>
+          </div>
+
+          <button
+            type="button"
+            id="btn-boss-hit"
+            onclick="damageBoss(110)"
+            class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm flex items-center gap-1.5 cursor-pointer"
+          >
+            <i data-lucide="zap" class="w-4 h-4"></i>
+            <span>⚡ 보스 HP 110 깎기 (페이즈 테스트)</span>
+          </button>
+        </div>
+      </article>
+
+      <div class="flex items-center justify-between pt-2">
+        <button
+          type="button"
+          onclick="switchStage('stage1')"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전: 1단계 미션 &amp; 원리</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="switchStage('stage3')"
+          class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold transition-all shadow-md flex items-center gap-2 cursor-pointer"
+        >
+          <span>다음: 3단계 실전 Kilo 퀘스트</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 03: 실전! VS Code + Kilo Code 5대 퀘스트                        -->
+    <!-- ===================================================================== -->
+    <section id="stage-content-3" class="space-y-8 hidden" aria-labelledby="stage-3-title">
+
+      <div class="space-y-1">
+        <div class="flex items-center gap-2 text-indigo-600">
+          <i data-lucide="terminal" class="w-5 h-5"></i>
+          <span class="text-sm font-extrabold uppercase tracking-wider">STAGE 03 · 실전 VS CODE + KILO 5대 퀘스트</span>
+        </div>
+        <h3 id="stage-3-title" class="text-base sm:text-lg font-bold text-slate-900">
+          js/boss.js를 추가하고, 회귀 테스트로 기존 게임을 지켜내세요!
+        </h3>
+      </div>
+
+      <!-- STEP 0 -->
+      <article class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-2xl border border-indigo-500/30 p-6 sm:p-7 shadow-md space-y-3">
+        <div class="flex items-center gap-2 text-cyan-300">
+          <i data-lucide="shield-check" class="w-5 h-5"></i>
+          <h4 class="text-base font-bold text-white">STEP 0. 보스 추가 전후 회귀 테스트 체크 4가지</h4>
+        </div>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          QUEST 01~03을 진행한 뒤, 반드시 <strong>① 방향키·점프 ② 코인 점수 ③ 8비트 사운드 ④ 일반 몬스터 FSM</strong> 4가지가 여전히 잘 되는지 확인하세요!
+        </p>
+      </article>
+
+      <div class="space-y-6">
+
+        <!-- QUEST 01 -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 font-mono text-sm font-extrabold">Code 모드</span>
+              <div>
+                <h4 class="text-base font-bold text-slate-900">QUEST 01. js/boss.js 3단계 페이즈 보스 모듈 만들기</h4>
+                <span class="text-sm font-mono text-indigo-600 font-bold block">HP 비율별 Phase 1/2/3 탄막 패턴</span>
+              </div>
+            </div>
+            <button type="button" onclick="copyPromptText(this, 'prompt-text-1')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>프롬프트 복사</span>
+            </button>
+          </div>
+          <div id="prompt-text-1" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+
+[Goal]:
+js/boss.js 파일을 새로 만들어서 3단계 패턴으로 공격하는 Boss 클래스를 export 해줘.
+
+[Condition]:
+1. hp(300), maxHp(300), phase(1~3), bullets 배열을 포함해 줘.
+2. HP 60% 이하일 때 Phase 2(부채꼴 3발), HP 30% 이하일 때 Phase 3(5발 광폭화 탄막 + 빠른 이동)으로 전환해 줘.
+3. 화면 밖으로 나간 탄막은 filter로 제거해 메모리를 청소하고, .kilorules 에 따라 한국어 주석을 달아줘.</div>
+        </article>
+
+        <!-- QUEST 02 -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 font-mono text-sm font-extrabold">Code 모드</span>
+              <div>
+                <h4 class="text-base font-bold text-slate-900">QUEST 02. 플레이어 미사일 발사 &amp; 보스 HP 바 연결하기</h4>
+                <span class="text-sm font-mono text-indigo-600 font-bold block">@js/main.js 보스 레이드 전투</span>
+              </div>
+            </div>
+            <button type="button" onclick="copyPromptText(this, 'prompt-text-2')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>프롬프트 복사</span>
+            </button>
+          </div>
+          <div id="prompt-text-2" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+
+[Goal]:
+@js/main.js 에서 @js/boss.js 를 import 해서 점수가 50점 이상일 때 보스가 등장하도록 연결해 줘.
+
+[Condition]:
+1. 플레이어가 Z키(또는 공격 키)를 누르면 위쪽으로 날아가는 미사일을 발사해 줘.
+2. @js/collision.js 의 checkAABB로 미사일이 보스에 맞으면 보스 HP가 깎이고 상단 보스 HP 게이지가 줄어들게 해줘.
+3. 기존 점프(Space)와 코인 기능은 절대 깨지면 안 돼!</div>
+        </article>
+
+        <!-- QUEST 03 -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 font-mono text-sm font-extrabold">Code 모드</span>
+              <div>
+                <h4 class="text-base font-bold text-slate-900">QUEST 03. 보스 격파 팬파레 &amp; 대형 파티클 연출</h4>
+                <span class="text-sm font-mono text-indigo-600 font-bold block">@js/sound.js 승리 사운드 연동</span>
+              </div>
+            </div>
+            <button type="button" onclick="copyPromptText(this, 'prompt-text-3')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>프롬프트 복사</span>
+            </button>
+          </div>
+          <div id="prompt-text-3" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+
+[Goal]:
+@js/main.js 와 @js/sound.js 를 수정해서, 보스 HP가 0이 되면 보스 격파 연출(큰 파티클 폭발 + 승리 효과음 + 보너스 100점)이 나오게 해줘.</div>
+        </article>
+
+        <!-- QUEST 04 -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-mono text-sm font-extrabold">회귀 테스트</span>
+              <div>
+                <h4 class="text-base font-bold text-slate-900">QUEST 04. Ask 모드로 도미노 방지 회귀 테스트 점검받기</h4>
+                <span class="text-sm font-mono text-indigo-600 font-bold block">기존 기능 손상 여부 확인</span>
+              </div>
+            </div>
+            <button type="button" onclick="copyPromptText(this, 'prompt-text-4')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>프롬프트 복사</span>
+            </button>
+          </div>
+          <div id="prompt-text-4" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Ask]
+
+[Goal]:
+@js/main.js 와 @js/boss.js 를 읽고, 보스전을 추가하면서 기존 기능(점프, 코인, 사운드, 일반 몬스터) 중 충돌하거나 누락된 부분이 없는지 회귀 테스트 관점에서 점검해 줘!</div>
+        </article>
+
+        <!-- QUEST 05 -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-violet-100 text-violet-700 font-mono text-sm font-extrabold">문서 동기화</span>
+              <div>
+                <h4 class="text-base font-bold text-slate-900">QUEST 05. @SPEC.md 에 9강 완료 및 boss.js 기록하기</h4>
+                <span class="text-sm font-mono text-indigo-600 font-bold block">설계도 업데이트</span>
+              </div>
+            </div>
+            <button type="button" onclick="copyPromptText(this, 'prompt-text-5')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>프롬프트 복사</span>
+            </button>
+          </div>
+          <div id="prompt-text-5" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+
+[Goal]:
+@SPEC.md 에 9강(3단계 보스 레이드 & 회귀 테스트 완료)과 @js/boss.js 모듈을 기록해 줘.</div>
+        </article>
+
+      </div>
+
+      <div class="flex items-center justify-between pt-2">
+        <button
+          type="button"
+          onclick="switchStage('stage2')"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전: 2단계 보스 레이드 실습</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="switchStage('stage4')"
+          class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold transition-all shadow-md flex items-center gap-2 cursor-pointer"
+        >
+          <span>다음: 4단계 점검 &amp; 언락</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 04: 전문 용어 돋보기 & 자가 점검 체크리스트                       -->
+    <!-- ===================================================================== -->
+    <section id="stage-content-4" class="space-y-6 hidden" aria-labelledby="stage-4-title">
+
+      <article class="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-6 border border-slate-800">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 text-cyan-400">
+            <i data-lucide="search" class="w-4 h-4"></i>
+            <h3 id="stage-4-title" class="text-base sm:text-lg font-bold text-white">🔍 주니어 개발자를 위한 전문 용어 돋보기</h3>
+          </div>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            오늘 9강에서 보스전과 회귀 테스트를 구현하며 익힌 핵심 용어를 정리합니다.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-800/90 border border-slate-700/80 space-y-2">
+            <div>
+              <h4 class="text-base font-bold text-white tracking-wide">👾 멀티 페이즈 AI</h4>
+              <span class="text-sm font-mono text-slate-400 block pl-5.5">Multi-Phase Boss AI</span>
+            </div>
+            <p class="text-sm text-cyan-300 font-medium">
+              🧸 <strong>어린이 비유:</strong> 보스의 남은 체력에 따라 1단계 → 2단계 → 3단계 광폭화로 공격 패턴이 바뀌는 AI!
+            </p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              🎓 <strong>개발자 정의:</strong> 보스의 상태 변수(HP 비율 등)를 기준으로 행동 패턴과 난이도를 단계별로 전환하는 설계 방식.
+            </p>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-800/90 border border-slate-700/80 space-y-2">
+            <div>
+              <h4 class="text-base font-bold text-white tracking-wide">🚀 투사체</h4>
+              <span class="text-sm font-mono text-slate-400 block pl-5.5">Projectile</span>
+            </div>
+            <p class="text-sm text-cyan-300 font-medium">
+              🧸 <strong>어린이 비유:</strong> 플레이어가 쏘는 미사일이나 보스가 뿜어내는 탄막처럼 일정 속도로 날아가는 물체!
+            </p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              🎓 <strong>개발자 정의:</strong> 발사 후 자체 속도 벡터를 따라 이동하며 충돌 또는 화면 이탈 시 소멸하는 게임 오브젝트.
+            </p>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-800/90 border border-slate-700/80 space-y-2">
+            <div>
+              <h4 class="text-base font-bold text-white tracking-wide">🛡️ 회귀 테스트</h4>
+              <span class="text-sm font-mono text-slate-400 block pl-5.5">Regression Test</span>
+            </div>
+            <p class="text-sm text-cyan-300 font-medium">
+              🧸 <strong>어린이 비유:</strong> 새 기능을 붙인 뒤, 예전에 잘 되던 기능들이 도미노처럼 망가지지 않았는지 다시 확인하는 테스트!
+            </p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              🎓 <strong>개발자 정의:</strong> 코드 수정이나 신규 기능 추가 후 기존 기능의 정상 작동 여부를 재검증하는 품질 보증 절차.
+            </p>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-800/90 border border-slate-700/80 space-y-2">
+            <div>
+              <h4 class="text-base font-bold text-white tracking-wide">🧹 화면 밖 컬링</h4>
+              <span class="text-sm font-mono text-slate-400 block pl-5.5">Off-screen Culling</span>
+            </div>
+            <p class="text-sm text-cyan-300 font-medium">
+              🧸 <strong>어린이 비유:</strong> 화면 바깥으로 사라진 미사일과 탄막을 배열에서 바로 치워 랙을 막는 청소 기술!
+            </p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              🎓 <strong>개발자 정의:</strong> 렌더링 영역을 벗어난 불필요한 객체를 메모리에서 해제하여 프레임 드랍을 방지하는 최적화 기법.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 체크리스트 -->
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="check-square" class="w-5 h-5 text-emerald-600"></i>
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">자가 점검 체크리스트</h3>
+              <p class="text-sm text-slate-500">오늘 배운 6가지 보스 레이드·회귀 테스트 실습을 모두 완료했는지 점검해 보세요.</p>
+            </div>
+          </div>
+          <span id="checklist-counter" class="text-sm font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+            0 / 6 완료
+          </span>
+        </div>
+
+        <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+          <div id="checklist-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-indigo-600 rounded-full transition-all duration-300 w-0"></div>
+        </div>
+
+        <div class="space-y-2.5">
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-1" onchange="toggleChecklist(1)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">1. Stage 2 시뮬레이터에서 보스 HP를 깎으며 Phase 1 → Phase 2 → Phase 3 탄막 변화를 모두 체험했나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-2" onchange="toggleChecklist(2)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">2. <span class="font-mono text-indigo-600 font-bold">js/boss.js</span> 모듈을 만들어 3단계 보스 패턴을 구현했나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-3" onchange="toggleChecklist(3)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">3. 화면 밖으로 나간 탄막과 미사일이 배열에서 깔끔하게 제거되는지 확인했나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-4" onchange="toggleChecklist(4)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">4. 보스 격파 시 파티클 폭발과 승리 사운드가 정상 재생되는지 확인했나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-5" onchange="toggleChecklist(5)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">5. 보스전 추가 후에도 기존 점프·코인·사운드·몬스터가 깨지지 않았는지 회귀 테스트를 마쳤나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-6" onchange="toggleChecklist(6)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">6. <span class="font-mono text-indigo-600 font-bold">@SPEC.md</span>에 9강 완료 및 <span class="font-mono text-indigo-600 font-bold">js/boss.js</span>를 기록했나요?</span>
+          </label>
+        </div>
+      </article>
+
+      <!-- 완료 카드 -->
+      <article id="completion-card" class="p-6 sm:p-7 rounded-2xl bg-gradient-to-r from-emerald-900 via-slate-900 to-indigo-950 text-white border-2 border-emerald-500/50 shadow-lg space-y-4 hidden animate-pulse">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+            <i data-lucide="award" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h4 class="text-base font-bold text-emerald-300">9강 완주! 거대 보스 레이드 &amp; 회귀 테스트 통과 🎉</h4>
+            <p class="text-sm text-slate-300">이제 10강에서 타이틀 화면, 콤보 시스템, LocalStorage 최고 점수 랭킹 보드를 붙여 오락실 완성도를 200%로 끌어올려 봅시다!</p>
+          </div>
+        </div>
+        <div class="p-4 rounded-xl bg-white/10 backdrop-blur-sm border border-white/10 flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <span class="text-sm text-emerald-300 font-semibold block">다음 학습 코스 잠금 해제</span>
+            <p class="text-sm text-white font-bold">10강: 오락실 완성도 200%: UI/UX, 콤보 &amp; 최고 점수 랭킹</p>
+          </div>
+          <a href="../10-arcade-ranking/index.html" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-extrabold transition-all shadow-md flex items-center gap-2 cursor-pointer">
+            <span>10강 시작하기</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+      </article>
+
+      <div class="flex items-center justify-between pt-2">
+        <button
+          type="button"
+          onclick="switchStage('stage3')"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전: 3단계 실전 Kilo 퀘스트</span>
+        </button>
+        <button
+          type="button"
+          onclick="window.scrollTo({top: 0, behavior: 'smooth'})"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="arrow-up" class="w-4 h-4"></i>
+          <span>맨 위로</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="mt-auto border-t border-slate-200 bg-white py-6">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-500">
+      <div class="flex items-center gap-2 whitespace-nowrap">
+        <i data-lucide="gamepad-2" class="w-4 h-4 text-violet-600"></i>
+        <span class="font-bold text-slate-700">나만의 웹 아케이드 게임 만들기 (VS Code + Kilo 12강)</span>
+      </div>
+      <span>9강 · 거대 보스 레이드 &amp; 회귀 테스트</span>
+    </div>
+  </footer>
+
+  <script src="../../assets/js/game-app.js"></script>
+  <script>
+    function switchStage(target) {
+      const stages = ['stage1', 'stage2', 'stage3', 'stage4'];
+      const isAll = target === 'all';
+      stages.forEach((st, idx) => {
+        const num = idx + 1;
+        const sec = document.getElementById(`stage-content-${num}`);
+        const btn = document.getElementById(`btn-${st}`);
+        const mBtn = document.getElementById(`m-btn-${st}`);
+        const isActive = !isAll && st === target;
+        if (sec) sec.classList.toggle('hidden', !isAll && st !== target);
+        if (btn) {
+          btn.setAttribute('aria-selected', String(isActive));
+          btn.className = isActive
+            ? 'px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all bg-white text-indigo-700 shadow-sm cursor-pointer'
+            : 'px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer';
+          const badge = btn.querySelector('span:first-child');
+          if (badge) {
+            badge.className = isActive
+              ? 'w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold'
+              : 'w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold';
+          }
+        }
+        if (mBtn) {
+          mBtn.className = isActive
+            ? 'px-2.5 py-1 rounded-lg text-sm font-bold text-indigo-700 bg-indigo-50 whitespace-nowrap'
+            : 'px-2.5 py-1 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap';
+        }
+      });
+      const allBtn = document.getElementById('btn-all');
+      const mAllBtn = document.getElementById('m-btn-all');
+      if (allBtn) {
+        allBtn.setAttribute('aria-selected', String(isAll));
+        allBtn.className = isAll
+          ? 'px-3 py-1.5 rounded-lg text-sm font-bold bg-white text-indigo-700 shadow-sm transition-all cursor-pointer ml-1'
+          : 'px-3 py-1.5 rounded-lg text-sm font-bold text-slate-500 hover:text-slate-800 transition-all cursor-pointer ml-1';
+      }
+      if (mAllBtn) {
+        mAllBtn.className = isAll
+          ? 'px-2 py-1 rounded-lg text-sm font-bold text-indigo-700 bg-indigo-50 whitespace-nowrap'
+          : 'px-2 py-1 rounded-lg text-sm font-bold text-slate-500 whitespace-nowrap';
+      }
+      if (target === 'stage2' || isAll) {
+        setTimeout(resizeBossCanvas, 50);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function copyPromptText(btn, elementId) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const text = el.innerText || el.textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<i data-lucide="check" class="w-4 h-4 text-emerald-600"></i><span class="text-emerald-700">복사됨! ✨</span>';
+        lucide.createIcons();
+        setTimeout(() => {
+          btn.innerHTML = originalHTML;
+          lucide.createIcons();
+        }, 1800);
+      }).catch(() => {});
+    }
+
+    // Stage 2: 3단계 보스 레이드 시뮬레이터
+    const canvas = document.getElementById('bossCanvas');
+    const ctx = canvas ? canvas.getContext('2d') : null;
+    const keys = { left: false, right: false };
+    const player = { x: 360, y: 360, w: 32, h: 24, speed: 5 };
+    const boss = { x: 340, y: 46, w: 72, h: 48, vx: 2.2, hp: 300, maxHp: 300, phase: 1, timer: 0 };
+    let bossBullets = [];
+    let playerBullets = [];
+
+    function resizeBossCanvas() {
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+        player.y = canvas.height - 42;
+      }
+    }
+    window.addEventListener('resize', resizeBossCanvas);
+
+    window.addEventListener('keydown', (e) => {
+      const s2 = document.getElementById('stage-content-2');
+      if (!s2 || s2.classList.contains('hidden')) return;
+      if (e.key === 'ArrowLeft') keys.left = true;
+      if (e.key === 'ArrowRight') keys.right = true;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        firePlayerBullet();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft') keys.left = false;
+      if (e.key === 'ArrowRight') keys.right = false;
+    });
+
+    function setKey(dir, val) { keys[dir] = val; }
+
+    function firePlayerBullet() {
+      if (boss.hp <= 0) return;
+      playerBullets.push({ x: player.x + player.w / 2 - 3, y: player.y - 10, w: 6, h: 12, vy: -8 });
+      if (typeof RetroAudio !== 'undefined') RetroAudio.playLaser();
+    }
+
+    function damageBoss(amount) {
+      boss.hp = Math.max(0, boss.hp - amount);
+      if (boss.hp === 0 && typeof RetroAudio !== 'undefined') RetroAudio.playPowerup();
+    }
+
+    function resetBossArena() {
+      boss.hp = 300;
+      boss.phase = 1;
+      boss.vx = 2.2;
+      bossBullets = [];
+      playerBullets = [];
+    }
+
+    function bossLoop() {
+      if (ctx && canvas && canvas.width > 0) {
+        const w = canvas.width;
+        const h = canvas.height;
+        player.y = h - 42;
+
+        if (keys.left) player.x -= player.speed;
+        if (keys.right) player.x += player.speed;
+        player.x = Math.max(10, Math.min(w - player.w - 10, player.x));
+
+        // 보스 페이즈 계산
+        const ratio = boss.hp / boss.maxHp;
+        boss.phase = ratio <= 0.3 ? 3 : ratio <= 0.6 ? 2 : 1;
+
+        if (boss.hp > 0) {
+          const speedMult = boss.phase === 3 ? 1.8 : boss.phase === 2 ? 1.35 : 1.0;
+          boss.x += boss.vx * speedMult;
+          if (boss.x < 20 || boss.x + boss.w > w - 20) boss.vx *= -1;
+
+          boss.timer++;
+          const interval = boss.phase === 3 ? 38 : boss.phase === 2 ? 48 : 60;
+          if (boss.timer >= interval) {
+            boss.timer = 0;
+            const bx = boss.x + boss.w / 2;
+            const by = boss.y + boss.h;
+            if (boss.phase === 1) {
+              bossBullets.push({ x: bx, y: by, vx: 0, vy: 3.6, r: 6 });
+            } else if (boss.phase === 2) {
+              [-1.5, 0, 1.5].forEach((vx) => bossBullets.push({ x: bx, y: by, vx, vy: 3.8, r: 6 }));
+            } else {
+              [-2.8, -1.4, 0, 1.4, 2.8].forEach((vx) => bossBullets.push({ x: bx, y: by, vx, vy: 4.2, r: 6 }));
+            }
+          }
+        }
+
+        // 플레이어 미사일 & 보스 피격
+        playerBullets.forEach((b) => { b.y += b.vy; });
+        playerBullets = playerBullets.filter((b) => {
+          if (boss.hp > 0 && b.x < boss.x + boss.w && b.x + b.w > boss.x && b.y < boss.y + boss.h && b.y + b.h > boss.y) {
+            damageBoss(15);
+            return false;
+          }
+          return b.y + b.h > 0;
+        });
+
+        // 보스 탄막 업데이트 & 화면 밖 컬링
+        bossBullets.forEach((b) => { b.x += b.vx; b.y += b.vy; });
+        bossBullets = bossBullets.filter((b) => b.y - b.r < h && b.x > -20 && b.x < w + 20);
+
+        ctx.clearRect(0, 0, w, h);
+
+        // 보스 HP 바
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(40, 14, w - 80, 10);
+        const barColor = boss.phase === 3 ? '#f43f5e' : boss.phase === 2 ? '#f59e0b' : '#a855f7';
+        ctx.fillStyle = barColor;
+        ctx.fillRect(40, 14, (w - 80) * (boss.hp / boss.maxHp), 10);
+
+        // 보스 그리기
+        if (boss.hp > 0) {
+          ctx.save();
+          ctx.fillStyle = barColor;
+          ctx.shadowColor = barColor;
+          ctx.shadowBlur = 18;
+          ctx.beginPath();
+          ctx.roundRect(boss.x, boss.y, boss.w, boss.h, 10);
+          ctx.fill();
+          ctx.restore();
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 13px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`👾 PHASE ${boss.phase}`, boss.x + boss.w / 2, boss.y + 28);
+        } else {
+          ctx.fillStyle = '#10b981';
+          ctx.font = 'bold 22px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('🎉 BOSS DEFEATED! (우측 상단 [보스 부활] 클릭)', w / 2, h / 2);
+        }
+
+        // 플레이어
+        ctx.fillStyle = '#06b6d4';
+        ctx.beginPath();
+        ctx.roundRect(player.x, player.y, player.w, player.h, 6);
+        ctx.fill();
+
+        // 탄막 & 미사일
+        ctx.fillStyle = '#fb7185';
+        bossBullets.forEach((b) => {
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.fillStyle = '#22d3ee';
+        playerBullets.forEach((b) => ctx.fillRect(b.x, b.y, b.w, b.h));
+
+        const pEl = document.getElementById('stat-boss-phase');
+        const hEl = document.getElementById('stat-boss-hp');
+        const bEl = document.getElementById('stat-boss-bullets');
+        if (pEl) pEl.textContent = boss.hp <= 0 ? '처치 완료! 🎉' : boss.phase === 3 ? 'PHASE 3 (광폭화)' : boss.phase === 2 ? 'PHASE 2 (3발 확산)' : 'PHASE 1 (기본)';
+        if (hEl) hEl.textContent = `${boss.hp} / ${boss.maxHp}`;
+        if (bEl) bEl.textContent = `${bossBullets.length}개`;
+      }
+      requestAnimationFrame(bossLoop);
+    }
+
+    const checklistState = { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false };
+
+    function updateChecklistProgress() {
+      const checkedCount = Object.values(checklistState).filter(Boolean).length;
+      const pct = Math.round((checkedCount / 6) * 100);
+      const counterEl = document.getElementById('checklist-counter');
+      const barEl = document.getElementById('checklist-progress-bar');
+      const cardEl = document.getElementById('completion-card');
+
+      const gnbText = document.getElementById('gnb-progress-text');
+      const gnbBar = document.getElementById('gnb-progress-bar');
+      const gateSlot = document.getElementById('gnb-gate-slot');
+
+      if (counterEl) counterEl.textContent = `${checkedCount} / 6 완료`;
+      if (barEl) barEl.style.width = `${pct}%`;
+      if (gnbText) gnbText.textContent = `${checkedCount}/6 (${pct}%)`;
+      if (gnbBar) gnbBar.style.width = `${pct}%`;
+      if (gateSlot) gateSlot.textContent = checkedCount === 6 ? '언락 완료' : `${checkedCount}/6`;
+
+      if (checkedCount === 6) {
+        if (cardEl) cardEl.classList.remove('hidden');
+        try { localStorage.setItem('game_lesson_09_completed', 'true'); } catch (_) {}
+      } else {
+        if (cardEl) cardEl.classList.add('hidden');
+        try { localStorage.removeItem('game_lesson_09_completed'); } catch (_) {}
+      }
+    }
+
+    function toggleChecklist(num) {
+      const cb = document.getElementById(`check-${num}`);
+      checklistState[num] = cb ? cb.checked : false;
+      try { localStorage.setItem('game_lesson_09_checklist', JSON.stringify(checklistState)); } catch (_) {}
+      updateChecklistProgress();
+      if (Object.values(checklistState).every(Boolean) && typeof RetroAudio !== 'undefined') {
+        RetroAudio.playPowerup();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      resizeBossCanvas();
+      requestAnimationFrame(bossLoop);
+      try {
+        const saved = localStorage.getItem('game_lesson_09_checklist');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          for (let i = 1; i <= 6; i++) {
+            if (parsed[i]) {
+              checklistState[i] = true;
+              const cb = document.getElementById(`check-${i}`);
+              if (cb) cb.checked = true;
+            }
+          }
+        }
+      } catch (_) {}
+      updateChecklistProgress();
+    });
+  </script>
+</body>
+</html>

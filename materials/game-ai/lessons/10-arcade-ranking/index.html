@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>10강: 오락실 완성도 200%: UI/UX, 콤보 &amp; 최고 점수 랭킹 | 나만의 웹 아케이드 게임 만들기</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Pretendard & JetBrains Mono Fonts -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen bg-slate-50 flex flex-col font-sans text-slate-800 antialiased selection:bg-violet-500 selection:text-white">
+
+  <!-- ======================================================================= -->
+  <!-- [상단 고정 풀 너비 GNB 헤더] 1강 최신 표준 (w-full px-4 sm:px-6 lg:px-8)   -->
+  <!-- ======================================================================= -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 h-16 flex-none">
+    <div class="w-full px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-4">
+
+      <!-- 1. [좌측]: 브랜드 로고 & 강의 타이틀 -->
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="../../index.html" class="w-9 h-9 rounded-xl bg-gradient-to-tr from-violet-600 to-cyan-500 text-white flex items-center justify-center shrink-0 shadow-sm hover:opacity-90 transition-opacity" title="게임 트랙 홈으로 이동">
+          <i data-lucide="gamepad-2" class="w-5 h-5"></i>
+        </a>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-sm text-slate-500 font-medium truncate">VS Code + Kilo 12강</span>
+            <span class="text-slate-300">/</span>
+            <span class="text-sm font-bold text-slate-900 truncate">10강: 오락실 완성도 200%: UI/UX, 콤보 &amp; 최고 점수 랭킹</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. [우측]: 4단계 스테이지 스위처 버튼 그룹 (20px 정원형 배지) -->
+      <nav class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" role="tablist">
+        <button
+          type="button"
+          id="btn-stage1"
+          onclick="switchStage('stage1')"
+          role="tab"
+          aria-selected="true"
+          class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all bg-white text-indigo-700 shadow-sm cursor-pointer"
+        >
+          <span class="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold">1</span>
+          <span>미션 &amp; 원리</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-stage2"
+          onclick="switchStage('stage2')"
+          role="tab"
+          aria-selected="false"
+          class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer"
+        >
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">2</span>
+          <span>콤보·랭킹 실습</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-stage3"
+          onclick="switchStage('stage3')"
+          role="tab"
+          aria-selected="false"
+          class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer"
+        >
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">3</span>
+          <span>실전 Kilo 퀘스트</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-stage4"
+          onclick="switchStage('stage4')"
+          role="tab"
+          aria-selected="false"
+          class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer"
+        >
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">4</span>
+          <span>자가 점검</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-all"
+          onclick="switchStage('all')"
+          role="tab"
+          aria-selected="false"
+          class="px-3 py-1.5 rounded-lg text-sm font-bold text-slate-500 hover:text-slate-800 transition-all cursor-pointer ml-1"
+        >
+          전체 보기
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- [모바일 전용 스테이지 탭 바 (md:hidden)] -->
+  <nav class="md:hidden flex items-center justify-around gap-1 px-3 py-2 bg-white border-b border-slate-200 sticky top-16 z-30 overflow-x-auto" aria-label="모바일 단계 선택">
+    <button type="button" id="m-btn-stage1" onclick="switchStage('stage1')" class="px-2.5 py-1 rounded-lg text-sm font-bold text-indigo-700 bg-indigo-50 whitespace-nowrap">1. 원리</button>
+    <button type="button" id="m-btn-stage2" onclick="switchStage('stage2')" class="px-2.5 py-1 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap">2. 실습</button>
+    <button type="button" id="m-btn-stage3" onclick="switchStage('stage3')" class="px-2.5 py-1 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap">3. 퀘스트</button>
+    <button type="button" id="m-btn-stage4" onclick="switchStage('stage4')" class="px-2.5 py-1 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap">4. 점검</button>
+    <button type="button" id="m-btn-all" onclick="switchStage('all')" class="px-2 py-1 rounded-lg text-sm font-bold text-slate-500 hover:text-slate-800 whitespace-nowrap">전체</button>
+  </nav>
+
+  <!-- ======================================================================= -->
+  <!-- [본문 단일 컨테이너] max-w-4xl 몰입형 중앙 워크스페이스                  -->
+  <!-- ======================================================================= -->
+  <main class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 space-y-10 flex-1">
+
+    <!-- =================================================================== -->
+    <!-- [STAGE 1] 미션 & 원리                                                -->
+    <!-- =================================================================== -->
+    <section id="stage-content-1" class="space-y-6">
+
+      <!-- 1-1. 히어로 미션 배너 -->
+      <article class="rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8 shadow-xl relative overflow-hidden">
+        <div class="relative z-10 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-200 text-sm font-bold">
+            <i data-lucide="trophy" class="w-4 h-4"></i>
+            <span>10강 · Game State UI &amp; LocalStorage 명예의 전당</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold leading-tight">
+            오락실 완성도 200%:<br>
+            <span class="text-amber-300">UI/UX, 콤보 &amp; 최고 점수 랭킹</span>
+          </h2>
+          <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
+            보스전까지 구현했지만, 새로고침하면 바로 게임이 시작되고 점수도 날아간다면 진짜 오락실 게임 같지 않죠!
+            이번 시간에는 <strong class="text-white">타이틀·일시정지·게임오버 화면</strong>과 <strong class="text-amber-300">콤보 배수</strong>, 그리고 브라우저를 꺼도 기록이 남는 <strong class="text-cyan-300">명예의 전당</strong>을 완성합니다.
+          </p>
+        </div>
+      </article>
+
+      <!-- 1-2. 오늘의 도전 목표 3가지 -->
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <i data-lucide="target" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900">오늘의 도전 목표 3가지</h3>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-sm font-bold">목표 01</span>
+            <h4 class="text-base font-bold text-slate-900">4단계 오락실 화면 전환</h4>
+            <p class="text-sm text-slate-600 leading-relaxed">타이틀, 플레이, 일시정지(P), 게임오버 화면을 매끄럽게 오가는 게임 상태 UI를 만듭니다.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700 text-sm font-bold">목표 02</span>
+            <h4 class="text-base font-bold text-slate-900">연속 타격 콤보 시스템</h4>
+            <p class="text-sm text-slate-600 leading-relaxed">2.5초 안에 연속으로 코인이나 적을 잡으면 배수(x2, x3...)가 오르는 콤보 게이지를 붙입니다.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">목표 03</span>
+            <h4 class="text-base font-bold text-slate-900">LocalStorage 명예의 전당</h4>
+            <p class="text-sm text-slate-600 leading-relaxed">브라우저를 껐다 켜도 최고 점수 Top 5 랭킹과 내 이름이 안전하게 저장되도록 만듭니다.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 1-3. 핵심 개념 원리 탐구 (어린이 비유 3구리드) -->
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900">오락실 완성도 200% 핵심 원리 3가지</h3>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-2">
+            <div class="flex items-center gap-2 text-indigo-800 font-bold text-base">
+              <i data-lucide="tv" class="w-5 h-5 shrink-0"></i>
+              <span>오락실 간판 상태 머신</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">
+              오락실 기계는 <strong>동전 넣기 전(TITLE)</strong>, <strong>플레이 중(PLAYING)</strong>, <strong>잠깐 멈춤(PAUSED)</strong>, <strong>결과 화면(GAME_OVER)</strong> 중 딱 하나의 간판만 켜둡니다.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
+            <div class="flex items-center gap-2 text-amber-800 font-bold text-base">
+              <i data-lucide="flame" class="w-5 h-5 shrink-0"></i>
+              <span>식지 않는 콤보 모래시계</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">
+              2.5초짜리 모래시계가 다 떨어지기 전에 다시 코인을 먹거나 몬스터를 잡으면, 콤보 불꽃이 꺼지지 않고 점수가 2배, 3배로 폭발합니다!
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+            <div class="flex items-center gap-2 text-emerald-800 font-bold text-base">
+              <i data-lucide="vault" class="w-5 h-5 shrink-0"></i>
+              <span>사라지지 않는 철제 금고</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">
+              일반 변수(공책)는 새로고침하면 지워지지만, 브라우저의 <strong>영구 금고(LocalStorage)</strong>에 글자로 바꿔 넣어두면 내일 다시 켜도 기록이 남습니다.
+            </p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-900 text-slate-200 flex items-start gap-3">
+          <i data-lucide="shield-check" class="w-5 h-5 text-cyan-400 shrink-0 mt-0.5"></i>
+          <p class="text-sm leading-relaxed">
+            <strong class="text-white">개발자 원칙:</strong> 랭킹 데이터를 파일 하나(<span class="font-mono text-cyan-300">js/ranking.js</span>)로, 화면 UI를 파일 하나(<span class="font-mono text-cyan-300">js/ui.js</span>)로 분리하면 나중에 디자인만 바꾸거나 점수를 초기화할 때도 기존 게임 로직을 건드릴 필요가 없습니다!
+          </p>
+        </div>
+      </article>
+
+      <!-- Stage 1 하단 네비게이션 -->
+      <div class="flex items-center justify-end pt-2">
+        <button
+          type="button"
+          onclick="switchStage('stage2')"
+          class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition-all shadow-sm flex items-center gap-2 cursor-pointer"
+        >
+          <span>다음: 2단계 콤보·랭킹 실습</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- [STAGE 2] 가상 실습 콘솔: 오락실 UI & 콤보·랭킹 시뮬레이터            -->
+    <!-- =================================================================== -->
+    <section id="stage-content-2" class="space-y-6 hidden">
+
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+              <i data-lucide="flame" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">오락실 상태 UI &amp; 콤보·랭킹 시뮬레이터</h3>
+              <p class="text-sm text-slate-500">상태 버튼을 누르고 화면의 빛나는 코인/타겟을 빠르게 클릭해 콤보 배수와 Top 5 랭킹을 테스트하세요.</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="sim-state-badge" class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-sm font-bold">상태: TITLE</span>
+            <span id="sim-combo-badge" class="px-3 py-1 rounded-full bg-amber-100 text-amber-700 text-sm font-bold">0 COMBO (x1)</span>
+            <span id="sim-score-badge" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">0 PTS</span>
+          </div>
+        </div>
+
+        <!-- 인터랙티브 캔버스 -->
+        <div class="rounded-2xl overflow-hidden border-2 border-slate-800 bg-slate-950 shadow-inner">
+          <canvas id="arcadeCanvas" width="782" height="440" class="w-full h-auto block cursor-crosshair"></canvas>
+        </div>
+
+        <!-- 컨트롤 바 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-600"></i>
+              <span>게임 상태 전환 &amp; 콤보 테스트</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="setArcadeState('TITLE')" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-bold cursor-pointer">타이틀 (TITLE)</button>
+              <button type="button" onclick="setArcadeState('PLAYING')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold cursor-pointer">게임 시작 (PLAY)</button>
+              <button type="button" onclick="setArcadeState('PAUSED')" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-sm font-bold cursor-pointer">일시정지 (PAUSE)</button>
+              <button type="button" onclick="triggerGameOver()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold cursor-pointer">게임오버 (OVER)</button>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" onclick="hitComboTarget()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold cursor-pointer">+100 연속 타격 (콤보!)</button>
+              <button type="button" onclick="resetComboNow()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-sm font-bold cursor-pointer">콤보 끊기</button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                <i data-lucide="award" class="w-4 h-4 text-amber-600"></i>
+                <span>LocalStorage 명예의 전당 (Top 5)</span>
+              </span>
+              <button type="button" onclick="clearSimRanking()" class="text-sm font-bold text-rose-600 hover:underline cursor-pointer">초기화</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="sim-player-name" type="text" maxlength="10" value="JUNIOR" placeholder="닉네임" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <button type="button" onclick="saveSimRanking()" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold cursor-pointer whitespace-nowrap">점수 등록</button>
+            </div>
+            <ul id="sim-ranking-list" class="space-y-1.5 text-sm font-mono text-slate-700">
+              <li class="text-slate-400">아직 등록된 기록이 없습니다.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- Stage 2 하단 네비게이션 -->
+      <div class="flex items-center justify-between pt-2">
+        <button
+          type="button"
+          onclick="switchStage('stage1')"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전: 1단계 미션 &amp; 원리</span>
+        </button>
+        <button
+          type="button"
+          onclick="switchStage('stage3')"
+          class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition-all shadow-sm flex items-center gap-2 cursor-pointer"
+        >
+          <span>다음: 3단계 실전 Kilo 퀘스트</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- [STAGE 3] 실전 Kilo 퀘스트                                           -->
+    <!-- =================================================================== -->
+    <section id="stage-content-3" class="space-y-6 hidden">
+
+      <!-- Step 0 안내 카드 -->
+      <article class="bg-amber-50 border border-amber-200 rounded-2xl p-5 flex items-start gap-3">
+        <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+        <div class="space-y-1">
+          <h4 class="text-base font-bold text-amber-900">Step 0 · 시작 전 @SPEC.md 확인 &amp; 회귀 보호</h4>
+          <p class="text-sm text-amber-800 leading-relaxed">
+            10강에서는 <span class="font-mono font-bold">js/ranking.js</span>와 <span class="font-mono font-bold">js/ui.js</span>를 새로 추가합니다.
+            Kilo에게 프롬프트를 줄 때 항상 <span class="font-mono font-bold">@SPEC.md</span>를 함께 태그해 기존 점프·사운드·몬스터·보스전 코드가 깨지지 않도록 지시하세요.
+          </p>
+        </div>
+      </article>
+
+      <!-- QUEST 01 -->
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-lg bg-violet-100 text-violet-700 text-sm font-extrabold font-mono">QUEST 01</span>
+            <h4 class="text-base font-bold text-slate-900">명예의 전당 금고 만들기 (js/ranking.js)</h4>
+          </div>
+          <button
+            type="button"
+            onclick="copyPromptText(this, 'prompt-text-1')"
+            class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+          >
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>프롬프트 복사</span>
+          </button>
+        </div>
+        <pre id="prompt-text-1" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">@SPEC.md 를 참고해서 js/ranking.js 파일을 새로 만들어줘.
+
+[Goal]
+브라우저의 LocalStorage를 이용해 최고 점수 Top 5 명예의 전당을 저장하고 불러오는 모듈 구현
+
+[Condition]
+1. 저장 키(key)는 'arcade_game_top5'로 고정해줘.
+2. getRankings() 함수는 JSON.parse 오류 시 빈 배열([])을 반환하는 안전한 예외 처리를 넣어줘.
+3. saveRanking(name, score) 함수는 새 기록을 추가한 뒤 점수 내림차순으로 정렬하고 상위 5개만 남겨서 저장해줘.
+4. index.html에서 js/ranking.js를 로드하도록 연결하되, 기존 게임 루프는 아직 수정하지 마.</pre>
+      </article>
+
+      <!-- QUEST 02 -->
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700 text-sm font-extrabold font-mono">QUEST 02</span>
+            <h4 class="text-base font-bold text-slate-900">4단계 게임 상태 UI 엔진 구현 (js/ui.js)</h4>
+          </div>
+          <button
+            type="button"
+            onclick="copyPromptText(this, 'prompt-text-2')"
+            class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+          >
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>프롬프트 복사</span>
+          </button>
+        </div>
+        <pre id="prompt-text-2" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">@SPEC.md @js/ranking.js 를 참고해서 js/ui.js 파일을 만들어줘.
+
+[Goal]
+게임 상태를 'TITLE', 'PLAYING', 'PAUSED', 'GAME_OVER' 4단계로 관리하고 각 화면을 그리는 UI 모듈 구현
+
+[Condition]
+1. TITLE 상태에서는 게임 제목, 조작법 안내, 'Enter 또는 클릭으로 시작' 버튼을 보여줘.
+2. PAUSED 상태에서는 'P' 키로 언제든 게임 멈춤/재개를 전환하고 반투명 일시정지 오버레이를 그려줘.
+3. GAME_OVER 상태에서는 최종 점수, 닉네임 입력창(또는 등록 버튼), Top 5 명예의 전당 표, 'R키로 다시 시작' 안내를 보여줘.
+4. 기존 플레이어 이동·몬스터·보스전 로직은 PLAYING 상태일 때만 update()가 돌도록 깔끔하게 분기해줘.</pre>
+      </article>
+
+      <!-- QUEST 03 -->
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-700 text-sm font-extrabold font-mono">QUEST 03</span>
+            <h4 class="text-base font-bold text-slate-900">2.5초 콤보 타이머 &amp; 배수 시스템 추가</h4>
+          </div>
+          <button
+            type="button"
+            onclick="copyPromptText(this, 'prompt-text-3')"
+            class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+          >
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>프롬프트 복사</span>
+          </button>
+        </div>
+        <pre id="prompt-text-3" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">@SPEC.md @js/ui.js 를 참고해서 연속 득점 콤보 시스템을 추가해줘.
+
+[Goal]
+코인 획득 또는 몬스터/보스 타격 시 콤보 배수가 올라가고 화면에 화려한 콤보 게이지가 표시되도록 구현
+
+[Condition]
+1. comboCount와 comboTimer(최대 2.5초)를 추가해줘.
+2. 2.5초 안에 다시 점수를 얻으면 comboCount가 1 증가하고 comboTimer가 2.5초로 초기화돼.
+3. 점수 배수는 Math.min(5, 1 + Math.floor(comboCount / 3)) 공식으로 최대 5배까지 적용해줘.
+4. 화면 상단 HUD에 남은 콤보 시간 게이지 바를 그려주고, 시간이 0이 되면 comboCount를 0으로 되돌려줘.</pre>
+      </article>
+
+      <!-- QUEST 04 -->
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-sm font-extrabold font-mono">QUEST 04</span>
+            <h4 class="text-base font-bold text-slate-900">즉시 재시작(R) &amp; 랭킹 자동 반영</h4>
+          </div>
+          <button
+            type="button"
+            onclick="copyPromptText(this, 'prompt-text-4')"
+            class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+          >
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>프롬프트 복사</span>
+          </button>
+        </div>
+        <pre id="prompt-text-4" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">@SPEC.md @js/ui.js @js/ranking.js 를 연결해 게임오버 후 재시작 루프를 완성해줘.
+
+[Goal]
+플레이어 체력이 0이 되거나 보스를 클리어했을 때 점수를 랭킹에 등록하고 깔끔하게 새 게임을 시작할 수 있게 만들기
+
+[Condition]
+1. GAME_OVER 화면에서 닉네임을 입력해 저장하면 즉시 Top 5 목록이 갱신되도록 해줘.
+2. 'R' 키 또는 재시작 버튼을 누르면 플레이어 위치, 체력, 점수, 콤보, 몬스터, 보스 상태가 모두 100% 초기값으로 리셋되어야 해.
+3. 기존에 재생 중이던 8비트 사운드나 타이머가 겹치지 않도록 resetGame() 함수를 하나로 통합해줘.</pre>
+      </article>
+
+      <!-- QUEST 05 -->
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-sm font-extrabold font-mono">QUEST 05</span>
+            <h4 class="text-base font-bold text-slate-900">10강 통합 회귀 테스트 &amp; @SPEC.md 기록</h4>
+          </div>
+          <button
+            type="button"
+            onclick="copyPromptText(this, 'prompt-text-5')"
+            class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+          >
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>프롬프트 복사</span>
+          </button>
+        </div>
+        <pre id="prompt-text-5" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">@SPEC.md 와 전체 js 폴더를 점검해서 10강 통합 회귀 테스트를 진행해줘.
+
+[Checklist]
+1. TITLE -> PLAYING -> PAUSED(P키) -> GAME_OVER -> 재시작(R키) 루프가 콘솔 에러 없이 도는지 확인
+2. 새로고침(F5) 후에도 LocalStorage의 Top 5 명예의 전당 기록이 그대로 유지되는지 확인
+3. 재시작 후에도 점프, AABB 충돌, 사운드, 몬스터 FSM, 보스 3단계 페이즈가 정상 동작하는지 확인
+4. 모두 확인되면 @SPEC.md 에 10강 완료(js/ui.js, js/ranking.js, 콤보 시스템)를 기록해줘.</pre>
+      </article>
+
+      <!-- Stage 3 하단 네비게이션 -->
+      <div class="flex items-center justify-between pt-2">
+        <button
+          type="button"
+          onclick="switchStage('stage2')"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전: 2단계 콤보·랭킹 실습</span>
+        </button>
+        <button
+          type="button"
+          onclick="switchStage('stage4')"
+          class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition-all shadow-sm flex items-center gap-2 cursor-pointer"
+        >
+          <span>다음: 4단계 자가 점검</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- [STAGE 4] 전문 용어 돋보기 & 자가 점검                                -->
+    <!-- =================================================================== -->
+    <section id="stage-content-4" class="space-y-6 hidden">
+
+      <!-- 4-1. 주니어 개발자를 위한 전문 용어 돋보기 -->
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-cyan-50 text-cyan-600 flex items-center justify-center shrink-0">
+            <i data-lucide="search" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900">주니어 개발자를 위한 전문 용어 돋보기</h3>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2">
+                <i data-lucide="tv" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+                <h4 class="text-base font-bold text-slate-900">게임 상태 머신</h4>
+              </div>
+              <span class="text-sm font-mono text-slate-400 block pl-6">Game State Machine</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">🧸 <strong>어린이 비유:</strong> 오락실 기계의 지금 장면(시작 전, 플레이, 멈춤, 끝)을 딱 정해주는 간판이에요.</p>
+            <p class="text-sm text-slate-600 leading-relaxed">🎓 <strong>공식 정의:</strong> <span class="font-mono">TITLE</span>, <span class="font-mono">PLAYING</span> 등 현재 상태에 따라 입력 처리와 화면 렌더링을 분리하는 제어 구조입니다.</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2">
+                <i data-lucide="flame" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                <h4 class="text-base font-bold text-slate-900">콤보 타이머</h4>
+              </div>
+              <span class="text-sm font-mono text-slate-400 block pl-6">Combo Decay Timer</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">🧸 <strong>어린이 비유:</strong> 다 떨어지기 전에 계속 뒤집어야 불꽃이 꺼지지 않는 모래시계예요.</p>
+            <p class="text-sm text-slate-600 leading-relaxed">🎓 <strong>공식 정의:</strong> 매 프레임 <span class="font-mono">dt</span>만큼 감소하다가 특정 이벤트 발생 시 초기화되어 연속 득점 배수를 유지하는 타이머입니다.</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2">
+                <i data-lucide="vault" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                <h4 class="text-base font-bold text-slate-900">로컬 스토리지</h4>
+              </div>
+              <span class="text-sm font-mono text-slate-400 block pl-6">Web LocalStorage</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">🧸 <strong>어린이 비유:</strong> 브라우저를 껐다가 내일 다시 켜도 기록이 지워지지 않는 개인용 철제 금고예요.</p>
+            <p class="text-sm text-slate-600 leading-relaxed">🎓 <strong>공식 정의:</strong> 별도 서버 없이 사용자의 웹 브라우저 내부에 키-값(Key-Value) 문자열 데이터를 영구 저장하는 Web API입니다.</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2">
+                <i data-lucide="braces" class="w-4 h-4 text-violet-600 shrink-0"></i>
+                <h4 class="text-base font-bold text-slate-900">JSON 직렬화</h4>
+              </div>
+              <span class="text-sm font-mono text-slate-400 block pl-6">JSON Serialization (stringify / parse)</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">🧸 <strong>어린이 비유:</strong> 장난감 배열을 상자에 담기 위해 납작한 글자 줄로 접었다가, 꺼낼 때 다시 조립하는 마법이에요.</p>
+            <p class="text-sm text-slate-600 leading-relaxed">🎓 <strong>공식 정의:</strong> 자바스크립트 객체·배열을 저장 가능한 문자열(<span class="font-mono">JSON.stringify</span>)로 바꾸고 다시 객체(<span class="font-mono">JSON.parse</span>)로 복원하는 과정입니다.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4-2. 자가 점검 체크리스트 (8강 최신 표준 6항목) -->
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <i data-lucide="check-square" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">10강 마스터 자가 점검 체크리스트</h3>
+              <p class="text-sm text-slate-500">6가지 항목을 모두 완료하면 11강 코스가 자동으로 잠금 해제됩니다.</p>
+            </div>
+          </div>
+          <span id="checklist-counter" class="px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-sm font-extrabold">0 / 6 완료</span>
+        </div>
+
+        <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden">
+          <div id="checklist-progress-bar" class="h-full w-0 bg-gradient-to-r from-emerald-500 to-indigo-600 transition-all duration-300"></div>
+        </div>
+
+        <div class="space-y-2.5">
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-1" onchange="toggleChecklist(1)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">1. 타이틀(TITLE) 화면에서 시작 버튼을 눌러야 게임이 시작되나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-2" onchange="toggleChecklist(2)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">2. 플레이 중 <span class="font-mono text-indigo-600 font-bold">P</span> 키를 눌러 일시정지(PAUSED)와 재개가 깔끔하게 동작하나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-3" onchange="toggleChecklist(3)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">3. 2.5초 안에 연속으로 코인/적을 잡으면 콤보 배수가 올라가고 게이지가 줄어드나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-4" onchange="toggleChecklist(4)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">4. 브라우저를 새로고침(F5)해도 <span class="font-mono text-indigo-600 font-bold">LocalStorage</span> Top 5 랭킹이 그대로 남아있나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-5" onchange="toggleChecklist(5)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">5. 게임오버 후 <span class="font-mono text-indigo-600 font-bold">R</span> 키 또는 버튼으로 재시작 시 점수·체력·보스가 깔끔히 초기화되나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-6" onchange="toggleChecklist(6)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">6. <span class="font-mono text-indigo-600 font-bold">@SPEC.md</span>에 10강 완료 및 <span class="font-mono text-indigo-600 font-bold">js/ui.js</span>, <span class="font-mono text-indigo-600 font-bold">js/ranking.js</span>를 기록했나요?</span>
+          </label>
+        </div>
+      </article>
+
+      <!-- 완료 카드 -->
+      <article id="completion-card" class="p-6 sm:p-7 rounded-2xl bg-gradient-to-r from-emerald-900 via-slate-900 to-indigo-950 text-white border-2 border-emerald-500/50 shadow-lg space-y-4 hidden animate-pulse">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+            <i data-lucide="award" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h4 class="text-base font-bold text-emerald-300">10강 완주! 오락실 완성도 200% 달성 🎉</h4>
+            <p class="text-sm text-slate-300">이제 11강에서 Kilo 코드 리팩토링으로 중복 코드를 정리하고, 나만의 세계관 스킨과 무기로 개조해 봅시다!</p>
+          </div>
+        </div>
+        <div class="p-4 rounded-xl bg-white/10 backdrop-blur-sm border border-white/10 flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <span class="text-sm text-emerald-300 font-semibold block">다음 학습 코스 잠금 해제</span>
+            <p class="text-sm text-white font-bold">11강: 나만의 게임으로 개조하기: 테마 커스터마이징 &amp; 리팩토링</p>
+          </div>
+          <a href="../11-custom-refactor/index.html" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-extrabold transition-all shadow-md flex items-center gap-2 cursor-pointer">
+            <span>11강 시작하기</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+      </article>
+
+      <div class="flex items-center justify-between pt-2">
+        <button
+          type="button"
+          onclick="switchStage('stage3')"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전: 3단계 실전 Kilo 퀘스트</span>
+        </button>
+        <button
+          type="button"
+          onclick="window.scrollTo({top: 0, behavior: 'smooth'})"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="arrow-up" class="w-4 h-4"></i>
+          <span>맨 위로</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="mt-auto border-t border-slate-200 bg-white py-6">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-500">
+      <div class="flex items-center gap-2 whitespace-nowrap">
+        <i data-lucide="gamepad-2" class="w-4 h-4 text-violet-600"></i>
+        <span class="font-bold text-slate-700">나만의 웹 아케이드 게임 만들기 (VS Code + Kilo 12강)</span>
+      </div>
+      <span>10강 · UI/UX, 콤보 &amp; 최고 점수 랭킹</span>
+    </div>
+  </footer>
+
+  <script src="../../assets/js/game-app.js"></script>
+  <script>
+    function switchStage(target) {
+      const stages = ['stage1', 'stage2', 'stage3', 'stage4'];
+      const isAll = target === 'all';
+      stages.forEach((st, idx) => {
+        const num = idx + 1;
+        const sec = document.getElementById(`stage-content-${num}`);
+        const btn = document.getElementById(`btn-${st}`);
+        const mBtn = document.getElementById(`m-btn-${st}`);
+        const isActive = !isAll && st === target;
+        if (sec) sec.classList.toggle('hidden', !isAll && st !== target);
+        if (btn) {
+          btn.setAttribute('aria-selected', String(isActive));
+          btn.className = isActive
+            ? 'px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all bg-white text-indigo-700 shadow-sm cursor-pointer'
+            : 'px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer';
+          const badge = btn.querySelector('span:first-child');
+          if (badge) {
+            badge.className = isActive
+              ? 'w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold'
+              : 'w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold';
+          }
+        }
+        if (mBtn) {
+          mBtn.className = isActive
+            ? 'px-2.5 py-1 rounded-lg text-sm font-bold text-indigo-700 bg-indigo-50 whitespace-nowrap'
+            : 'px-2.5 py-1 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap';
+        }
+      });
+      const allBtn = document.getElementById('btn-all');
+      const mAllBtn = document.getElementById('m-btn-all');
+      if (allBtn) {
+        allBtn.setAttribute('aria-selected', String(isAll));
+        allBtn.className = isAll
+          ? 'px-3 py-1.5 rounded-lg text-sm font-bold bg-white text-indigo-700 shadow-sm transition-all cursor-pointer ml-1'
+          : 'px-3 py-1.5 rounded-lg text-sm font-bold text-slate-500 hover:text-slate-800 transition-all cursor-pointer ml-1';
+      }
+      if (mAllBtn) {
+        mAllBtn.className = isAll
+          ? 'px-2 py-1 rounded-lg text-sm font-bold text-indigo-700 bg-indigo-50 whitespace-nowrap'
+          : 'px-2 py-1 rounded-lg text-sm font-bold text-slate-500 hover:text-slate-800 whitespace-nowrap';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function copyPromptText(btnEl, targetId) {
+      const pre = document.getElementById(targetId);
+      if (!pre) return;
+      navigator.clipboard.writeText(pre.innerText).then(() => {
+        const orig = btnEl.innerHTML;
+        btnEl.innerHTML = '<span>복사됨! ✨</span>';
+        btnEl.classList.add('bg-emerald-600');
+        setTimeout(() => {
+          btnEl.innerHTML = orig;
+          btnEl.classList.remove('bg-emerald-600');
+          if (window.lucide) lucide.createIcons();
+        }, 1600);
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // [Stage 2] 오락실 상태 UI & 콤보·랭킹 시뮬레이터
+    // -----------------------------------------------------------------------
+    const SIM_RANK_KEY = 'game_sim_10_ranking';
+    let arcadeState = 'TITLE'; // TITLE, PLAYING, PAUSED, GAME_OVER
+    let simScore = 0;
+    let simCombo = 0;
+    let simComboTimer = 0;
+    const COMBO_MAX_TIME = 2.5;
+    let targetOrb = { x: 391, y: 240, r: 26, vx: 170, vy: 120 };
+    let popups = [];
+
+    function getSimRankings() {
+      try {
+        const raw = localStorage.getItem(SIM_RANK_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function renderSimRankings() {
+      const listEl = document.getElementById('sim-ranking-list');
+      if (!listEl) return;
+      const list = getSimRankings();
+      if (list.length === 0) {
+        listEl.innerHTML = '<li class="text-slate-400">아직 등록된 기록이 없습니다.</li>';
+        return;
+      }
+      listEl.innerHTML = list.map((item, idx) =>
+        `<li class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-white border border-slate-200">
+          <span class="font-bold text-slate-800">${idx + 1}위 · ${item.name}</span>
+          <span class="font-extrabold text-indigo-600">${item.score} PTS</span>
+        </li>`
+      ).join('');
+    }
+
+    function saveSimRanking() {
+      const nameInput = document.getElementById('sim-player-name');
+      const name = (nameInput && nameInput.value.trim()) ? nameInput.value.trim() : 'PLAYER';
+      const list = getSimRankings();
+      list.push({ name, score: simScore });
+      list.sort((a, b) => b.score - a.score);
+      localStorage.setItem(SIM_RANK_KEY, JSON.stringify(list.slice(0, 5)));
+      renderSimRankings();
+    }
+
+    function clearSimRanking() {
+      localStorage.removeItem(SIM_RANK_KEY);
+      renderSimRankings();
+    }
+
+    function updateSimBadges() {
+      const mult = Math.min(5, 1 + Math.floor(simCombo / 3));
+      const stEl = document.getElementById('sim-state-badge');
+      const cbEl = document.getElementById('sim-combo-badge');
+      const scEl = document.getElementById('sim-score-badge');
+      if (stEl) stEl.textContent = `상태: ${arcadeState}`;
+      if (cbEl) cbEl.textContent = `${simCombo} COMBO (x${mult})`;
+      if (scEl) scEl.textContent = `${simScore} PTS`;
+    }
+
+    function setArcadeState(next) {
+      if (next === 'PLAYING' && (arcadeState === 'TITLE' || arcadeState === 'GAME_OVER')) {
+        simScore = 0;
+        simCombo = 0;
+        simComboTimer = 0;
+      }
+      arcadeState = next;
+      updateSimBadges();
+    }
+
+    function triggerGameOver() {
+      arcadeState = 'GAME_OVER';
+      simComboTimer = 0;
+      updateSimBadges();
+    }
+
+    function hitComboTarget() {
+      if (arcadeState !== 'PLAYING') {
+        setArcadeState('PLAYING');
+      }
+      simCombo += 1;
+      simComboTimer = COMBO_MAX_TIME;
+      const mult = Math.min(5, 1 + Math.floor(simCombo / 3));
+      const gained = 100 * mult;
+      simScore += gained;
+      popups.push({ x: targetOrb.x, y: targetOrb.y - 20, text: `+${gained} (x${mult})`, life: 0.9 });
+      updateSimBadges();
+    }
+
+    function resetComboNow() {
+      simCombo = 0;
+      simComboTimer = 0;
+      updateSimBadges();
+    }
+
+    (function initArcadeCanvas() {
+      const canvas = document.getElementById('arcadeCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let lastTs = performance.now();
+
+      canvas.addEventListener('click', (e) => {
+        if (arcadeState === 'TITLE') {
+          setArcadeState('PLAYING');
+          return;
+        }
+        if (arcadeState === 'GAME_OVER') {
+          setArcadeState('PLAYING');
+          return;
+        }
+        if (arcadeState !== 'PLAYING') return;
+        const rect = canvas.getBoundingClientRect();
+        const cx = (e.clientX - rect.left) * (canvas.width / rect.width);
+        const cy = (e.clientY - rect.top) * (canvas.height / rect.height);
+        const dist = Math.hypot(cx - targetOrb.x, cy - targetOrb.y);
+        if (dist <= targetOrb.r + 18) {
+          hitComboTarget();
+        }
+      });
+
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+
+        if (arcadeState === 'PLAYING') {
+          targetOrb.x += targetOrb.vx * dt;
+          targetOrb.y += targetOrb.vy * dt;
+          if (targetOrb.x < 50 || targetOrb.x > canvas.width - 50) targetOrb.vx *= -1;
+          if (targetOrb.y < 85 || targetOrb.y > canvas.height - 50) targetOrb.vy *= -1;
+
+          if (simComboTimer > 0) {
+            simComboTimer = Math.max(0, simComboTimer - dt);
+            if (simComboTimer === 0 && simCombo > 0) {
+              simCombo = 0;
+              updateSimBadges();
+            }
+          }
+          popups.forEach(p => { p.y -= 38 * dt; p.life -= dt; });
+          popups = popups.filter(p => p.life > 0);
+        }
+
+        // Draw background
+        ctx.fillStyle = '#090d16';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Grid
+        ctx.strokeStyle = 'rgba(99, 102, 241, 0.14)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < canvas.width; x += 40) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+        }
+        for (let y = 0; y < canvas.height; y += 40) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+        }
+
+        // Top HUD
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.fillRect(0, 0, canvas.width, 54);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = 'bold 16px JetBrains Mono, monospace';
+        ctx.fillText(`SCORE: ${simScore}`, 20, 33);
+
+        const mult = Math.min(5, 1 + Math.floor(simCombo / 3));
+        ctx.fillStyle = simCombo > 0 ? '#fbbf24' : '#94a3b8';
+        ctx.fillText(`COMBO: ${simCombo} (x${mult})`, 210, 33);
+
+        // Combo gauge bar
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(420, 20, 200, 14);
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(420, 20, 200 * (simComboTimer / COMBO_MAX_TIME), 14);
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillText(`STATE: ${arcadeState}`, 640, 33);
+
+        // Draw target orb
+        ctx.beginPath();
+        ctx.arc(targetOrb.x, targetOrb.y, targetOrb.r, 0, Math.PI * 2);
+        ctx.fillStyle = '#f59e0b';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#fef3c7';
+        ctx.stroke();
+        ctx.fillStyle = '#090d16';
+        ctx.font = 'bold 14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('CLICK!', targetOrb.x, targetOrb.y + 5);
+        ctx.textAlign = 'left';
+
+        // Popups
+        popups.forEach(p => {
+          ctx.fillStyle = `rgba(251, 191, 36, ${Math.max(0, p.life)})`;
+          ctx.font = 'bold 16px JetBrains Mono, monospace';
+          ctx.fillText(p.text, p.x - 36, p.y);
+        });
+
+        // Overlays by state
+        if (arcadeState === 'TITLE') {
+          ctx.fillStyle = 'rgba(9, 13, 22, 0.8)';
+          ctx.fillRect(0, 54, canvas.width, canvas.height - 54);
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#fbbf24';
+          ctx.font = 'bold 34px Pretendard, sans-serif';
+          ctx.fillText('NEON ARCADE QUEST', canvas.width / 2, 200);
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = 'bold 18px Pretendard, sans-serif';
+          ctx.fillText('화면을 클릭하거나 [게임 시작] 버튼을 누르세요', canvas.width / 2, 250);
+          ctx.textAlign = 'left';
+        } else if (arcadeState === 'PAUSED') {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+          ctx.fillRect(0, 54, canvas.width, canvas.height - 54);
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#38bdf8';
+          ctx.font = 'bold 34px Pretendard, sans-serif';
+          ctx.fillText('PAUSED · 일시정지', canvas.width / 2, 225);
+          ctx.textAlign = 'left';
+        } else if (arcadeState === 'GAME_OVER') {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+          ctx.fillRect(0, 54, canvas.width, canvas.height - 54);
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#fb7185';
+          ctx.font = 'bold 34px Pretendard, sans-serif';
+          ctx.fillText('GAME OVER', canvas.width / 2, 185);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 20px JetBrains Mono, monospace';
+          ctx.fillText(`FINAL SCORE: ${simScore} PTS`, canvas.width / 2, 230);
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = 'bold 15px Pretendard, sans-serif';
+          ctx.fillText('우측에서 닉네임을 입력해 명예의 전당에 등록해 보세요!', canvas.width / 2, 275);
+          ctx.textAlign = 'left';
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      requestAnimationFrame(loop);
+    })();
+
+    // -----------------------------------------------------------------------
+    // [Stage 4] 6개 자가 점검 체크리스트 상태 관리 (8강 최신 표준)
+    // -----------------------------------------------------------------------
+    const CHECKLIST_KEY = 'game_lesson_10_checklist';
+    const COMPLETED_KEY = 'game_lesson_10_completed';
+    const TOTAL_CHECKS = 6;
+    let checkState = [false, false, false, false, false, false];
+
+    function loadChecklist() {
+      try {
+        const saved = localStorage.getItem(CHECKLIST_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length === TOTAL_CHECKS) {
+            checkState = parsed;
+          }
+        }
+      } catch (e) {}
+      checkState.forEach((val, idx) => {
+        const el = document.getElementById(`check-${idx + 1}`);
+        if (el) el.checked = Boolean(val);
+      });
+      updateChecklistUI();
+    }
+
+    function toggleChecklist(num) {
+      const el = document.getElementById(`check-${num}`);
+      if (!el) return;
+      checkState[num - 1] = el.checked;
+      localStorage.setItem(CHECKLIST_KEY, JSON.stringify(checkState));
+      updateChecklistUI();
+    }
+
+    function updateChecklistUI() {
+      const doneCount = checkState.filter(Boolean).length;
+      const pct = Math.round((doneCount / TOTAL_CHECKS) * 100);
+      const counter = document.getElementById('checklist-counter');
+      const bar = document.getElementById('checklist-progress-bar');
+      const card = document.getElementById('completion-card');
+      const gnbText = document.getElementById('gnb-progress-text');
+      const gateSlot = document.getElementById('gate-status-slot');
+
+      if (counter) counter.textContent = `${doneCount} / ${TOTAL_CHECKS} 완료`;
+      if (bar) bar.style.width = `${pct}%`;
+      if (gnbText) gnbText.textContent = `${doneCount}/${TOTAL_CHECKS}`;
+
+      const isComplete = doneCount === TOTAL_CHECKS;
+      if (isComplete) {
+        localStorage.setItem(COMPLETED_KEY, 'true');
+        if (card) card.classList.remove('hidden');
+        if (gateSlot) gateSlot.textContent = '완료';
+      } else {
+        localStorage.removeItem(COMPLETED_KEY);
+        if (card) card.classList.add('hidden');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      renderSimRankings();
+      updateSimBadges();
+      loadChecklist();
+    });
+  </script>
+</body>
+</html>

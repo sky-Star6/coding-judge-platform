@@ -638,8 +638,8 @@ export const GameLesson03: React.FC = () => {
                     <span className="text-sm text-emerald-300 font-semibold block">다음 학습 코스 잠금 해제</span>
                     <p className="text-sm text-white font-bold">4강: 벽 뚫기 금지 &amp; 타격감: AABB 충돌과 파티클</p>
                   </div>
-                  <a href="/materials/game-ai/index.html" className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-extrabold transition-all shadow-md flex items-center gap-2 cursor-pointer">
-                    <span>로드맵 홈으로 이동</span>
+                  <a href="/materials/game-ai/lessons/04-aabb-particles/index.html" className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-extrabold transition-all shadow-md flex items-center gap-2 cursor-pointer">
+                    <span>4강 시작하기</span>
                     <ArrowRight className="w-4 h-4" />
                   </a>
                 </div>

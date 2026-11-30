@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5강: 귀가 즐거운 오락실: Web Audio 8비트 사운드 엔진 | 나만의 웹 아케이드 게임 만들기</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Pretendard & JetBrains Mono Fonts -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen bg-slate-50 flex flex-col font-sans text-slate-800 antialiased selection:bg-violet-500 selection:text-white">
+
+  <!-- ======================================================================= -->
+  <!-- [상단 고정 풀 너비 GNB 헤더] 1강 최신 표준 (w-full px-4 sm:px-6 lg:px-8)   -->
+  <!-- ======================================================================= -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 h-16 flex-none">
+    <div class="w-full px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-4">
+
+      <!-- 1. [좌측]: 브랜드 로고 & 강의 타이틀 -->
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="../../index.html" class="w-9 h-9 rounded-xl bg-gradient-to-tr from-violet-600 to-cyan-500 text-white flex items-center justify-center shrink-0 shadow-sm hover:opacity-90 transition-opacity" title="게임 트랙 홈으로 이동">
+          <i data-lucide="gamepad-2" class="w-5 h-5"></i>
+        </a>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-sm text-slate-500 font-medium truncate">VS Code + Kilo 12강</span>
+            <span class="text-slate-300">/</span>
+            <span class="text-sm font-bold text-slate-900 truncate">5강: 귀가 즐거운 오락실: Web Audio 8비트 사운드 엔진</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. [우측]: 4단계 스테이지 스위처 버튼 그룹 (20px 정원형 배지) -->
+      <nav class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" role="tablist">
+        <button
+          type="button"
+          id="btn-stage1"
+          onclick="switchStage('stage1')"
+          role="tab"
+          aria-selected="true"
+          class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all bg-white text-indigo-700 shadow-sm cursor-pointer"
+        >
+          <span class="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold">1</span>
+          <span>미션 &amp; 원리</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-stage2"
+          onclick="switchStage('stage2')"
+          role="tab"
+          aria-selected="false"
+          class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer"
+        >
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">2</span>
+          <span>8비트 신시사이저</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-stage3"
+          onclick="switchStage('stage3')"
+          role="tab"
+          aria-selected="false"
+          class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer"
+        >
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">3</span>
+          <span>실전 Kilo 퀘스트</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-stage4"
+          onclick="switchStage('stage4')"
+          role="tab"
+          aria-selected="false"
+          class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer"
+        >
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">4</span>
+          <span>자가 점검</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-all"
+          onclick="switchStage('all')"
+          role="tab"
+          aria-selected="false"
+          class="px-3 py-1.5 rounded-lg text-sm font-bold text-slate-500 hover:text-slate-800 transition-all cursor-pointer ml-1"
+        >
+          전체 보기
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- [모바일 전용 스테이지 탭 바 (md:hidden)] -->
+  <nav class="md:hidden flex items-center justify-around gap-1 px-3 py-2 bg-white border-b border-slate-200 sticky top-16 z-30 overflow-x-auto" aria-label="모바일 단계 선택">
+    <button type="button" onclick="switchStage('stage1')" id="m-btn-stage1" class="px-2.5 py-1 rounded-lg text-sm font-bold text-indigo-700 bg-indigo-50 whitespace-nowrap">1. 미션&amp;원리</button>
+    <button type="button" onclick="switchStage('stage2')" id="m-btn-stage2" class="px-2.5 py-1 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap">2. 신시사이저</button>
+    <button type="button" onclick="switchStage('stage3')" id="m-btn-stage3" class="px-2.5 py-1 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap">3. Kilo 퀘스트</button>
+    <button type="button" onclick="switchStage('stage4')" id="m-btn-stage4" class="px-2.5 py-1 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap">4. 자가 점검</button>
+    <button type="button" onclick="switchStage('all')" id="m-btn-all" class="px-2 py-1 rounded-lg text-sm font-bold text-slate-500 whitespace-nowrap">전체</button>
+  </nav>
+
+  <!-- ======================================================================= -->
+  <!-- [단일 컨테이너 몰입형 워크스페이스] max-w-4xl mx-auto                      -->
+  <!-- ======================================================================= -->
+  <main class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 space-y-10 flex-1">
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 01: 퀘스트 미션 브리핑 & 핵심 개념 원리                           -->
+    <!-- ===================================================================== -->
+    <section id="stage-content-1" class="space-y-8" aria-labelledby="stage-1-title">
+
+      <article class="bg-gradient-to-br from-violet-950 via-slate-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-6 border border-violet-500/20">
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold bg-violet-500/30 text-violet-200 border border-violet-400/30">
+              <i data-lucide="volume-2" class="w-4 h-4 text-cyan-300"></i>
+              시즌 1 · 5강 · 8비트 사운드 합성
+            </span>
+            <span class="text-sm font-semibold text-slate-300">
+              Web Audio API + js/sound.js + 음소거 토글
+            </span>
+          </div>
+          <h2 id="stage-1-title" class="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight leading-snug">
+            mp3 파일 없이 코드로 연주하라! 8비트 사운드 신시사이저 🎵
+          </h2>
+          <p class="text-sm text-slate-300 leading-relaxed max-w-3xl">
+            점프할 때 "삐용~", 코인 먹을 때 "띠링~!" 소리가 나야 진짜 오락실 게임입니다.
+            외부 음원 파일을 하나도 다운로드하지 않고 순수 자바스크립트로 소리를 합성하는 <span class="font-mono text-cyan-300">js/sound.js</span> 모듈을 만들어 봅니다!
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
+            <div class="w-8 h-8 rounded-lg bg-violet-500/20 text-violet-300 flex items-center justify-center">
+              <i data-lucide="audio-waveform" class="w-4 h-4"></i>
+            </div>
+            <h4 class="text-base font-bold text-white">오실레이터 파형</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              사각파(Square)와 삼각파(Triangle)로 레트로 게임기 소리 합성하기
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
+            <div class="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center">
+              <i data-lucide="sliders" class="w-4 h-4"></i>
+            </div>
+            <h4 class="text-base font-bold text-white">주파수 &amp; 볼륨 페이드</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              주파수를 올리면 삐용~ 내리면 퓨우~ 깔끔한 효과음 엔벨로프 만들기
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
+            <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center">
+              <i data-lucide="plug" class="w-4 h-4"></i>
+            </div>
+            <h4 class="text-base font-bold text-white">sound.js 모듈 연결</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              기존 main.js·player.js 이벤트에 효과음과 음소거 버튼 연결하기
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-6">
+        <div class="space-y-1">
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="layers" class="w-5 h-5 text-indigo-600"></i>
+            <span>🔊 코드로 소리를 만드는 3가지 비밀</span>
+          </h3>
+          <p class="text-sm text-slate-500 leading-relaxed">
+            브라우저 안에 이미 내장된 Web Audio API라는 작은 악기 공장을 활용하면 몇 줄의 코드만으로 8비트 게임 소리를 만들 수 있습니다.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div class="flex items-center gap-2 text-indigo-600">
+              <i data-lucide="audio-waveform" class="w-5 h-5"></i>
+              <h4 class="text-base font-bold text-slate-900">파형 (Waveform)</h4>
+            </div>
+            <p class="text-sm text-slate-700 font-medium">
+              🧸 <strong>어린이 비유:</strong> 둥근 파도(Sine)는 플루트처럼 부드럽고, 네모난 계단(Square)은 8비트 게임기처럼 쨍한 소리가 납니다!
+            </p>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              🎓 <strong>개발자 원리:</strong> <span class="font-mono text-indigo-700">osc.type</span>을 sine, square, sawtooth, triangle 중 골라 음색을 정합니다.
+            </p>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div class="flex items-center gap-2 text-indigo-600">
+              <i data-lucide="sliders" class="w-5 h-5"></i>
+              <h4 class="text-base font-bold text-slate-900">볼륨 조절 (GainNode)</h4>
+            </div>
+            <p class="text-sm text-slate-700 font-medium">
+              🧸 <strong>어린이 비유:</strong> 피아노 건반을 누른 뒤 페달이 서서히 조용해지듯, 0.1초 만에 소리를 자연스럽게 줄여주는 볼륨 손잡이!
+            </p>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              🎓 <strong>개발자 원리:</strong> <span class="font-mono text-indigo-700">exponentialRampToValueAtTime()</span>으로 잡음(틱 소리) 없이 소리를 끕니다.
+            </p>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div class="flex items-center gap-2 text-indigo-600">
+              <i data-lucide="shield-alert" class="w-5 h-5"></i>
+              <h4 class="text-base font-bold text-slate-900">자동재생 잠금 해제</h4>
+            </div>
+            <p class="text-sm text-slate-700 font-medium">
+              🧸 <strong>어린이 비유:</strong> 웹사이트가 열리자마자 갑자기 시끄럽게 울리지 않도록, 사용자가 한 번 클릭해야 소리를 켜주는 예절 규칙!
+            </p>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              🎓 <strong>개발자 원리:</strong> 클릭·키 입력 이벤트 안에서 <span class="font-mono text-indigo-700">audioCtx.resume()</span>을 호출해야 재생됩니다.
+            </p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 flex items-start gap-3 text-indigo-900">
+          <i data-lucide="lightbulb" class="w-5 h-5 text-indigo-600 shrink-0 mt-0.5"></i>
+          <div className="text-sm leading-relaxed" class="text-sm leading-relaxed">
+            <strong class="font-bold">주니어 개발자 제5원칙:</strong> "게임 소리는 시끄럽지 않게, 언제든 끌 수 있는 음소거(Mute) 버튼을 함께 제공하는 것이 좋은 UX입니다!"
+          </div>
+        </div>
+      </article>
+
+      <div class="flex items-center justify-end pt-2">
+        <button
+          type="button"
+          onclick="switchStage('stage2')"
+          class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold transition-all shadow-md flex items-center gap-2 cursor-pointer"
+        >
+          <span>다음: 2단계 8비트 신시사이저 실습</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 02: Web Audio 8비트 신시사이저 & 파형 스튜디오                   -->
+    <!-- ===================================================================== -->
+    <section id="stage-content-2" class="space-y-8 hidden" aria-labelledby="stage-2-title">
+
+      <article class="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-6 border border-slate-800">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <i data-lucide="volume-2" class="w-5 h-5 text-cyan-400"></i>
+              <h3 id="stage-2-title" class="text-base sm:text-lg font-bold text-white">8비트 사운드 신시사이저 &amp; 파형 스튜디오</h3>
+            </div>
+            <p class="text-sm text-slate-400">
+              효과음 패드를 눌러 8비트 소리와 파형 그래프를 확인하고, 아래 슬라이더로 나만의 효과음을 조합해 보세요!
+            </p>
+          </div>
+          <span id="stat-sound-now" class="px-3 py-1 rounded-full text-sm font-mono font-bold bg-slate-800 text-cyan-300 border border-slate-700">
+            대기 중 🎵
+          </span>
+        </div>
+
+        <!-- 파형 시각화 캔버스 -->
+        <div class="relative w-full h-44 bg-slate-950 rounded-2xl border-2 border-slate-700 overflow-hidden shadow-inner">
+          <canvas id="waveCanvas" class="w-full h-full block"></canvas>
+        </div>
+
+        <!-- 아케이드 효과음 패드 5종 -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          <button type="button" onclick="playPreset('jump')" class="p-3 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 font-bold text-sm cursor-pointer transition-all">
+            🚀 점프 (Jump)
+          </button>
+          <button type="button" onclick="playPreset('coin')" class="p-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 font-bold text-sm cursor-pointer transition-all">
+            🪙 코인 (Coin)
+          </button>
+          <button type="button" onclick="playPreset('laser')" class="p-3 rounded-xl bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-violet-200 font-bold text-sm cursor-pointer transition-all">
+            🔫 레이저 (Laser)
+          </button>
+          <button type="button" onclick="playPreset('hit')" class="p-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 font-bold text-sm cursor-pointer transition-all">
+            💥 피격 (Hit)
+          </button>
+          <button type="button" onclick="playPreset('powerup')" class="p-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 font-bold text-sm cursor-pointer transition-all col-span-2 sm:col-span-1">
+            ⭐ 레벨업 (Fanfare)
+          </button>
+        </div>
+
+        <!-- 커스텀 신시사이저 조합기 -->
+        <div class="p-5 rounded-2xl bg-slate-800/60 border border-slate-700/80 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-sm font-bold text-white flex items-center gap-2">
+              <i data-lucide="sliders" class="w-4 h-4 text-cyan-400"></i>
+              <span>나만의 효과음 직접 합성하기</span>
+            </h4>
+            <button
+              type="button"
+              onclick="playCustomSynth()"
+              class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-extrabold transition-all flex items-center gap-1.5 cursor-pointer"
+            >
+              <i data-lucide="play" class="w-4 h-4"></i>
+              <span>내 효과음 들어보기</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+            <div class="space-y-1">
+              <label for="synth-wave" class="text-slate-300 font-semibold block">파형 (osc.type)</label>
+              <select id="synth-wave" onchange="updateSynthLabels()" class="w-full p-2 rounded-xl bg-slate-900 border border-slate-700 text-cyan-300 font-mono text-sm">
+                <option value="square">square (8비트 사각파)</option>
+                <option value="triangle">triangle (부드러운 삼각파)</option>
+                <option value="sawtooth">sawtooth (강렬한 톱니파)</option>
+                <option value="sine">sine (맑은 사인파)</option>
+              </select>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between font-semibold">
+                <span class="text-slate-300">시작 주파수</span>
+                <span id="lbl-f1" class="font-mono text-cyan-400">320 Hz</span>
+              </div>
+              <input type="range" id="rng-f1" min="110" max="1200" step="10" value="320" oninput="updateSynthLabels()" class="w-full accent-cyan-400 cursor-pointer">
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between font-semibold">
+                <span class="text-slate-300">끝 주파수</span>
+                <span id="lbl-f2" class="font-mono text-amber-400">780 Hz</span>
+              </div>
+              <input type="range" id="rng-f2" min="110" max="1600" step="10" value="780" oninput="updateSynthLabels()" class="w-full accent-amber-400 cursor-pointer">
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between font-semibold">
+                <span class="text-slate-300">길이 (초)</span>
+                <span id="lbl-dur" class="font-mono text-emerald-400">0.15 s</span>
+              </div>
+              <input type="range" id="rng-dur" min="0.05" max="0.45" step="0.05" value="0.15" oninput="updateSynthLabels()" class="w-full accent-emerald-400 cursor-pointer">
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <div class="flex items-center justify-between pt-2">
+        <button
+          type="button"
+          onclick="switchStage('stage1')"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전: 1단계 미션 &amp; 원리</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="switchStage('stage3')"
+          class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold transition-all shadow-md flex items-center gap-2 cursor-pointer"
+        >
+          <span>다음: 3단계 실전 Kilo 퀘스트</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 03: 실전! VS Code + Kilo Code 5대 퀘스트                        -->
+    <!-- ===================================================================== -->
+    <section id="stage-content-3" class="space-y-8 hidden" aria-labelledby="stage-3-title">
+
+      <div class="space-y-1">
+        <div class="flex items-center gap-2 text-indigo-600">
+          <i data-lucide="terminal" class="w-5 h-5"></i>
+          <span class="text-sm font-extrabold uppercase tracking-wider">STAGE 03 · 실전 VS CODE + KILO 5대 퀘스트</span>
+        </div>
+        <h3 id="stage-3-title" class="text-base sm:text-lg font-bold text-slate-900">
+          js/sound.js 모듈을 만들어 내 게임에 생생한 효과음을 달아보세요!
+        </h3>
+      </div>
+
+      <!-- STEP 0 -->
+      <article class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-2xl border border-indigo-500/30 p-6 sm:p-7 shadow-md space-y-3">
+        <div class="flex items-center gap-2 text-cyan-300">
+          <i data-lucide="volume-2" class="w-5 h-5"></i>
+          <h4 class="text-base font-bold text-white">STEP 0. 소리 테스트 전 체크: 브라우저 클릭 한 번!</h4>
+        </div>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          웹 브라우저 보안 규칙상, 페이지가 열리자마자 자동으로 소리가 나지 않습니다.
+          Live Server에서 게임을 연 뒤 <strong>방향키나 스페이스바, 또는 버튼을 한 번 눌러야</strong> <span class="font-mono text-white">AudioContext</span>가 깨어나 소리가 납니다!
+        </p>
+      </article>
+
+      <div class="space-y-6">
+
+        <!-- QUEST 01 -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 font-mono text-sm font-extrabold">Code 모드</span>
+              <div>
+                <h4 class="text-base font-bold text-slate-900">QUEST 01. js/sound.js 8비트 사운드 모듈 만들기</h4>
+                <span class="text-sm font-mono text-indigo-600 font-bold block">playJump, playCoin, playHit 함수 export</span>
+              </div>
+            </div>
+            <button type="button" onclick="copyPromptText(this, 'prompt-text-1')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>프롬프트 복사</span>
+            </button>
+          </div>
+          <div id="prompt-text-1" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+
+[Goal]:
+js/sound.js 파일을 새로 만들어서, 외부 mp3 파일 없이 Web Audio API로 8비트 효과음을 내는 SoundEngine 객체를 export 해줘.
+
+[Condition]:
+1. isMuted 불리언 상태와 toggleMute() 메서드를 포함해 줘.
+2. playJump() (주파수 상승 triangle), playCoin() (두 음 연속 square), playHit() (주파수 하강 sawtooth) 메서드를 만들어 줘.
+3. 브라우저 자동재생 차단 방지를 위해 AudioContext가 suspended 상태면 resume() 하도록 작성해 줘.
+4. .kilorules 규칙에 따라 한국어 주석을 친절하게 달아줘.</div>
+        </article>
+
+        <!-- QUEST 02 -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 font-mono text-sm font-extrabold">Code 모드</span>
+              <div>
+                <h4 class="text-base font-bold text-slate-900">QUEST 02. @js/main.js 와 @js/player.js 에 효과음 연결하기</h4>
+                <span class="text-sm font-mono text-indigo-600 font-bold block">점프·코인·스파이크 이벤트 사운드</span>
+              </div>
+            </div>
+            <button type="button" onclick="copyPromptText(this, 'prompt-text-2')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>프롬프트 복사</span>
+            </button>
+          </div>
+          <div id="prompt-text-2" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+
+[Goal]:
+@js/main.js 와 @js/player.js 에서 @js/sound.js 를 import 해서 게임 동작마다 효과음이 나게 연결해 줘.
+
+[Condition]:
+1. 플레이어가 점프할 때 sound.playJump()를 호출해 줘.
+2. 황금 코인을 먹을 때 sound.playCoin()을 호출해 줘.
+3. 장애물에 부딪힐 때 sound.playHit()을 호출해 줘.
+4. 기존 4강의 발판 착지와 파티클 기능은 그대로 유지해야 해.</div>
+        </article>
+
+        <!-- QUEST 03 -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 font-mono text-sm font-extrabold">Code 모드</span>
+              <div>
+                <h4 class="text-base font-bold text-slate-900">QUEST 03. 화면에 사운드 ON/OFF 음소거 버튼 달기</h4>
+                <span class="text-sm font-mono text-indigo-600 font-bold block">@index.html · @js/main.js UI 연동</span>
+              </div>
+            </div>
+            <button type="button" onclick="copyPromptText(this, 'prompt-text-3')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>프롬프트 복사</span>
+            </button>
+          </div>
+          <div id="prompt-text-3" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+
+[Goal]:
+@index.html 과 @js/main.js 를 수정해서, 플레이어가 언제든 소리를 끄고 켤 수 있는 '🔊 소리 ON / 🔇 음소거' 토글 버튼을 추가해 줘.
+
+[Condition]:
+1. 버튼을 클릭하면 sound.toggleMute()가 실행되고 버튼 글자도 함께 바뀌게 해줘.
+2. @style.css 에 버튼이 깔끔하게 보이도록 스타일을 추가해 줘.</div>
+        </article>
+
+        <!-- QUEST 04 -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-cyan-100 text-cyan-800 font-mono text-sm font-extrabold">Ask 모드</span>
+              <div>
+                <h4 class="text-base font-bold text-slate-900">QUEST 04. Web Audio 오실레이터 &amp; 페이드 원리 물어보기</h4>
+                <span class="text-sm font-mono text-indigo-600 font-bold block">코드 리뷰 &amp; 심화 이해</span>
+              </div>
+            </div>
+            <button type="button" onclick="copyPromptText(this, 'prompt-text-4')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>프롬프트 복사</span>
+            </button>
+          </div>
+          <div id="prompt-text-4" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Ask]
+
+[Goal]:
+@js/sound.js 에서 gain.gain.exponentialRampToValueAtTime(0.001, ...) 를 쓰는 이유와,
+만약 0을 직접 넣으면 왜 에러가 나는지 초보 개발자 눈높이에서 설명해 줘!</div>
+        </article>
+
+        <!-- QUEST 05 -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-mono text-sm font-extrabold">문서 동기화</span>
+              <div>
+                <h4 class="text-base font-bold text-slate-900">QUEST 05. @SPEC.md 에 5강 완료 및 sound.js 기록하기</h4>
+                <span class="text-sm font-mono text-indigo-600 font-bold block">설계도 업데이트</span>
+              </div>
+            </div>
+            <button type="button" onclick="copyPromptText(this, 'prompt-text-5')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>프롬프트 복사</span>
+            </button>
+          </div>
+          <div id="prompt-text-5" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+
+[Goal]:
+@SPEC.md 에서 5강(8비트 사운드 엔진) 완료를 표시하고, 폴더 구조에 @js/sound.js 를 추가해 줘.</div>
+        </article>
+
+      </div>
+
+      <div class="flex items-center justify-between pt-2">
+        <button
+          type="button"
+          onclick="switchStage('stage2')"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전: 2단계 8비트 신시사이저</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="switchStage('stage4')"
+          class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold transition-all shadow-md flex items-center gap-2 cursor-pointer"
+        >
+          <span>다음: 4단계 점검 &amp; 언락</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 04: 전문 용어 돋보기 & 자가 점검 체크리스트                       -->
+    <!-- ===================================================================== -->
+    <section id="stage-content-4" class="space-y-6 hidden" aria-labelledby="stage-4-title">
+
+      <article class="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-6 border border-slate-800">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 text-cyan-400">
+            <i data-lucide="search" class="w-4 h-4"></i>
+            <h3 id="stage-4-title" class="text-base sm:text-lg font-bold text-white">🔍 주니어 개발자를 위한 전문 용어 돋보기</h3>
+          </div>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            오늘 5강에서 코드로 소리를 합성하며 배운 웹 오디오 핵심 용어를 정리합니다.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-800/90 border border-slate-700/80 space-y-2">
+            <div>
+              <h4 class="text-base font-bold text-white tracking-wide">🎹 오실레이터</h4>
+              <span class="text-sm font-mono text-slate-400 block pl-5.5">OscillatorNode</span>
+            </div>
+            <p class="text-sm text-cyan-300 font-medium">
+              🧸 <strong>어린이 비유:</strong> 지정한 파형(사각파·삼각파)과 높이(Hz)대로 전자음을 계속 만들어내는 소리 발생기!
+            </p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              🎓 <strong>개발자 정의:</strong> Web Audio API에서 주기적인 오디오 파형을 생성하는 기본 음원 노드.
+            </p>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-800/90 border border-slate-700/80 space-y-2">
+            <div>
+              <h4 class="text-base font-bold text-white tracking-wide">🎚️ 게인 노드</h4>
+              <span class="text-sm font-mono text-slate-400 block pl-5.5">GainNode</span>
+            </div>
+            <p class="text-sm text-cyan-300 font-medium">
+              🧸 <strong>어린이 비유:</strong> 소리의 크기를 조절하고 끝부분을 부드럽게 페이드아웃 시켜주는 볼륨 조절기!
+            </p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              🎓 <strong>개발자 정의:</strong> 오디오 신호의 진폭(음량)을 시간에 따라 제어하여 클리핑 잡음을 막는 노드.
+            </p>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-800/90 border border-slate-700/80 space-y-2">
+            <div>
+              <h4 class="text-base font-bold text-white tracking-wide">🌐 웹 오디오 API</h4>
+              <span class="text-sm font-mono text-slate-400 block pl-5.5">Web Audio API</span>
+            </div>
+            <p class="text-sm text-cyan-300 font-medium">
+              🧸 <strong>어린이 비유:</strong> mp3 파일 없이 브라우저 안에서 직접 작곡하고 효과음을 합성하는 내장 스튜디오!
+            </p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              🎓 <strong>개발자 정의:</strong> 웹 브라우저에서 오디오를 생성·가공·합성할 수 있는 고성능 표준 자바스크립트 인터페이스.
+            </p>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-800/90 border border-slate-700/80 space-y-2">
+            <div>
+              <h4 class="text-base font-bold text-white tracking-wide">🔒 자동재생 정책</h4>
+              <span class="text-sm font-mono text-slate-400 block pl-5.5">Autoplay Policy</span>
+            </div>
+            <p class="text-sm text-cyan-300 font-medium">
+              🧸 <strong>어린이 비유:</strong> 사용자가 화면을 한 번 클릭하기 전에는 소리를 잠가두는 브라우저의 매너 잠금장치!
+            </p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              🎓 <strong>개발자 정의:</strong> 사용자 제스처(클릭·키입력) 이전의 무단 오디오 재생을 차단하는 웹 브라우저 보안 정책.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 체크리스트 -->
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="check-square" class="w-5 h-5 text-emerald-600"></i>
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">자가 점검 체크리스트</h3>
+              <p class="text-sm text-slate-500">오늘 배운 6가지 8비트 사운드 엔진 실습을 모두 완료했는지 점검해 보세요.</p>
+            </div>
+          </div>
+          <span id="checklist-counter" class="text-sm font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+            0 / 6 완료
+          </span>
+        </div>
+
+        <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+          <div id="checklist-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-indigo-600 rounded-full transition-all duration-300 w-0"></div>
+        </div>
+
+        <div class="space-y-2.5">
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-1" onchange="toggleChecklist(1)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">1. Stage 2 신시사이저에서 4가지 파형(square, triangle, sawtooth, sine)의 음색 차이를 들어보았나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-2" onchange="toggleChecklist(2)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">2. <span class="font-mono text-indigo-600 font-bold">js/sound.js</span> 모듈을 만들고 <span class="font-mono text-indigo-600 font-bold">playJump, playCoin, playHit</span>을 구현했나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-3" onchange="toggleChecklist(3)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">3. 점프할 때, 코인을 먹을 때, 장애물에 닿을 때 각각 다른 효과음이 나는지 확인했나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-4" onchange="toggleChecklist(4)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">4. 화면의 사운드 ON/OFF 토글 버튼이 정상 동작하는지 테스트했나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-5" onchange="toggleChecklist(5)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">5. 브라우저 자동재생 정책 때문에 첫 클릭/키입력 후 <span class="font-mono text-indigo-600 font-bold">resume()</span>이 필요한 이유를 이해했나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-6" onchange="toggleChecklist(6)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">6. <span class="font-mono text-indigo-600 font-bold">@SPEC.md</span>에 5강 완료 및 <span class="font-mono text-indigo-600 font-bold">js/sound.js</span> 모듈을 기록했나요?</span>
+          </label>
+        </div>
+      </article>
+
+      <!-- 완료 카드 -->
+      <article id="completion-card" class="p-6 sm:p-7 rounded-2xl bg-gradient-to-r from-emerald-900 via-slate-900 to-indigo-950 text-white border-2 border-emerald-500/50 shadow-lg space-y-4 hidden animate-pulse">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+            <i data-lucide="award" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h4 class="text-base font-bold text-emerald-300">5강 완주! 귀가 즐거운 8비트 오락실 사운드 완성 🎉</h4>
+            <p class="text-sm text-slate-300">이제 6강에서 Kilo Debug 모드로 버그를 잡고 시즌 1 점프런 MVP를 완성해 봅시다!</p>
+          </div>
+        </div>
+        <div class="p-4 rounded-xl bg-white/10 backdrop-blur-sm border border-white/10 flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <span class="text-sm text-emerald-300 font-semibold block">다음 학습 코스 잠금 해제</span>
+            <p class="text-sm text-white font-bold">6강: Kilo Debug 모드 &amp; 점프런 MVP 완성</p>
+          </div>
+          <a href="../06-debug-mvp/index.html" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-extrabold transition-all shadow-md flex items-center gap-2 cursor-pointer">
+            <span>6강 시작하기</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+      </article>
+
+      <div class="flex items-center justify-between pt-2">
+        <button
+          type="button"
+          onclick="switchStage('stage3')"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전: 3단계 실전 Kilo 퀘스트</span>
+        </button>
+        <button
+          type="button"
+          onclick="window.scrollTo({top: 0, behavior: 'smooth'})"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="arrow-up" class="w-4 h-4"></i>
+          <span>맨 위로</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="mt-auto border-t border-slate-200 bg-white py-6">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-500">
+      <div class="flex items-center gap-2 whitespace-nowrap">
+        <i data-lucide="gamepad-2" class="w-4 h-4 text-violet-600"></i>
+        <span class="font-bold text-slate-700">나만의 웹 아케이드 게임 만들기 (VS Code + Kilo 12강)</span>
+      </div>
+      <span>5강 · Web Audio 8비트 사운드 엔진</span>
+    </div>
+  </footer>
+
+  <script src="../../assets/js/game-app.js"></script>
+  <script>
+    function switchStage(target) {
+      const stages = ['stage1', 'stage2', 'stage3', 'stage4'];
+      const isAll = target === 'all';
+      stages.forEach((st, idx) => {
+        const num = idx + 1;
+        const sec = document.getElementById(`stage-content-${num}`);
+        const btn = document.getElementById(`btn-${st}`);
+        const mBtn = document.getElementById(`m-btn-${st}`);
+        const isActive = !isAll && st === target;
+        if (sec) sec.classList.toggle('hidden', !isAll && st !== target);
+        if (btn) {
+          btn.setAttribute('aria-selected', String(isActive));
+          btn.className = isActive
+            ? 'px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all bg-white text-indigo-700 shadow-sm cursor-pointer'
+            : 'px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer';
+          const badge = btn.querySelector('span:first-child');
+          if (badge) {
+            badge.className = isActive
+              ? 'w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold'
+              : 'w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold';
+          }
+        }
+        if (mBtn) {
+          mBtn.className = isActive
+            ? 'px-2.5 py-1 rounded-lg text-sm font-bold text-indigo-700 bg-indigo-50 whitespace-nowrap'
+            : 'px-2.5 py-1 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap';
+        }
+      });
+      const allBtn = document.getElementById('btn-all');
+      const mAllBtn = document.getElementById('m-btn-all');
+      if (allBtn) {
+        allBtn.setAttribute('aria-selected', String(isAll));
+        allBtn.className = isAll
+          ? 'px-3 py-1.5 rounded-lg text-sm font-bold bg-white text-indigo-700 shadow-sm transition-all cursor-pointer ml-1'
+          : 'px-3 py-1.5 rounded-lg text-sm font-bold text-slate-500 hover:text-slate-800 transition-all cursor-pointer ml-1';
+      }
+      if (mAllBtn) {
+        mAllBtn.className = isAll
+          ? 'px-2 py-1 rounded-lg text-sm font-bold text-indigo-700 bg-indigo-50 whitespace-nowrap'
+          : 'px-2 py-1 rounded-lg text-sm font-bold text-slate-500 whitespace-nowrap';
+      }
+      if (target === 'stage2' || isAll) {
+        setTimeout(() => { resizeWaveCanvas(); drawWave('square', 320, 0.4); }, 50);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function copyPromptText(btn, elementId) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const text = el.innerText || el.textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<i data-lucide="check" class="w-4 h-4 text-emerald-600"></i><span class="text-emerald-700">복사됨! ✨</span>';
+        lucide.createIcons();
+        setTimeout(() => {
+          btn.innerHTML = originalHTML;
+          lucide.createIcons();
+        }, 1800);
+      }).catch(() => {});
+    }
+
+    // Stage 2: Web Audio 신시사이저 & 파형 시각화
+    let audioCtx = null;
+    const waveCanvas = document.getElementById('waveCanvas');
+    const waveCtx = waveCanvas ? waveCanvas.getContext('2d') : null;
+    let waveAmp = 0.3;
+    let waveType = 'square';
+    let waveFreq = 320;
+    let wavePhase = 0;
+
+    function resizeWaveCanvas() {
+      if (!waveCanvas) return;
+      const rect = waveCanvas.parentElement.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        waveCanvas.width = rect.width;
+        waveCanvas.height = rect.height;
+      }
+    }
+    window.addEventListener('resize', resizeWaveCanvas);
+
+    function getAudioCtx() {
+      if (!audioCtx && typeof window !== 'undefined') {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function synthTone(type, f1, f2, dur) {
+      const ctx = getAudioCtx();
+      waveType = type;
+      waveFreq = f1;
+      waveAmp = 0.85;
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f1, now);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, f2), now + dur);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      } catch (_) {}
+    }
+
+    function playPreset(name) {
+      const statusEl = document.getElementById('stat-sound-now');
+      if (name === 'jump') {
+        synthTone('triangle', 300, 620, 0.14);
+        if (statusEl) statusEl.textContent = '재생: 🚀 점프 (triangle)';
+      } else if (name === 'coin') {
+        if (typeof RetroAudio !== 'undefined') RetroAudio.playCoin();
+        waveType = 'square'; waveFreq = 988; waveAmp = 0.9;
+        if (statusEl) statusEl.textContent = '재생: 🪙 코인 (square)';
+      } else if (name === 'laser') {
+        synthTone('sawtooth', 880, 140, 0.14);
+        if (statusEl) statusEl.textContent = '재생: 🔫 레이저 (sawtooth)';
+      } else if (name === 'hit') {
+        synthTone('sawtooth', 190, 55, 0.22);
+        if (statusEl) statusEl.textContent = '재생: 💥 피격 (sawtooth)';
+      } else if (name === 'powerup') {
+        if (typeof RetroAudio !== 'undefined') RetroAudio.playPowerup();
+        waveType = 'triangle'; waveFreq = 523; waveAmp = 0.9;
+        if (statusEl) statusEl.textContent = '재생: ⭐ 레벨업 (arpeggio)';
+      }
+    }
+
+    function updateSynthLabels() {
+      const f1 = document.getElementById('rng-f1')?.value || '320';
+      const f2 = document.getElementById('rng-f2')?.value || '780';
+      const dur = document.getElementById('rng-dur')?.value || '0.15';
+      const wt = document.getElementById('synth-wave')?.value || 'square';
+      document.getElementById('lbl-f1').textContent = `${f1} Hz`;
+      document.getElementById('lbl-f2').textContent = `${f2} Hz`;
+      document.getElementById('lbl-dur').textContent = `${parseFloat(dur).toFixed(2)} s`;
+      waveType = wt;
+      waveFreq = parseFloat(f1);
+    }
+
+    function playCustomSynth() {
+      const wt = document.getElementById('synth-wave')?.value || 'square';
+      const f1 = parseFloat(document.getElementById('rng-f1')?.value || '320');
+      const f2 = parseFloat(document.getElementById('rng-f2')?.value || '780');
+      const dur = parseFloat(document.getElementById('rng-dur')?.value || '0.15');
+      synthTone(wt, f1, f2, dur);
+      const statusEl = document.getElementById('stat-sound-now');
+      if (statusEl) statusEl.textContent = `커스텀: ${wt} (${f1}→${f2}Hz)`;
+    }
+
+    function drawWave() {
+      if (waveCtx && waveCanvas && waveCanvas.width > 0) {
+        const w = waveCanvas.width;
+        const h = waveCanvas.height;
+        const mid = h / 2;
+        waveCtx.clearRect(0, 0, w, h);
+
+        // 중앙 기준선
+        waveCtx.strokeStyle = '#1e293b';
+        waveCtx.lineWidth = 1;
+        waveCtx.beginPath();
+        waveCtx.moveTo(0, mid);
+        waveCtx.lineTo(w, mid);
+        waveCtx.stroke();
+
+        waveCtx.save();
+        waveCtx.strokeStyle = '#22d3ee';
+        waveCtx.lineWidth = 2.5;
+        waveCtx.shadowColor = 'rgba(34, 211, 238, 0.7)';
+        waveCtx.shadowBlur = 10;
+        waveCtx.beginPath();
+
+        const cycles = Math.max(2, Math.min(12, waveFreq / 100));
+        const ampPx = (h * 0.34) * waveAmp;
+        for (let x = 0; x <= w; x += 2) {
+          const t = (x / w) * cycles * Math.PI * 2 + wavePhase;
+          let yNorm = 0;
+          if (waveType === 'sine') yNorm = Math.sin(t);
+          else if (waveType === 'square') yNorm = Math.sin(t) >= 0 ? 1 : -1;
+          else if (waveType === 'triangle') yNorm = (2 / Math.PI) * Math.asin(Math.sin(t));
+          else yNorm = 2 * ((t / (Math.PI * 2)) - Math.floor(0.5 + t / (Math.PI * 2)));
+
+          const y = mid - yNorm * ampPx;
+          if (x === 0) waveCtx.moveTo(x, y);
+          else waveCtx.lineTo(x, y);
+        }
+        waveCtx.stroke();
+        waveCtx.restore();
+
+        wavePhase += 0.14;
+        waveAmp = Math.max(0.2, waveAmp * 0.96);
+      }
+      requestAnimationFrame(drawWave);
+    }
+
+    const checklistState = { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false };
+
+    function updateChecklistProgress() {
+      const checkedCount = Object.values(checklistState).filter(Boolean).length;
+      const pct = Math.round((checkedCount / 6) * 100);
+      const counterEl = document.getElementById('checklist-counter');
+      const barEl = document.getElementById('checklist-progress-bar');
+      const cardEl = document.getElementById('completion-card');
+
+      const gnbText = document.getElementById('gnb-progress-text');
+      const gnbBar = document.getElementById('gnb-progress-bar');
+      const gateSlot = document.getElementById('gnb-gate-slot');
+
+      if (counterEl) counterEl.textContent = `${checkedCount} / 6 완료`;
+      if (barEl) barEl.style.width = `${pct}%`;
+      if (gnbText) gnbText.textContent = `${checkedCount}/6 (${pct}%)`;
+      if (gnbBar) gnbBar.style.width = `${pct}%`;
+      if (gateSlot) gateSlot.textContent = checkedCount === 6 ? '언락 완료' : `${checkedCount}/6`;
+
+      if (checkedCount === 6) {
+        if (cardEl) cardEl.classList.remove('hidden');
+        try { localStorage.setItem('game_lesson_05_completed', 'true'); } catch (_) {}
+      } else {
+        if (cardEl) cardEl.classList.add('hidden');
+        try { localStorage.removeItem('game_lesson_05_completed'); } catch (_) {}
+      }
+    }
+
+    function toggleChecklist(num) {
+      const cb = document.getElementById(`check-${num}`);
+      checklistState[num] = cb ? cb.checked : false;
+      try { localStorage.setItem('game_lesson_05_checklist', JSON.stringify(checklistState)); } catch (_) {}
+      updateChecklistProgress();
+      if (Object.values(checklistState).every(Boolean) && typeof RetroAudio !== 'undefined') {
+        RetroAudio.playPowerup();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      resizeWaveCanvas();
+      requestAnimationFrame(drawWave);
+      try {
+        const saved = localStorage.getItem('game_lesson_05_checklist');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          for (let i = 1; i <= 6; i++) {
+            if (parsed[i]) {
+              checklistState[i] = true;
+              const cb = document.getElementById(`check-${i}`);
+              if (cb) cb.checked = true;
+            }
+          }
+        }
+      } catch (_) {}
+      updateChecklistProgress();
+    });
+  </script>
+</body>
+</html>

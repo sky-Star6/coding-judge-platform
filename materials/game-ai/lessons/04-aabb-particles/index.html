@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>4강: 벽 뚫기 금지 &amp; 타격감: AABB 충돌과 파티클 | 나만의 웹 아케이드 게임 만들기</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Pretendard & JetBrains Mono Fonts -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen bg-slate-50 flex flex-col font-sans text-slate-800 antialiased selection:bg-violet-500 selection:text-white">
+
+  <!-- ======================================================================= -->
+  <!-- [상단 고정 풀 너비 GNB 헤더] 1강 최신 표준 (w-full px-4 sm:px-6 lg:px-8)   -->
+  <!-- ======================================================================= -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 h-16 flex-none">
+    <div class="w-full px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-4">
+
+      <!-- 1. [좌측]: 브랜드 로고 & 강의 타이틀 -->
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="../../index.html" class="w-9 h-9 rounded-xl bg-gradient-to-tr from-violet-600 to-cyan-500 text-white flex items-center justify-center shrink-0 shadow-sm hover:opacity-90 transition-opacity" title="게임 트랙 홈으로 이동">
+          <i data-lucide="gamepad-2" class="w-5 h-5"></i>
+        </a>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-sm text-slate-500 font-medium truncate">VS Code + Kilo 12강</span>
+            <span class="text-slate-300">/</span>
+            <span class="text-sm font-bold text-slate-900 truncate">4강: 벽 뚫기 금지 &amp; 타격감: AABB 충돌과 파티클</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. [우측]: 4단계 스테이지 스위처 버튼 그룹 (20px 정원형 배지) -->
+      <nav class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" role="tablist">
+        <button
+          type="button"
+          id="btn-stage1"
+          onclick="switchStage('stage1')"
+          role="tab"
+          aria-selected="true"
+          class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all bg-white text-indigo-700 shadow-sm cursor-pointer"
+        >
+          <span class="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold">1</span>
+          <span>미션 &amp; 원리</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-stage2"
+          onclick="switchStage('stage2')"
+          role="tab"
+          aria-selected="false"
+          class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer"
+        >
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">2</span>
+          <span>충돌 &amp; 파티클 실습</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-stage3"
+          onclick="switchStage('stage3')"
+          role="tab"
+          aria-selected="false"
+          class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer"
+        >
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">3</span>
+          <span>실전 Kilo 퀘스트</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-stage4"
+          onclick="switchStage('stage4')"
+          role="tab"
+          aria-selected="false"
+          class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer"
+        >
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">4</span>
+          <span>자가 점검</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-all"
+          onclick="switchStage('all')"
+          role="tab"
+          aria-selected="false"
+          class="px-3 py-1.5 rounded-lg text-sm font-bold text-slate-500 hover:text-slate-800 transition-all cursor-pointer ml-1"
+        >
+          전체 보기
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- [모바일 전용 스테이지 탭 바 (md:hidden)] -->
+  <nav class="md:hidden flex items-center justify-around gap-1 px-3 py-2 bg-white border-b border-slate-200 sticky top-16 z-30 overflow-x-auto" aria-label="모바일 단계 선택">
+    <button type="button" onclick="switchStage('stage1')" id="m-btn-stage1" class="px-2.5 py-1 rounded-lg text-sm font-bold text-indigo-700 bg-indigo-50 whitespace-nowrap">1. 미션&amp;원리</button>
+    <button type="button" onclick="switchStage('stage2')" id="m-btn-stage2" class="px-2.5 py-1 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap">2. 충돌&amp;파티클</button>
+    <button type="button" onclick="switchStage('stage3')" id="m-btn-stage3" class="px-2.5 py-1 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap">3. Kilo 퀘스트</button>
+    <button type="button" onclick="switchStage('stage4')" id="m-btn-stage4" class="px-2.5 py-1 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap">4. 자가 점검</button>
+    <button type="button" onclick="switchStage('all')" id="m-btn-all" class="px-2 py-1 rounded-lg text-sm font-bold text-slate-500 whitespace-nowrap">전체</button>
+  </nav>
+
+  <!-- ======================================================================= -->
+  <!-- [단일 컨테이너 몰입형 워크스페이스] max-w-4xl mx-auto                      -->
+  <!-- ======================================================================= -->
+  <main class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 space-y-10 flex-1">
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 01: 퀘스트 미션 브리핑 & 핵심 개념 원리                           -->
+    <!-- ===================================================================== -->
+    <section id="stage-content-1" class="space-y-8" aria-labelledby="stage-1-title">
+
+      <article class="bg-gradient-to-br from-violet-950 via-slate-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-6 border border-violet-500/20">
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold bg-violet-500/30 text-violet-200 border border-violet-400/30">
+              <i data-lucide="box" class="w-4 h-4 text-cyan-300"></i>
+              시즌 1 · 4강 · 충돌 판정과 타격감
+            </span>
+            <span class="text-sm font-semibold text-slate-300">
+              AABB Bounding Box + Particle + Diff Review
+            </span>
+          </div>
+          <h2 id="stage-1-title" class="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight leading-snug">
+            발판을 밟고 코인을 터뜨려라! AABB 충돌과 파티클 이펙트 💥
+          </h2>
+          <p class="text-sm text-slate-300 leading-relaxed max-w-3xl">
+            캐릭터가 움직이고 점프할 수 있게 되었으니, 이제 공중에 떠 있는 발판을 딛고 올라가 코인을 먹고 함정을 피하는 진짜 게임 규칙을 만듭니다.
+            Kilo가 고친 코드의 <strong>Diff(변경점)</strong>를 직접 읽고 승인하는 훈련도 함께 진행합니다!
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
+            <div class="w-8 h-8 rounded-lg bg-violet-500/20 text-violet-300 flex items-center justify-center">
+              <i data-lucide="box" class="w-4 h-4"></i>
+            </div>
+            <h4 class="text-base font-bold text-white">AABB 충돌 판정</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              사각형 4면이 겹쳤는지 계산해 발판 착지와 코인 수집 구현하기
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
+            <div class="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+            </div>
+            <h4 class="text-base font-bold text-white">파티클 &amp; 타격감</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              코인 획득 시 불꽃 파티클 폭발과 피격 시 화면 흔들림 연출하기
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
+            <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center">
+              <i data-lucide="git-compare" class="w-4 h-4"></i>
+            </div>
+            <h4 class="text-base font-bold text-white">Kilo Diff 검토</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              AI가 수정한 초록/빨강 줄을 확인하고 부등호 실수 직접 잡아내기
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-6">
+        <div class="space-y-1">
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="layers" class="w-5 h-5 text-indigo-600"></i>
+            <span>💥 충돌과 타격감을 만드는 3가지 핵심 원리</span>
+          </h3>
+          <p class="text-sm text-slate-500 leading-relaxed">
+            화려해 보이는 액션 게임도 뜯어보면 사각형 겹침 검사와 작은 점(파티클)들의 흩어짐으로 이루어져 있습니다.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div class="flex items-center gap-2 text-indigo-600">
+              <i data-lucide="box" class="w-5 h-5"></i>
+              <h4 class="text-base font-bold text-slate-900">AABB 사각형 충돌</h4>
+            </div>
+            <p class="text-sm text-slate-700 font-medium">
+              🧸 <strong>어린이 비유:</strong> 두 물체 주위에 반듯한 투명 택배 상자를 씌웠을 때, 두 상자가 조금이라도 포개지면 "부딪혔다!"라고 외치는 규칙!
+            </p>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              🎓 <strong>개발자 원리:</strong> <span class="font-mono text-indigo-700">a.x &lt; b.x + b.w</span> 등 4면 좌표를 비교해 겹침을 판별합니다.
+            </p>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div class="flex items-center gap-2 text-indigo-600">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+              <h4 class="text-base font-bold text-slate-900">파티클 &amp; 화면 흔들림</h4>
+            </div>
+            <p class="text-sm text-slate-700 font-medium">
+              🧸 <strong>어린이 비유:</strong> 코인을 먹을 때 폭죽처럼 작은 색종이 조각이 사방으로 튀고, 쿵 부딪히면 카메라가 살짝 떨리는 손맛!
+            </p>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              🎓 <strong>개발자 원리:</strong> 수명이 다하면 사라지는 작은 입자 배열(Particles)과 캔버스 <span class="font-mono text-indigo-700">ctx.translate()</span> 오프셋을 씁니다.
+            </p>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div class="flex items-center gap-2 text-indigo-600">
+              <i data-lucide="git-compare" class="w-5 h-5"></i>
+              <h4 class="text-base font-bold text-slate-900">Kilo Diff 검토하기</h4>
+            </div>
+            <p class="text-sm text-slate-700 font-medium">
+              🧸 <strong>어린이 비유:</strong> AI가 숙제를 고쳐줬을 때 빨간 줄(지운 것)과 초록 줄(새로 쓴 것)을 눈으로 확인하고 도장을 찍어주는 것!
+            </p>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              🎓 <strong>개발자 원리:</strong> 충돌 부등호 방향이나 기존 점프 로직 보존 여부를 Diff에서 확인한 뒤 승인(Approve)합니다.
+            </p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 flex items-start gap-3 text-indigo-900">
+          <i data-lucide="lightbulb" class="w-5 h-5 text-indigo-600 shrink-0 mt-0.5"></i>
+          <div class="text-sm leading-relaxed">
+            <strong class="font-bold">주니어 개발자 제4원칙:</strong> "시각적 피드백(파티클·흔들림)이 들어가면 똑같은 충돌 코드도 플레이어가 느끼는 재미가 3배 이상 커집니다!"
+          </div>
+        </div>
+      </article>
+
+      <div class="flex items-center justify-end pt-2">
+        <button
+          type="button"
+          onclick="switchStage('stage2')"
+          class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold transition-all shadow-md flex items-center gap-2 cursor-pointer"
+        >
+          <span>다음: 2단계 충돌 &amp; 파티클 실습</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 02: 실시간 AABB 충돌 & 파티클 아케이드 시뮬레이터                 -->
+    <!-- ===================================================================== -->
+    <section id="stage-content-2" class="space-y-8 hidden" aria-labelledby="stage-2-title">
+
+      <article class="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-6 border border-slate-800">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <i data-lucide="box" class="w-5 h-5 text-cyan-400"></i>
+              <h3 id="stage-2-title" class="text-base sm:text-lg font-bold text-white">AABB 발판 착지 &amp; 파티클 타격감 시뮬레이터</h3>
+            </div>
+            <p class="text-sm text-slate-400">
+              점프해서 <strong>공중 발판</strong>을 밟고 올라가 <strong>황금 코인</strong>을 모아보세요! (빨간 스파이크에 닿으면 화면이 흔들립니다)
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onclick="resetArena()"
+            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-bold border border-slate-700 transition-all flex items-center gap-1.5 cursor-pointer"
+          >
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span>스테이지 리셋</span>
+          </button>
+        </div>
+
+        <!-- HUD -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+          <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700/80 flex items-center justify-between">
+            <span class="text-slate-400 font-semibold">수집한 코인 점수</span>
+            <span id="stat-score" class="font-mono font-extrabold text-amber-400">0 점</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700/80 flex items-center justify-between">
+            <span class="text-slate-400 font-semibold">활성 파티클 조각</span>
+            <span id="stat-particles" class="font-mono font-extrabold text-cyan-400">0개</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700/80 flex items-center justify-between">
+            <span class="text-slate-400 font-semibold">충돌 이벤트</span>
+            <span id="stat-event" class="font-mono font-extrabold text-emerald-400">대기 중</span>
+          </div>
+        </div>
+
+        <!-- 캔버스 -->
+        <div class="relative w-full aspect-[16/9] bg-slate-950 rounded-2xl border-2 border-slate-700 overflow-hidden shadow-2xl">
+          <canvas id="collisionCanvas" class="w-full h-full block"></canvas>
+        </div>
+
+        <!-- 조작 & 디버그 토글 -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onmousedown="setKey('left', true)"
+              onmouseup="setKey('left', false)"
+              onmouseleave="setKey('left', false)"
+              ontouchstart="setKey('left', true); event.preventDefault();"
+              ontouchend="setKey('left', false); event.preventDefault();"
+              class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 flex items-center gap-1.5 select-none cursor-pointer"
+            >
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span>왼쪽</span>
+            </button>
+            <button
+              type="button"
+              onclick="triggerJump()"
+              class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-sm flex items-center gap-1.5 select-none cursor-pointer"
+            >
+              <i data-lucide="arrow-up" class="w-4 h-4"></i>
+              <span>점프 (Space)</span>
+            </button>
+            <button
+              type="button"
+              onmousedown="setKey('right', true)"
+              onmouseup="setKey('right', false)"
+              onmouseleave="setKey('right', false)"
+              ontouchstart="setKey('right', true); event.preventDefault();"
+              ontouchend="setKey('right', false); event.preventDefault();"
+              class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 flex items-center gap-1.5 select-none cursor-pointer"
+            >
+              <span>오른쪽</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              id="btn-hitbox"
+              onclick="toggleHitbox()"
+              class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-bold border border-slate-700 cursor-pointer"
+            >
+              AABB 히트박스: OFF
+            </button>
+            <button
+              type="button"
+              id="btn-juice"
+              onclick="toggleJuice()"
+              class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold cursor-pointer"
+            >
+              파티클 &amp; 흔들림: ON
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <div class="flex items-center justify-between pt-2">
+        <button
+          type="button"
+          onclick="switchStage('stage1')"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전: 1단계 미션 &amp; 원리</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="switchStage('stage3')"
+          class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold transition-all shadow-md flex items-center gap-2 cursor-pointer"
+        >
+          <span>다음: 3단계 실전 Kilo 퀘스트</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 03: 실전! VS Code + Kilo Code 5대 퀘스트                        -->
+    <!-- ===================================================================== -->
+    <section id="stage-content-3" class="space-y-8 hidden" aria-labelledby="stage-3-title">
+
+      <div class="space-y-1">
+        <div class="flex items-center gap-2 text-indigo-600">
+          <i data-lucide="terminal" class="w-5 h-5"></i>
+          <span class="text-sm font-extrabold uppercase tracking-wider">STAGE 03 · 실전 VS CODE + KILO 5대 퀘스트</span>
+        </div>
+        <h3 id="stage-3-title" class="text-base sm:text-lg font-bold text-slate-900">
+          collision.js 모듈을 추가하고 Diff를 검토하며 충돌과 파티클을 완성하세요!
+        </h3>
+      </div>
+
+      <!-- STEP 0 -->
+      <article class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-2xl border border-indigo-500/30 p-6 sm:p-7 shadow-md space-y-3">
+        <div class="flex items-center gap-2 text-cyan-300">
+          <i data-lucide="git-compare" class="w-5 h-5"></i>
+          <h4 class="text-base font-bold text-white">STEP 0. 오늘의 핵심 습관: Diff 3초 확인 후 Approve 누르기</h4>
+        </div>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          Kilo가 코드를 수정할 때마다 뜨는 초록색(<span class="font-mono text-emerald-300">+</span>)·빨간색(<span class="font-mono text-rose-300">-</span>) 비교창에서
+          <strong>"3강에서 만든 점프 코드가 지워지지 않았는지"</strong> 3초만 확인하고 승인하세요!
+        </p>
+      </article>
+
+      <div class="space-y-6">
+
+        <!-- QUEST 01 -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 font-mono text-sm font-extrabold">Code 모드</span>
+              <div>
+                <h4 class="text-base font-bold text-slate-900">QUEST 01. js/collision.js AABB 충돌 모듈 생성하기</h4>
+                <span class="text-sm font-mono text-indigo-600 font-bold block">사각형 4면 겹침 판정 함수 분리</span>
+              </div>
+            </div>
+            <button type="button" onclick="copyPromptText(this, 'prompt-text-1')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>프롬프트 복사</span>
+            </button>
+          </div>
+          <div id="prompt-text-1" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+
+[Goal]:
+js/collision.js 파일을 새로 만들어서, 두 사각형(a, b)이 겹쳤는지 true/false로 반환하는 checkAABB(a, b) 함수를 export 해줘.
+
+[Condition]:
+1. a와 b는 각각 x, y, w, h 속성을 가진 객체라고 가정해 줘.
+2. 4면 겹침 조건(a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y)을 사용해 줘.
+3. .kilorules 규칙에 따라 중학생도 이해할 수 있는 한국어 주석을 달아줘.</div>
+        </article>
+
+        <!-- QUEST 02 -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 font-mono text-sm font-extrabold">Code 모드</span>
+              <div>
+                <h4 class="text-base font-bold text-slate-900">QUEST 02. 공중 발판(Platforms) 밟고 서기 구현하기</h4>
+                <span class="text-sm font-mono text-indigo-600 font-bold block">@js/main.js · @js/player.js 발판 착지</span>
+              </div>
+            </div>
+            <button type="button" onclick="copyPromptText(this, 'prompt-text-2')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>프롬프트 복사</span>
+            </button>
+          </div>
+          <div id="prompt-text-2" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+
+[Goal]:
+@js/main.js 와 @js/player.js 에서 @js/collision.js 의 checkAABB를 import 해서 공중 발판 3개를 밟고 올라갈 수 있게 만들어 줘.
+
+[Condition]:
+1. 플레이어가 아래로 떨어지는 중(vy >= 0)이고 발판 위쪽 면과 닿았을 때만 발판 위에 착지(vy = 0, isGrounded = true)하게 해줘.
+2. 발판 색상은 네온 보라(#8b5cf6)로 그려줘.
+3. 기존 3강의 좌우 이동과 바닥 착지 기능은 그대로 유지해야 해.</div>
+        </article>
+
+        <!-- QUEST 03 -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 font-mono text-sm font-extrabold">Code 모드</span>
+              <div>
+                <h4 class="text-base font-bold text-slate-900">QUEST 03. 황금 코인 수집 + 파티클 폭발 &amp; 화면 흔들림</h4>
+                <span class="text-sm font-mono text-indigo-600 font-bold block">타격감(Juice) 연출 추가하기</span>
+              </div>
+            </div>
+            <button type="button" onclick="copyPromptText(this, 'prompt-text-3')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>프롬프트 복사</span>
+            </button>
+          </div>
+          <div id="prompt-text-3" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+
+[Goal]:
+@js/main.js 에 발판 위의 황금 코인 3개와 점수판(score), 그리고 코인을 먹을 때 터지는 파티클 효과를 추가해 줘.
+
+[Condition]:
+1. checkAABB로 플레이어와 코인이 닿으면 score를 +10 올리고, 코인 위치에서 작은 노란색 사각형 파티클 12개가 사방으로 튀며 서서히 사라지게 해줘.
+2. 모든 코인을 다 먹으면 2초 뒤에 코인이 다시 생성되게 해줘.</div>
+        </article>
+
+        <!-- QUEST 04 -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-cyan-100 text-cyan-800 font-mono text-sm font-extrabold">Ask 모드</span>
+              <div>
+                <h4 class="text-base font-bold text-slate-900">QUEST 04. AABB 충돌 조건 부등호 원리 점검하기</h4>
+                <span class="text-sm font-mono text-indigo-600 font-bold block">Diff 검토력 기르기</span>
+              </div>
+            </div>
+            <button type="button" onclick="copyPromptText(this, 'prompt-text-4')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>프롬프트 복사</span>
+            </button>
+          </div>
+          <div id="prompt-text-4" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Ask]
+
+[Goal]:
+@js/collision.js 의 checkAABB 함수에서 4가지 부등호 중 하나라도 반대로 쓰면 어떤 버그가 발생하는지,
+그리고 왜 발판 착지 시 vy >= 0 조건을 함께 체크해야 발판 아래에서 위로 점프해 올라갈 수 있는지 설명해 줘!</div>
+        </article>
+
+        <!-- QUEST 05 -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-mono text-sm font-extrabold">문서 동기화</span>
+              <div>
+                <h4 class="text-base font-bold text-slate-900">QUEST 05. @SPEC.md 에 4강 완료 및 collision.js 기록하기</h4>
+                <span class="text-sm font-mono text-indigo-600 font-bold block">설계도 동기화</span>
+              </div>
+            </div>
+            <button type="button" onclick="copyPromptText(this, 'prompt-text-5')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>프롬프트 복사</span>
+            </button>
+          </div>
+          <div id="prompt-text-5" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+
+[Goal]:
+@SPEC.md 에서 4강(AABB 충돌 판정 & 파티클 이펙트) 항목을 [x] 완료로 바꾸고, 새로 추가된 @js/collision.js 모듈의 역할을 폴더 구조에 추가해 줘.</div>
+        </article>
+
+      </div>
+
+      <div class="flex items-center justify-between pt-2">
+        <button
+          type="button"
+          onclick="switchStage('stage2')"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전: 2단계 충돌 &amp; 파티클 실습</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="switchStage('stage4')"
+          class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold transition-all shadow-md flex items-center gap-2 cursor-pointer"
+        >
+          <span>다음: 4단계 점검 &amp; 언락</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 04: 전문 용어 돋보기 & 자가 점검 체크리스트                       -->
+    <!-- ===================================================================== -->
+    <section id="stage-content-4" class="space-y-6 hidden" aria-labelledby="stage-4-title">
+
+      <article class="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-6 border border-slate-800">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 text-cyan-400">
+            <i data-lucide="search" class="w-4 h-4"></i>
+            <h3 id="stage-4-title" class="text-base sm:text-lg font-bold text-white">🔍 주니어 개발자를 위한 전문 용어 돋보기</h3>
+          </div>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            오늘 4강에서 구현한 AABB 충돌 판정과 파티클, Diff 검토 용어를 정리합니다.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-800/90 border border-slate-700/80 space-y-2">
+            <div>
+              <h4 class="text-base font-bold text-white tracking-wide">📦 AABB 충돌 판정</h4>
+              <span class="text-sm font-mono text-slate-400 block pl-5.5">Axis-Aligned Bounding Box</span>
+            </div>
+            <p class="text-sm text-cyan-300 font-medium">
+              🧸 <strong>어린이 비유:</strong> 회전하지 않는 반듯한 사각형 상자 두 개가 서로 겹쳤는지 4면을 비교하는 가장 빠른 충돌 검사!
+            </p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              🎓 <strong>개발자 정의:</strong> 좌표축에 평행한 경계 상자의 x, y, 너비, 높이를 비교해 교차 여부를 O(1) 시간에 계산하는 알고리즘.
+            </p>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-800/90 border border-slate-700/80 space-y-2">
+            <div>
+              <h4 class="text-base font-bold text-white tracking-wide">✨ 파티클 시스템</h4>
+              <span class="text-sm font-mono text-slate-400 block pl-5.5">Particle System</span>
+            </div>
+            <p class="text-sm text-cyan-300 font-medium">
+              🧸 <strong>어린이 비유:</strong> 불꽃놀이나 코인 폭발처럼 수많은 작은 입자들이 흩어지다 서서히 사라지는 시각 마법!
+            </p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              🎓 <strong>개발자 정의:</strong> 위치·속도·수명(life)을 가진 다수의 작은 그래픽 객체를 생성·갱신·소멸시켜 이펙트를 만드는 기법.
+            </p>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-800/90 border border-slate-700/80 space-y-2">
+            <div>
+              <h4 class="text-base font-bold text-white tracking-wide">🎯 히트박스</h4>
+              <span class="text-sm font-mono text-slate-400 block pl-5.5">Hitbox</span>
+            </div>
+            <p class="text-sm text-cyan-300 font-medium">
+              🧸 <strong>어린이 비유:</strong> 캐릭터 그림을 감싸고 있는 보이지 않는 충돌 판정 영역 상자!
+            </p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              🎓 <strong>개발자 정의:</strong> 실제 그래픽 스프라이트와 별도로 충돌 연산에 사용되는 단순화된 기하학적 영역.
+            </p>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-800/90 border border-slate-700/80 space-y-2">
+            <div>
+              <h4 class="text-base font-bold text-white tracking-wide">🔍 디프 검토</h4>
+              <span class="text-sm font-mono text-slate-400 block pl-5.5">Code Diff Review</span>
+            </div>
+            <p class="text-sm text-cyan-300 font-medium">
+              🧸 <strong>어린이 비유:</strong> AI가 고친 줄만 초록/빨강으로 비교해 보고 실수가 없는지 확인하는 습관!
+            </p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              🎓 <strong>개발자 정의:</strong> 수정 전후 소스 코드의 추가·삭제 내역을 대조하여 의도치 않은 회귀 버그를 예방하는 검증 절차.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 체크리스트 -->
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="check-square" class="w-5 h-5 text-emerald-600"></i>
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">자가 점검 체크리스트</h3>
+              <p class="text-sm text-slate-500">오늘 배운 6가지 충돌·파티클·Diff 검토 실습을 모두 완료했는지 점검해 보세요.</p>
+            </div>
+          </div>
+          <span id="checklist-counter" class="text-sm font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+            0 / 6 완료
+          </span>
+        </div>
+
+        <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+          <div id="checklist-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-indigo-600 rounded-full transition-all duration-300 w-0"></div>
+        </div>
+
+        <div class="space-y-2.5">
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-1" onchange="toggleChecklist(1)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">1. Stage 2 시뮬레이터에서 AABB 히트박스를 켜고 발판 착지, 코인 파티클, 화면 흔들림을 체험했나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-2" onchange="toggleChecklist(2)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">2. <span class="font-mono text-indigo-600 font-bold">js/collision.js</span> 모듈을 만들고 <span class="font-mono text-indigo-600 font-bold">checkAABB</span> 함수를 분리했나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-3" onchange="toggleChecklist(3)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">3. 공중 발판 아래에서 위로 점프해 올라가 밟고 설 수 있는지 확인했나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-4" onchange="toggleChecklist(4)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">4. 황금 코인을 먹었을 때 점수가 오르고 파티클 조각이 터지는지 확인했나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-5" onchange="toggleChecklist(5)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">5. Kilo가 코드를 수정할 때 Diff(초록/빨강 줄)를 읽고 기존 점프 기능이 유지되는지 확인했나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-6" onchange="toggleChecklist(6)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">6. <span class="font-mono text-indigo-600 font-bold">@SPEC.md</span>에 4강 완료 및 <span class="font-mono text-indigo-600 font-bold">js/collision.js</span> 모듈을 기록했나요?</span>
+          </label>
+        </div>
+      </article>
+
+      <!-- 완료 카드 -->
+      <article id="completion-card" class="p-6 sm:p-7 rounded-2xl bg-gradient-to-r from-emerald-900 via-slate-900 to-indigo-950 text-white border-2 border-emerald-500/50 shadow-lg space-y-4 hidden animate-pulse">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+            <i data-lucide="award" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h4 class="text-base font-bold text-emerald-300">4강 완주! 발판·코인·파티클이 살아있는 아케이드 완성 🎉</h4>
+            <p class="text-sm text-slate-300">이제 5강에서 mp3 파일 없이 코드로 8비트 오락실 효과음을 합성하는 sound.js를 추가해 봅시다!</p>
+          </div>
+        </div>
+        <div class="p-4 rounded-xl bg-white/10 backdrop-blur-sm border border-white/10 flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <span class="text-sm text-emerald-300 font-semibold block">다음 학습 코스 잠금 해제</span>
+            <p class="text-sm text-white font-bold">5강: 귀가 즐거운 오락실: Web Audio 8비트 사운드 엔진</p>
+          </div>
+          <a href="../05-retro-audio/index.html" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-extrabold transition-all shadow-md flex items-center gap-2 cursor-pointer">
+            <span>5강 시작하기</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+      </article>
+
+      <div class="flex items-center justify-between pt-2">
+        <button
+          type="button"
+          onclick="switchStage('stage3')"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전: 3단계 실전 Kilo 퀘스트</span>
+        </button>
+        <button
+          type="button"
+          onclick="window.scrollTo({top: 0, behavior: 'smooth'})"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="arrow-up" class="w-4 h-4"></i>
+          <span>맨 위로</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="mt-auto border-t border-slate-200 bg-white py-6">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-500">
+      <div class="flex items-center gap-2 whitespace-nowrap">
+        <i data-lucide="gamepad-2" class="w-4 h-4 text-violet-600"></i>
+        <span class="font-bold text-slate-700">나만의 웹 아케이드 게임 만들기 (VS Code + Kilo 12강)</span>
+      </div>
+      <span>4강 · AABB 충돌 판정 &amp; 파티클 이펙트</span>
+    </div>
+  </footer>
+
+  <script src="../../assets/js/game-app.js"></script>
+  <script>
+    function switchStage(target) {
+      const stages = ['stage1', 'stage2', 'stage3', 'stage4'];
+      const isAll = target === 'all';
+      stages.forEach((st, idx) => {
+        const num = idx + 1;
+        const sec = document.getElementById(`stage-content-${num}`);
+        const btn = document.getElementById(`btn-${st}`);
+        const mBtn = document.getElementById(`m-btn-${st}`);
+        const isActive = !isAll && st === target;
+        if (sec) sec.classList.toggle('hidden', !isAll && st !== target);
+        if (btn) {
+          btn.setAttribute('aria-selected', String(isActive));
+          btn.className = isActive
+            ? 'px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all bg-white text-indigo-700 shadow-sm cursor-pointer'
+            : 'px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer';
+          const badge = btn.querySelector('span:first-child');
+          if (badge) {
+            badge.className = isActive
+              ? 'w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold'
+              : 'w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold';
+          }
+        }
+        if (mBtn) {
+          mBtn.className = isActive
+            ? 'px-2.5 py-1 rounded-lg text-sm font-bold text-indigo-700 bg-indigo-50 whitespace-nowrap'
+            : 'px-2.5 py-1 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap';
+        }
+      });
+      const allBtn = document.getElementById('btn-all');
+      const mAllBtn = document.getElementById('m-btn-all');
+      if (allBtn) {
+        allBtn.setAttribute('aria-selected', String(isAll));
+        allBtn.className = isAll
+          ? 'px-3 py-1.5 rounded-lg text-sm font-bold bg-white text-indigo-700 shadow-sm transition-all cursor-pointer ml-1'
+          : 'px-3 py-1.5 rounded-lg text-sm font-bold text-slate-500 hover:text-slate-800 transition-all cursor-pointer ml-1';
+      }
+      if (mAllBtn) {
+        mAllBtn.className = isAll
+          ? 'px-2 py-1 rounded-lg text-sm font-bold text-indigo-700 bg-indigo-50 whitespace-nowrap'
+          : 'px-2 py-1 rounded-lg text-sm font-bold text-slate-500 whitespace-nowrap';
+      }
+      if (target === 'stage2' || isAll) {
+        setTimeout(resizeCanvas, 50);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function copyPromptText(btn, elementId) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const text = el.innerText || el.textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<i data-lucide="check" class="w-4 h-4 text-emerald-600"></i><span class="text-emerald-700">복사됨! ✨</span>';
+        lucide.createIcons();
+        setTimeout(() => {
+          btn.innerHTML = originalHTML;
+          lucide.createIcons();
+        }, 1800);
+      }).catch(() => {});
+    }
+
+    // Stage 2: AABB 충돌 & 파티클 시뮬레이터
+    const canvas = document.getElementById('collisionCanvas');
+    const ctx = canvas ? canvas.getContext('2d') : null;
+    const keys = { left: false, right: false };
+    let showHitbox = false;
+    let enableJuice = true;
+    let shakeFrames = 0;
+    let score = 0;
+    let spikeCooldown = 0;
+
+    const player = { x: 60, y: 120, w: 34, h: 34, vx: 0, vy: 0, isGrounded: false };
+    let particles = [];
+    let coins = [];
+
+    function getPlatforms(w, h) {
+      const floorY = h - 36;
+      return [
+        { x: Math.round(w * 0.18), y: floorY - 85, w: 130, h: 16 },
+        { x: Math.round(w * 0.44), y: floorY - 155, w: 140, h: 16 },
+        { x: Math.round(w * 0.70), y: floorY - 105, w: 130, h: 16 }
+      ];
+    }
+
+    function getSpike(w, h) {
+      return { x: Math.round(w * 0.52), y: h - 36 - 22, w: 32, h: 22 };
+    }
+
+    function spawnCoins() {
+      const w = canvas?.width || 760;
+      const h = canvas?.height || 428;
+      const plats = getPlatforms(w, h);
+      coins = plats.map((p) => ({
+        x: p.x + p.w / 2 - 11,
+        y: p.y - 34,
+        w: 22,
+        h: 22,
+        collected: false
+      }));
+    }
+
+    function checkAABB(a, b) {
+      return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    }
+
+    function spawnBurst(x, y, color, count) {
+      if (!enableJuice) return;
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x,
+          y,
+          vx: (Math.random() - 0.5) * 8,
+          vy: (Math.random() - 0.7) * 8,
+          size: 4 + Math.random() * 4,
+          color,
+          life: 28 + Math.random() * 14
+        });
+      }
+    }
+
+    function resizeCanvas() {
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+        if (coins.length === 0) spawnCoins();
+      }
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+      if (e.code === 'Space') {
+        const s2 = document.getElementById('stage-content-2');
+        if (s2 && !s2.classList.contains('hidden')) {
+          e.preventDefault();
+          triggerJump();
+        }
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+    });
+
+    function setKey(dir, val) {
+      keys[dir] = val;
+    }
+
+    function triggerJump() {
+      if (player.isGrounded) {
+        player.vy = -13;
+        player.isGrounded = false;
+        if (typeof RetroAudio !== 'undefined') RetroAudio.playBounce(520);
+      }
+    }
+
+    function toggleHitbox() {
+      showHitbox = !showHitbox;
+      const btn = document.getElementById('btn-hitbox');
+      if (btn) btn.textContent = showHitbox ? 'AABB 히트박스: ON' : 'AABB 히트박스: OFF';
+    }
+
+    function toggleJuice() {
+      enableJuice = !enableJuice;
+      const btn = document.getElementById('btn-juice');
+      if (btn) btn.textContent = enableJuice ? '파티클 & 흔들림: ON' : '파티클 & 흔들림: OFF';
+    }
+
+    function resetArena() {
+      player.x = 60;
+      player.y = 120;
+      player.vx = 0;
+      player.vy = 0;
+      player.isGrounded = false;
+      particles = [];
+      score = 0;
+      shakeFrames = 0;
+      spawnCoins();
+      const sEl = document.getElementById('stat-score');
+      const eEl = document.getElementById('stat-event');
+      if (sEl) sEl.textContent = '0 점';
+      if (eEl) eEl.textContent = '리셋 완료';
+    }
+
+    function arenaLoop() {
+      if (ctx && canvas && canvas.width > 0) {
+        const w = canvas.width;
+        const h = canvas.height;
+        const floorY = h - 36;
+        const platforms = getPlatforms(w, h);
+        const spike = getSpike(w, h);
+
+        if (keys.left) player.vx -= 0.9;
+        if (keys.right) player.vx += 0.9;
+        player.vx *= 0.85;
+        if (Math.abs(player.vx) < 0.05) player.vx = 0;
+
+        const prevBottom = player.y + player.h;
+        player.vy += 0.6;
+        player.x += player.vx;
+        player.y += player.vy;
+
+        if (player.x < 0) { player.x = 0; player.vx = 0; }
+        if (player.x + player.w > w) { player.x = w - player.w; player.vx = 0; }
+
+        player.isGrounded = false;
+        if (player.y + player.h >= floorY) {
+          player.y = floorY - player.h;
+          player.vy = 0;
+          player.isGrounded = true;
+        }
+
+        // 공중 발판 AABB 착지 판정
+        platforms.forEach((plat) => {
+          if (player.vy >= 0 && prevBottom <= plat.y + 8 && checkAABB(player, plat)) {
+            player.y = plat.y - player.h;
+            player.vy = 0;
+            player.isGrounded = true;
+          }
+        });
+
+        // 코인 AABB 수집
+        coins.forEach((c) => {
+          if (!c.collected && checkAABB(player, c)) {
+            c.collected = true;
+            score += 10;
+            spawnBurst(c.x + c.w / 2, c.y + c.h / 2, '#fbbf24', 14);
+            const sEl = document.getElementById('stat-score');
+            const eEl = document.getElementById('stat-event');
+            if (sEl) sEl.textContent = `${score} 점`;
+            if (eEl) eEl.textContent = '코인 획득! (+10)';
+            if (typeof RetroAudio !== 'undefined') RetroAudio.playCoin();
+          }
+        });
+        if (coins.length > 0 && coins.every((c) => c.collected)) {
+          spawnCoins();
+        }
+
+        // 스파이크 충돌
+        if (spikeCooldown > 0) spikeCooldown--;
+        if (spikeCooldown === 0 && checkAABB(player, spike)) {
+          spikeCooldown = 40;
+          player.vy = -10;
+          if (enableJuice) shakeFrames = 14;
+          spawnBurst(player.x + player.w / 2, player.y + player.h / 2, '#f43f5e', 16);
+          const eEl = document.getElementById('stat-event');
+          if (eEl) eEl.textContent = '스파이크 피격! (Shake)';
+          if (typeof RetroAudio !== 'undefined') RetroAudio.playLaser();
+        }
+
+        // 파티클 업데이트
+        particles = particles.filter((pt) => pt.life > 0);
+        particles.forEach((pt) => {
+          pt.x += pt.vx;
+          pt.y += pt.vy;
+          pt.vy += 0.2;
+          pt.life--;
+        });
+
+        ctx.save();
+        if (shakeFrames > 0) {
+          shakeFrames--;
+          ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
+        }
+
+        ctx.clearRect(-20, -20, w + 40, h + 40);
+
+        // 바닥
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(0, floorY, w, h - floorY);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(0, floorY, w, 3);
+
+        // 발판
+        platforms.forEach((p) => {
+          ctx.fillStyle = '#8b5cf6';
+          ctx.beginPath();
+          ctx.roundRect(p.x, p.y, p.w, p.h, 6);
+          ctx.fill();
+          if (showHitbox) {
+            ctx.strokeStyle = '#22d3ee';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(p.x, p.y, p.w, p.h);
+          }
+        });
+
+        // 스파이크
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath();
+        ctx.moveTo(spike.x, spike.y + spike.h);
+        ctx.lineTo(spike.x + spike.w / 2, spike.y);
+        ctx.lineTo(spike.x + spike.w, spike.y + spike.h);
+        ctx.closePath();
+        ctx.fill();
+        if (showHitbox) {
+          ctx.strokeStyle = '#fb7185';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(spike.x, spike.y, spike.w, spike.h);
+        }
+
+        // 코인
+        coins.forEach((c) => {
+          if (c.collected) return;
+          ctx.save();
+          ctx.fillStyle = '#fbbf24';
+          ctx.shadowColor = 'rgba(251, 191, 36, 0.8)';
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.arc(c.x + c.w / 2, c.y + c.h / 2, c.w / 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          if (showHitbox) {
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(c.x, c.y, c.w, c.h);
+          }
+        });
+
+        // 플레이어
+        ctx.save();
+        ctx.fillStyle = '#06b6d4';
+        ctx.shadowColor = 'rgba(6, 182, 212, 0.7)';
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.roundRect(player.x, player.y, player.w, player.h, 8);
+        ctx.fill();
+        ctx.restore();
+        if (showHitbox) {
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(player.x, player.y, player.w, player.h);
+        }
+
+        // 파티클 그리기
+        particles.forEach((pt) => {
+          ctx.globalAlpha = Math.max(0, pt.life / 35);
+          ctx.fillStyle = pt.color;
+          ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
+        });
+        ctx.globalAlpha = 1;
+
+        ctx.restore();
+
+        const pEl = document.getElementById('stat-particles');
+        if (pEl) pEl.textContent = `${particles.length}개`;
+      }
+
+      requestAnimationFrame(arenaLoop);
+    }
+
+    const checklistState = { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false };
+
+    function updateChecklistProgress() {
+      const checkedCount = Object.values(checklistState).filter(Boolean).length;
+      const pct = Math.round((checkedCount / 6) * 100);
+      const counterEl = document.getElementById('checklist-counter');
+      const barEl = document.getElementById('checklist-progress-bar');
+      const cardEl = document.getElementById('completion-card');
+
+      const gnbText = document.getElementById('gnb-progress-text');
+      const gnbBar = document.getElementById('gnb-progress-bar');
+      const gateSlot = document.getElementById('gnb-gate-slot');
+
+      if (counterEl) counterEl.textContent = `${checkedCount} / 6 완료`;
+      if (barEl) barEl.style.width = `${pct}%`;
+      if (gnbText) gnbText.textContent = `${checkedCount}/6 (${pct}%)`;
+      if (gnbBar) gnbBar.style.width = `${pct}%`;
+      if (gateSlot) gateSlot.textContent = checkedCount === 6 ? '언락 완료' : `${checkedCount}/6`;
+
+      if (checkedCount === 6) {
+        if (cardEl) cardEl.classList.remove('hidden');
+        try { localStorage.setItem('game_lesson_04_completed', 'true'); } catch (_) {}
+      } else {
+        if (cardEl) cardEl.classList.add('hidden');
+        try { localStorage.removeItem('game_lesson_04_completed'); } catch (_) {}
+      }
+    }
+
+    function toggleChecklist(num) {
+      const cb = document.getElementById(`check-${num}`);
+      checklistState[num] = cb ? cb.checked : false;
+      try { localStorage.setItem('game_lesson_04_checklist', JSON.stringify(checklistState)); } catch (_) {}
+      updateChecklistProgress();
+      if (Object.values(checklistState).every(Boolean) && typeof RetroAudio !== 'undefined') {
+        RetroAudio.playPowerup();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      resizeCanvas();
+      spawnCoins();
+      requestAnimationFrame(arenaLoop);
+      try {
+        const saved = localStorage.getItem('game_lesson_04_checklist');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          for (let i = 1; i <= 6; i++) {
+            if (parsed[i]) {
+              checklistState[i] = true;
+              const cb = document.getElementById(`check-${i}`);
+              if (cb) cb.checked = true;
+            }
+          }
+        }
+      } catch (_) {}
+      updateChecklistProgress();
+    });
+  </script>
+</body>
+</html>

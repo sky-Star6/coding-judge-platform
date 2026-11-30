@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>8강: 벽 뒤는 안 보여! 시야 판정 &amp; A* 길찾기 AI | 나만의 웹 아케이드 게임 만들기</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Pretendard & JetBrains Mono Fonts -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen bg-slate-50 flex flex-col font-sans text-slate-800 antialiased selection:bg-violet-500 selection:text-white">
+
+  <!-- ======================================================================= -->
+  <!-- [상단 고정 풀 너비 GNB 헤더] 1강 최신 표준 (w-full px-4 sm:px-6 lg:px-8)   -->
+  <!-- ======================================================================= -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 h-16 flex-none">
+    <div class="w-full px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-4">
+
+      <!-- 1. [좌측]: 브랜드 로고 & 강의 타이틀 -->
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="../../index.html" class="w-9 h-9 rounded-xl bg-gradient-to-tr from-violet-600 to-cyan-500 text-white flex items-center justify-center shrink-0 shadow-sm hover:opacity-90 transition-opacity" title="게임 트랙 홈으로 이동">
+          <i data-lucide="gamepad-2" class="w-5 h-5"></i>
+        </a>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-sm text-slate-500 font-medium truncate">VS Code + Kilo 12강</span>
+            <span class="text-slate-300">/</span>
+            <span class="text-sm font-bold text-slate-900 truncate">8강: 벽 뒤는 안 보여! 시야 판정 &amp; A* 길찾기 AI</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. [우측]: 4단계 스테이지 스위처 버튼 그룹 (20px 정원형 배지) -->
+      <nav class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" role="tablist">
+        <button
+          type="button"
+          id="btn-stage1"
+          onclick="switchStage('stage1')"
+          role="tab"
+          aria-selected="true"
+          class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all bg-white text-indigo-700 shadow-sm cursor-pointer"
+        >
+          <span class="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold">1</span>
+          <span>미션 &amp; 원리</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-stage2"
+          onclick="switchStage('stage2')"
+          role="tab"
+          aria-selected="false"
+          class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer"
+        >
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">2</span>
+          <span>시야 &amp; 길찾기</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-stage3"
+          onclick="switchStage('stage3')"
+          role="tab"
+          aria-selected="false"
+          class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer"
+        >
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">3</span>
+          <span>실전 Kilo 퀘스트</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-stage4"
+          onclick="switchStage('stage4')"
+          role="tab"
+          aria-selected="false"
+          class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer"
+        >
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">4</span>
+          <span>자가 점검</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-all"
+          onclick="switchStage('all')"
+          role="tab"
+          aria-selected="false"
+          class="px-3 py-1.5 rounded-lg text-sm font-bold text-slate-500 hover:text-slate-800 transition-all cursor-pointer ml-1"
+        >
+          전체 보기
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- [모바일 전용 스테이지 탭 바 (md:hidden)] -->
+  <nav class="md:hidden flex items-center justify-around gap-1 px-3 py-2 bg-white border-b border-slate-200 sticky top-16 z-30 overflow-x-auto" aria-label="모바일 단계 선택">
+    <button type="button" onclick="switchStage('stage1')" id="m-btn-stage1" class="px-2.5 py-1 rounded-lg text-sm font-bold text-indigo-700 bg-indigo-50 whitespace-nowrap">1. 미션&amp;원리</button>
+    <button type="button" onclick="switchStage('stage2')" id="m-btn-stage2" class="px-2.5 py-1 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap">2. 시야&amp;길찾기</button>
+    <button type="button" onclick="switchStage('stage3')" id="m-btn-stage3" class="px-2.5 py-1 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap">3. Kilo 퀘스트</button>
+    <button type="button" onclick="switchStage('stage4')" id="m-btn-stage4" class="px-2.5 py-1 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap">4. 자가 점검</button>
+    <button type="button" onclick="switchStage('all')" id="m-btn-all" class="px-2 py-1 rounded-lg text-sm font-bold text-slate-500 whitespace-nowrap">전체</button>
+  </nav>
+
+  <!-- ======================================================================= -->
+  <!-- [단일 컨테이너 몰입형 워크스페이스] max-w-4xl mx-auto                      -->
+  <!-- ======================================================================= -->
+  <main class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 space-y-10 flex-1">
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 01: 퀘스트 미션 브리핑 & 핵심 개념 원리                           -->
+    <!-- ===================================================================== -->
+    <section id="stage-content-1" class="space-y-8" aria-labelledby="stage-1-title">
+
+      <article class="bg-gradient-to-br from-cyan-950 via-slate-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-6 border border-cyan-500/20">
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold bg-cyan-500/30 text-cyan-200 border border-cyan-400/30">
+              <i data-lucide="eye" class="w-4 h-4 text-cyan-300"></i>
+              시즌 2 · 8강 · 지능형 시야와 경로 탐색
+            </span>
+            <span class="text-sm font-semibold text-slate-300">
+              Raycasting + A* Pathfinding + Debug Draw
+            </span>
+          </div>
+          <h2 id="stage-1-title" class="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight leading-snug">
+            벽 뒤는 안 보여! 레이캐스팅 시야 &amp; A* 미로 길찾기 AI 🧭
+          </h2>
+          <p class="text-sm text-slate-300 leading-relaxed max-w-3xl">
+            7강의 몬스터는 두꺼운 벽 너머에 숨은 플레이어까지 투시해서 쫓아오고, 직선으로 달리다 벽에 막혀 제자리걸음을 합니다.
+            오늘은 <strong>광선 시야 센서(Raycasting)</strong>와 장애물을 우회하는 <strong>최단 경로 길찾기(A* / BFS)</strong>를 Kilo로 구현해 봅니다!
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
+            <div class="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </div>
+            <h4 class="text-base font-bold text-white">시야 판정 (Ray)</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              광선이 벽에 막히면 플레이어가 안 보이도록 투시 능력 차단하기
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
+            <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-300 flex items-center justify-center">
+              <i data-lucide="route" class="w-4 h-4"></i>
+            </div>
+            <h4 class="text-base font-bold text-white">미로 길찾기 (A*)</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              바둑판 격자 위에서 벽을 피해 최단 거리로 돌아오는 경로 찾기
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
+            <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center">
+              <i data-lucide="scan-line" class="w-4 h-4"></i>
+            </div>
+            <h4 class="text-base font-bold text-white">디버그 시각화</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              보이지 않는 시야선과 탐색 경로를 V키로 화면에 그려 검증하기
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-6">
+        <div class="space-y-1">
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="layers" class="w-5 h-5 text-indigo-600"></i>
+            <span>🧭 천재 몬스터 AI의 3가지 감각 원리</span>
+          </h3>
+          <p class="text-sm text-slate-500 leading-relaxed">
+            복잡한 수학 공식을 외우지 않아도, 원리를 이해하면 Kilo에게 정확한 조건으로 구현을 지시할 수 있습니다.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div class="flex items-center gap-2 text-indigo-600">
+              <i data-lucide="eye" class="w-5 h-5"></i>
+              <h4 class="text-base font-bold text-slate-900">레이캐스팅 시야</h4>
+            </div>
+            <p class="text-sm text-slate-700 font-medium">
+              🧸 <strong>어린이 비유:</strong> 몬스터 눈에서 플레이어까지 손전등 빛(Ray)을 쐈을 때, 중간에 벽이 가리면 빛이 닿지 않는 원리!
+            </p>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              🎓 <strong>개발자 원리:</strong> 선분(Ray)과 벽 사각형이 교차하는지 검사해 가시선(Line of Sight) 확보 여부를 판단합니다.
+            </p>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div class="flex items-center gap-2 text-indigo-600">
+              <i data-lucide="route" class="w-5 h-5"></i>
+              <h4 class="text-base font-bold text-slate-900">격자 A* 길찾기</h4>
+            </div>
+            <p class="text-sm text-slate-700 font-medium">
+              🧸 <strong>어린이 비유:</strong> 미로를 바둑판 칸으로 나누고, 벽이 없는 칸만 밟으며 목적지까지 가장 빠른 지름길을 찾는 내비게이션!
+            </p>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              🎓 <strong>개발자 원리:</strong> 현재 비용(g)과 남은 예상 거리(h)를 더해 가장 유망한 칸부터 탐색하는 휴리스틱 탐색입니다.
+            </p>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div class="flex items-center gap-2 text-indigo-600">
+              <i data-lucide="scan-line" class="w-5 h-5"></i>
+              <h4 class="text-base font-bold text-slate-900">디버그 시각화</h4>
+            </div>
+            <p class="text-sm text-slate-700 font-medium">
+              🧸 <strong>어린이 비유:</strong> AI 머릿속에서 무슨 생각을 하는지 투명 안경을 쓰고 빨간 선·노란 선으로 훔쳐보는 개발자 전용 모드!
+            </p>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              🎓 <strong>개발자 원리:</strong> 알고리즘 오류를 빠르게 잡기 위해 단축키로 경로와 충돌선을 렌더링하는 검증 기법입니다.
+            </p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 flex items-start gap-3 text-indigo-900">
+          <i data-lucide="lightbulb" class="w-5 h-5 text-indigo-600 shrink-0 mt-0.5"></i>
+          <div class="text-sm leading-relaxed">
+            <strong class="font-bold">주니어 개발자 제8원칙:</strong> "길찾기나 시야 같은 복잡한 수학 코드를 Kilo에게 시킬 때는 반드시 '화면에 선으로 그려서 눈으로 확인할 수 있는 디버그 모드'를 함께 만들게 하세요!"
+          </div>
+        </div>
+      </article>
+
+      <div class="flex items-center justify-end pt-2">
+        <button
+          type="button"
+          onclick="switchStage('stage2')"
+          class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold transition-all shadow-md flex items-center gap-2 cursor-pointer"
+        >
+          <span>다음: 2단계 시야 &amp; 길찾기 실습</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 02: 실시간 시야 광선 & 격자 길찾기 시뮬레이터                     -->
+    <!-- ===================================================================== -->
+    <section id="stage-content-2" class="space-y-8 hidden" aria-labelledby="stage-2-title">
+
+      <article class="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-6 border border-slate-800">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <i data-lucide="eye" class="w-5 h-5 text-cyan-400"></i>
+              <h3 id="stage-2-title" class="text-base sm:text-lg font-bold text-white">시야 광선(Ray) &amp; 미로 최단경로 시뮬레이터</h3>
+            </div>
+            <p className="text-sm text-slate-400" class="text-sm text-slate-400">
+              <strong>방향키</strong>로 파란 플레이어를 벽 뒤로 숨기거나, <strong>빈 칸을 클릭</strong>해 직접 벽을 세우고 지워보세요!
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="resetMaze()"
+            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-bold border border-slate-700 flex items-center gap-1.5 cursor-pointer"
+          >
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span>미로 초기화</span>
+          </button>
+        </div>
+
+        <!-- 텔레메트리 HUD -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+          <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700/80 flex items-center justify-between">
+            <span class="text-slate-400 font-semibold">시야 판정 (Ray)</span>
+            <span id="stat-los" class="font-mono font-extrabold text-emerald-400">벽에 가림 (HIDDEN)</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700/80 flex items-center justify-between">
+            <span class="text-slate-400 font-semibold">최단 경로 길이</span>
+            <span id="stat-path-len" class="font-mono font-extrabold text-amber-400">0 칸</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700/80 flex items-center justify-between">
+            <span class="text-slate-400 font-semibold">몬스터 이동 모드</span>
+            <span id="stat-ai-mode" class="font-mono font-extrabold text-cyan-400">우회 길찾기 ON</span>
+          </div>
+        </div>
+
+        <!-- 캔버스 -->
+        <div class="relative w-full aspect-[16/9] bg-slate-950 rounded-2xl border-2 border-slate-700 overflow-hidden shadow-2xl">
+          <canvas id="mazeCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+        </div>
+
+        <!-- 조작 & 토글 -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="movePlayer(-1, 0)" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 cursor-pointer">←</button>
+            <button type="button" onclick="movePlayer(0, -1)" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 cursor-pointer">↑</button>
+            <button type="button" onclick="movePlayer(0, 1)" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 cursor-pointer">↓</button>
+            <button type="button" onclick="movePlayer(1, 0)" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 cursor-pointer">→</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              id="btn-toggle-ray"
+              onclick="toggleRay()"
+              class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold cursor-pointer"
+            >
+              시야 광선 보기: ON
+            </button>
+            <button
+              type="button"
+              id="btn-toggle-path"
+              onclick="togglePath()"
+              class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-extrabold cursor-pointer"
+            >
+              최단경로 보기: ON
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <div class="flex items-center justify-between pt-2">
+        <button
+          type="button"
+          onclick="switchStage('stage1')"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전: 1단계 미션 &amp; 원리</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="switchStage('stage3')"
+          class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold transition-all shadow-md flex items-center gap-2 cursor-pointer"
+        >
+          <span>다음: 3단계 실전 Kilo 퀘스트</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 03: 실전! VS Code + Kilo Code 5대 퀘스트                        -->
+    <!-- ===================================================================== -->
+    <section id="stage-content-3" class="space-y-8 hidden" aria-labelledby="stage-3-title">
+
+      <div class="space-y-1">
+        <div class="flex items-center gap-2 text-indigo-600">
+          <i data-lucide="terminal" class="w-5 h-5"></i>
+          <span class="text-sm font-extrabold uppercase tracking-wider">STAGE 03 · 실전 VS CODE + KILO 5대 퀘스트</span>
+        </div>
+        <h3 id="stage-3-title" class="text-base sm:text-lg font-bold text-slate-900">
+          Kilo에게 시야 센서(vision.js)와 길찾기(pathfinding.js)를 차례로 맡겨보세요!
+        </h3>
+      </div>
+
+      <!-- STEP 0 -->
+      <article class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-2xl border border-indigo-500/30 p-6 sm:p-7 shadow-md space-y-3">
+        <div class="flex items-center gap-2 text-cyan-300">
+          <i data-lucide="scan-line" class="w-5 h-5"></i>
+          <h4 class="text-base font-bold text-white">STEP 0. 수학 알고리즘은 디버그 시각화(V키)와 함께!</h4>
+        </div>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          레이캐스팅이나 A* 알고리즘이 맞게 도는지 눈으로 확인할 수 있도록, 꼭 <strong>디버그 선 그리기(V키 토글)</strong>를 함께 요청하세요.
+        </p>
+      </article>
+
+      <div class="space-y-6">
+
+        <!-- QUEST 01 -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 font-mono text-sm font-extrabold">Code 모드</span>
+              <div>
+                <h4 class="text-base font-bold text-slate-900">QUEST 01. js/vision.js 투시 방지 시야 센서 만들기</h4>
+                <span class="text-sm font-mono text-indigo-600 font-bold block">hasLineOfSight(a, b, walls) 구현</span>
+              </div>
+            </div>
+            <button type="button" onclick="copyPromptText(this, 'prompt-text-1')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>프롬프트 복사</span>
+            </button>
+          </div>
+          <div id="prompt-text-1" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+
+[Goal]:
+js/vision.js 파일을 새로 만들어서, 두 점(a, b)을 잇는 선분이 벽(walls 배열)에 가로막히지 않았는지 검사하는 hasLineOfSight(a, b, walls) 함수를 export 해줘.
+
+[Condition]:
+1. 선분을 20단계로 잘게 쪼개어 각 점이 벽 사각형(x, y, w, h) 안에 들어가는지 검사하는 직관적인 레이캐스팅 방식을 사용해 줘.
+2. 중간에 벽이 하나라도 있으면 false, 막힌 벽이 없으면 true를 반환하게 해줘.
+3. .kilorules 규칙에 따라 한국어 주석을 달아줘.</div>
+        </article>
+
+        <!-- QUEST 02 -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 font-mono text-sm font-extrabold">Code 모드</span>
+              <div>
+                <h4 class="text-base font-bold text-slate-900">QUEST 02. @js/enemy.js 에 시야 판정 연결하기</h4>
+                <span class="text-sm font-mono text-indigo-600 font-bold block">벽 뒤에 숨으면 추격 중지!</span>
+              </div>
+            </div>
+            <button type="button" onclick="copyPromptText(this, 'prompt-text-2')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>프롬프트 복사</span>
+            </button>
+          </div>
+          <div id="prompt-text-2" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+
+[Goal]:
+@js/enemy.js 에서 @js/vision.js 의 hasLineOfSight를 import 해서, 몬스터가 벽 너머의 플레이어를 투시하지 못하게 고쳐줘.
+
+[Condition]:
+1. 거리가 detectRadius 이내이면서 동시에 hasLineOfSight가 true일 때만 CHASE 상태로 전환되게 해줘.
+2. 벽 뒤에 숨으면 다시 PATROL 상태로 돌아가도록 작성해 줘.</div>
+        </article>
+
+        <!-- QUEST 03 -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 font-mono text-sm font-extrabold">Code 모드</span>
+              <div>
+                <h4 class="text-base font-bold text-slate-900">QUEST 03. js/pathfinding.js 미로 길찾기(BFS/A*) 추가하기</h4>
+                <span class="text-sm font-mono text-indigo-600 font-bold block">장애물을 우회하는 최단 경로 탐색</span>
+              </div>
+            </div>
+            <button type="button" onclick="copyPromptText(this, 'prompt-text-3')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>프롬프트 복사</span>
+            </button>
+          </div>
+          <div id="prompt-text-3" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+
+[Goal]:
+js/pathfinding.js 파일을 새로 만들어서, 2차원 격자(grid) 위에서 출발지(start)부터 목표지(goal)까지의 최단 경로를 찾는 findPath(grid, start, goal) 함수를 export 해줘.
+
+[Condition]:
+1. 벽(1)을 피해 빈 칸(0)으로만 상하좌우 이동하는 BFS(또는 A*) 알고리즘으로 작성해 줘.
+2. 경로 배열([{x, y}, ...])을 반환하도록 하고, .kilorules 에 따라 한국어 주석을 달아줘.</div>
+        </article>
+
+        <!-- QUEST 04 -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-mono text-sm font-extrabold">시각화 검증</span>
+              <div>
+                <h4 class="text-base font-bold text-slate-900">QUEST 04. V키 디버그 선 시각화 모드 붙이기</h4>
+                <span class="text-sm font-mono text-indigo-600 font-bold block">시야 광선 &amp; 최단 경로 점선 그리기</span>
+              </div>
+            </div>
+            <button type="button" onclick="copyPromptText(this, 'prompt-text-4')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>프롬프트 복사</span>
+            </button>
+          </div>
+          <div id="prompt-text-4" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+
+[Goal]:
+@js/main.js 에 키보드 V키를 누를 때마다 켜고 끌 수 있는 debugMode를 추가해 줘.
+
+[Condition]:
+1. debugMode가 true일 때 몬스터와 플레이어 사이의 시야 광선(보이면 빨강, 벽에 막히면 초록)을 그려줘.
+2. findPath로 찾은 최단 경로가 있다면 노란색 점선으로 함께 표시해 줘.</div>
+        </article>
+
+        <!-- QUEST 05 -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-violet-100 text-violet-700 font-mono text-sm font-extrabold">문서 동기화</span>
+              <div>
+                <h4 class="text-base font-bold text-slate-900">QUEST 05. @SPEC.md 에 8강 완료 및 새 모듈 기록하기</h4>
+                <span class="text-sm font-mono text-indigo-600 font-bold block">설계도 동기화</span>
+              </div>
+            </div>
+            <button type="button" onclick="copyPromptText(this, 'prompt-text-5')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>프롬프트 복사</span>
+            </button>
+          </div>
+          <div id="prompt-text-5" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+
+[Goal]:
+@SPEC.md 에 8강(레이캐스팅 시야 & 길찾기 AI 완료)과 새 모듈 @js/vision.js @js/pathfinding.js 를 기록해 줘.</div>
+        </article>
+
+      </div>
+
+      <div class="flex items-center justify-between pt-2">
+        <button
+          type="button"
+          onclick="switchStage('stage2')"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전: 2단계 시야 &amp; 길찾기</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="switchStage('stage4')"
+          class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold transition-all shadow-md flex items-center gap-2 cursor-pointer"
+        >
+          <span>다음: 4단계 점검 &amp; 언락</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 04: 전문 용어 돋보기 & 자가 점검 체크리스트                       -->
+    <!-- ===================================================================== -->
+    <section id="stage-content-4" class="space-y-6 hidden" aria-labelledby="stage-4-title">
+
+      <article class="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-6 border border-slate-800">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 text-cyan-400">
+            <i data-lucide="search" class="w-4 h-4"></i>
+            <h3 id="stage-4-title" class="text-base sm:text-lg font-bold text-white">🔍 주니어 개발자를 위한 전문 용어 돋보기</h3>
+          </div>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            오늘 8강에서 투시 방지 시야와 미로 길찾기를 구현하며 배운 AI 알고리즘 용어를 정리합니다.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-800/90 border border-slate-700/80 space-y-2">
+            <div>
+              <h4 class="text-base font-bold text-white tracking-wide">🔦 레이캐스팅</h4>
+              <span class="text-sm font-mono text-slate-400 block pl-5.5">Raycasting</span>
+            </div>
+            <p class="text-sm text-cyan-300 font-medium">
+              🧸 <strong>어린이 비유:</strong> 보이지 않는 레이저 광선을 쏘아 가장 먼저 부딪히는 벽이나 물체를 찾아내는 감각 기술!
+            </p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              🎓 <strong>개발자 정의:</strong> 시작점에서 특정 방향으로 광선(Ray)을 투사하여 장애물과의 교차점을 판별하는 기하학 기법.
+            </p>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-800/90 border border-slate-700/80 space-y-2">
+            <div>
+              <h4 class="text-base font-bold text-white tracking-wide">👀 가시선</h4>
+              <span class="text-sm font-mono text-slate-400 block pl-5.5">Line of Sight (LOS)</span>
+            </div>
+            <p class="text-sm text-cyan-300 font-medium">
+              🧸 <strong>어린이 비유:</strong> 몬스터의 눈에서 플레이어까지 중간에 가리는 벽 없이 일직선으로 시야가 트여 있는 상태!
+            </p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              🎓 <strong>개발자 정의:</strong> 두 지점 사이에 장애물이 존재하지 않아 서로 직접 관측이 가능한 시야 연결 상태.
+            </p>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-800/90 border border-slate-700/80 space-y-2">
+            <div>
+              <h4 class="text-base font-bold text-white tracking-wide">🗺️ A* 길찾기</h4>
+              <span class="text-sm font-mono text-slate-400 block pl-5.5">A* (A-Star) Pathfinding</span>
+            </div>
+            <p class="text-sm text-cyan-300 font-medium">
+              🧸 <strong>어린이 비유:</strong> 지금까지 온 거리와 목적지까지 남은 예상 거리를 함께 계산해 가장 빠른 길을 찾는 스마트 내비!
+            </p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              🎓 <strong>개발자 정의:</strong> 그래프나 격자 맵에서 출발 노드부터 목표 노드까지의 최단 경로를 찾는 휴리스틱 탐색 알고리즘.
+            </p>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-800/90 border border-slate-700/80 space-y-2">
+            <div>
+              <h4 class="text-base font-bold text-white tracking-wide">📐 디버그 시각화</h4>
+              <span class="text-sm font-mono text-slate-400 block pl-5.5">Debug Visualization</span>
+            </div>
+            <p class="text-sm text-cyan-300 font-medium">
+              🧸 <strong>어린이 비유:</strong> 코드 속 숫자 계산이 맞는지 눈으로 바로 확인하려고 화면에 임시 선과 점수를 그려주는 안경!
+            </p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              🎓 <strong>개발자 정의:</strong> 시야각·경로·히트박스 같은 내부 연산 결과를 화면에 오버레이로 출력해 검증하는 개발 기법.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 체크리스트 -->
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div className="flex items-center gap-2" class="flex items-center gap-2">
+            <i data-lucide="check-square" class="w-5 h-5 text-emerald-600"></i>
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">자가 점검 체크리스트</h3>
+              <p class="text-sm text-slate-500">오늘 배운 6가지 시야 판정·길찾기 AI 실습을 모두 완료했는지 점검해 보세요.</p>
+            </div>
+          </div>
+          <span id="checklist-counter" class="text-sm font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+            0 / 6 완료
+          </span>
+        </div>
+
+        <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+          <div id="checklist-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-indigo-600 rounded-full transition-all duration-300 w-0"></div>
+        </div>
+
+        <div class="space-y-2.5">
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-1" onchange="toggleChecklist(1)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">1. Stage 2 시뮬레이터에서 벽을 세우고, 벽 뒤로 숨었을 때 시야가 차단(HIDDEN)되는 것을 확인했나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-2" onchange="toggleChecklist(2)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">2. <span class="font-mono text-indigo-600 font-bold">js/vision.js</span>를 만들어 선분 레이캐스팅 시야 판정을 구현했나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-3" onchange="toggleChecklist(3)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">3. <span class="font-mono text-indigo-600 font-bold">@js/enemy.js</span>에 시야 판정을 연결해 벽 너머 투시 버그를 막았나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-4" onchange="toggleChecklist(4)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">4. <span class="font-mono text-indigo-600 font-bold">js/pathfinding.js</span>로 장애물을 우회하는 최단 경로 탐색을 구현했나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-5" onchange="toggleChecklist(5)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">5. <span class="font-mono text-indigo-600 font-bold">V키</span> 디버그 모드로 시야 광선과 최단 경로 점선을 눈으로 검증했나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-6" onchange="toggleChecklist(6)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">6. <span class="font-mono text-indigo-600 font-bold">@SPEC.md</span>에 8강 완료와 새 모듈 2개를 기록했나요?</span>
+          </label>
+        </div>
+      </article>
+
+      <!-- 완료 카드 -->
+      <article id="completion-card" class="p-6 sm:p-7 rounded-2xl bg-gradient-to-r from-emerald-900 via-slate-900 to-indigo-950 text-white border-2 border-emerald-500/50 shadow-lg space-y-4 hidden animate-pulse">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+            <i data-lucide="award" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h4 class="text-base font-bold text-emerald-300">8강 완주! 시야 센서 &amp; 길찾기 천재 AI 완성 🎉</h4>
+            <p class="text-sm text-slate-300">이제 9강에서 체력에 따라 3단계로 변신하는 거대 보스 레이드와 회귀 테스트에 도전해 봅시다!</p>
+          </div>
+        </div>
+        <div class="p-4 rounded-xl bg-white/10 backdrop-blur-sm border border-white/10 flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <span class="text-sm text-emerald-300 font-semibold block">다음 학습 코스 잠금 해제</span>
+            <p class="text-sm text-white font-bold">9강: 거대 보스 레이드: 3단계 패턴 &amp; 회귀 테스트</p>
+          </div>
+          <a href="../09-boss-regression/index.html" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-extrabold transition-all shadow-md flex items-center gap-2 cursor-pointer">
+            <span>9강 시작하기</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+      </article>
+
+      <div class="flex items-center justify-between pt-2">
+        <button
+          type="button"
+          onclick="switchStage('stage3')"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전: 3단계 실전 Kilo 퀘스트</span>
+        </button>
+        <button
+          type="button"
+          onclick="window.scrollTo({top: 0, behavior: 'smooth'})"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="arrow-up" class="w-4 h-4"></i>
+          <span>맨 위로</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="mt-auto border-t border-slate-200 bg-white py-6">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-500">
+      <div class="flex items-center gap-2 whitespace-nowrap">
+        <i data-lucide="gamepad-2" class="w-4 h-4 text-violet-600"></i>
+        <span class="font-bold text-slate-700">나만의 웹 아케이드 게임 만들기 (VS Code + Kilo 12강)</span>
+      </div>
+      <span>8강 · 시야 판정 &amp; A* 길찾기 AI</span>
+    </div>
+  </footer>
+
+  <script src="../../assets/js/game-app.js"></script>
+  <script>
+    function switchStage(target) {
+      const stages = ['stage1', 'stage2', 'stage3', 'stage4'];
+      const isAll = target === 'all';
+      stages.forEach((st, idx) => {
+        const num = idx + 1;
+        const sec = document.getElementById(`stage-content-${num}`);
+        const btn = document.getElementById(`btn-${st}`);
+        const mBtn = document.getElementById(`m-btn-${st}`);
+        const isActive = !isAll && st === target;
+        if (sec) sec.classList.toggle('hidden', !isAll && st !== target);
+        if (btn) {
+          btn.setAttribute('aria-selected', String(isActive));
+          btn.className = isActive
+            ? 'px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all bg-white text-indigo-700 shadow-sm cursor-pointer'
+            : 'px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer';
+          const badge = btn.querySelector('span:first-child');
+          if (badge) {
+            badge.className = isActive
+              ? 'w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold'
+              : 'w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold';
+          }
+        }
+        if (mBtn) {
+          mBtn.className = isActive
+            ? 'px-2.5 py-1 rounded-lg text-sm font-bold text-indigo-700 bg-indigo-50 whitespace-nowrap'
+            : 'px-2.5 py-1 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap';
+        }
+      });
+      const allBtn = document.getElementById('btn-all');
+      const mAllBtn = document.getElementById('m-btn-all');
+      if (allBtn) {
+        allBtn.setAttribute('aria-selected', String(isAll));
+        allBtn.className = isAll
+          ? 'px-3 py-1.5 rounded-lg text-sm font-bold bg-white text-indigo-700 shadow-sm transition-all cursor-pointer ml-1'
+          : 'px-3 py-1.5 rounded-lg text-sm font-bold text-slate-500 hover:text-slate-800 transition-all cursor-pointer ml-1';
+      }
+      if (mAllBtn) {
+        mAllBtn.className = isAll
+          ? 'px-2 py-1 rounded-lg text-sm font-bold text-indigo-700 bg-indigo-50 whitespace-nowrap'
+          : 'px-2 py-1 rounded-lg text-sm font-bold text-slate-500 whitespace-nowrap';
+      }
+      if (target === 'stage2' || isAll) {
+        setTimeout(() => { resizeMazeCanvas(); drawMaze(); }, 50);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function copyPromptText(btn, elementId) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const text = el.innerText || el.textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<i data-lucide="check" class="w-4 h-4 text-emerald-600"></i><span class="text-emerald-700">복사됨! ✨</span>';
+        lucide.createIcons();
+        setTimeout(() => {
+          btn.innerHTML = originalHTML;
+          lucide.createIcons();
+        }, 1800);
+      }).catch(() => {});
+    }
+
+    // Stage 2: Raycasting + Grid BFS/A* 시뮬레이터
+    const COLS = 16;
+    const ROWS = 9;
+    let grid = [];
+    let playerCell = { c: 2, r: 4 };
+    const monsterCell = { c: 13, r: 4 };
+    let showRay = true;
+    let showPath = true;
+
+    const mazeCanvas = document.getElementById('mazeCanvas');
+    const mazeCtx = mazeCanvas ? mazeCanvas.getContext('2d') : null;
+
+    function initGrid() {
+      grid = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+      for (let r = 2; r <= 6; r++) grid[r][7] = 1;
+      grid[1][4] = 1; grid[2][4] = 1;
+      grid[6][10] = 1; grid[7][10] = 1;
+      playerCell = { c: 2, r: 4 };
+    }
+
+    function resizeMazeCanvas() {
+      if (!mazeCanvas) return;
+      const rect = mazeCanvas.parentElement.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        mazeCanvas.width = rect.width;
+        mazeCanvas.height = rect.height;
+      }
+    }
+    window.addEventListener('resize', () => { resizeMazeCanvas(); drawMaze(); });
+
+    if (mazeCanvas) {
+      mazeCanvas.addEventListener('click', (e) => {
+        const rect = mazeCanvas.getBoundingClientRect();
+        const cw = mazeCanvas.width / COLS;
+        const ch = mazeCanvas.height / ROWS;
+        const c = Math.floor((e.clientX - rect.left) * (mazeCanvas.width / rect.width) / cw);
+        const r = Math.floor((e.clientY - rect.top) * (mazeCanvas.height / rect.height) / ch);
+        if (c >= 0 && c < COLS && r >= 0 && r < ROWS) {
+          if ((c === playerCell.c && r === playerCell.r) || (c === monsterCell.c && r === monsterCell.r)) return;
+          grid[r][c] = grid[r][c] === 1 ? 0 : 1;
+          drawMaze();
+        }
+      });
+    }
+
+    window.addEventListener('keydown', (e) => {
+      const s2 = document.getElementById('stage-content-2');
+      if (!s2 || s2.classList.contains('hidden')) return;
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) e.preventDefault();
+      if (e.key === 'ArrowLeft') movePlayer(-1, 0);
+      if (e.key === 'ArrowRight') movePlayer(1, 0);
+      if (e.key === 'ArrowUp') movePlayer(0, -1);
+      if (e.key === 'ArrowDown') movePlayer(0, 1);
+    });
+
+    function movePlayer(dc, dr) {
+      const nc = playerCell.c + dc;
+      const nr = playerCell.r + dr;
+      if (nc >= 0 && nc < COLS && nr >= 0 && nr < ROWS && grid[nr][nc] === 0) {
+        playerCell.c = nc;
+        playerCell.r = nr;
+        drawMaze();
+      }
+    }
+
+    function hasLOS() {
+      const steps = 40;
+      for (let i = 1; i < steps; i++) {
+        const t = i / steps;
+        const fc = monsterCell.c + 0.5 + (playerCell.c - monsterCell.c) * t;
+        const fr = monsterCell.r + 0.5 + (playerCell.r - monsterCell.r) * t;
+        const c = Math.floor(fc);
+        const r = Math.floor(fr);
+        if (c >= 0 && c < COLS && r >= 0 && r < ROWS && grid[r][c] === 1) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function findGridPath() {
+      const q = [[monsterCell.c, monsterCell.r]];
+      const prev = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+      const vis = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+      vis[monsterCell.r][monsterCell.c] = true;
+      const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+      while (q.length > 0) {
+        const [c, r] = q.shift();
+        if (c === playerCell.c && r === playerCell.r) {
+          const path = [];
+          let cur = [c, r];
+          while (cur) {
+            path.push(cur);
+            cur = prev[cur[1]][cur[0]];
+          }
+          return path.reverse();
+        }
+        for (const [dc, dr] of dirs) {
+          const nc = c + dc;
+          const nr = r + dr;
+          if (nc >= 0 && nc < COLS && nr >= 0 && nr < ROWS && !vis[nr][nc] && grid[nr][nc] === 0) {
+            vis[nr][nc] = true;
+            prev[nr][nc] = [c, r];
+            q.push([nc, nr]);
+          }
+        }
+      }
+      return [];
+    }
+
+    function drawMaze() {
+      if (!mazeCtx || !mazeCanvas || mazeCanvas.width === 0) return;
+      const w = mazeCanvas.width;
+      const h = mazeCanvas.height;
+      const cw = w / COLS;
+      const ch = h / ROWS;
+      mazeCtx.clearRect(0, 0, w, h);
+
+      // 격자 및 벽
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (grid[r][c] === 1) {
+            mazeCtx.fillStyle = '#334155';
+            mazeCtx.fillRect(c * cw + 2, r * ch + 2, cw - 4, ch - 4);
+          } else {
+            mazeCtx.strokeStyle = '#1e293b';
+            mazeCtx.strokeRect(c * cw, r * ch, cw, ch);
+          }
+        }
+      }
+
+      const path = findGridPath();
+      if (showPath && path.length > 1) {
+        mazeCtx.save();
+        mazeCtx.strokeStyle = '#fbbf24';
+        mazeCtx.lineWidth = 3;
+        mazeCtx.setLineDash([6, 6]);
+        mazeCtx.beginPath();
+        path.forEach(([c, r], idx) => {
+          const x = (c + 0.5) * cw;
+          const y = (r + 0.5) * ch;
+          if (idx === 0) mazeCtx.moveTo(x, y);
+          else mazeCtx.lineTo(x, y);
+        });
+        mazeCtx.stroke();
+        mazeCtx.restore();
+      }
+
+      const los = hasLOS();
+      if (showRay) {
+        mazeCtx.save();
+        mazeCtx.strokeStyle = los ? '#f43f5e' : '#10b981';
+        mazeCtx.lineWidth = 2.5;
+        mazeCtx.beginPath();
+        mazeCtx.moveTo((monsterCell.c + 0.5) * cw, (monsterCell.r + 0.5) * ch);
+        mazeCtx.lineTo((playerCell.c + 0.5) * cw, (playerCell.r + 0.5) * ch);
+        mazeCtx.stroke();
+        mazeCtx.restore();
+      }
+
+      // 플레이어
+      mazeCtx.fillStyle = '#06b6d4';
+      mazeCtx.beginPath();
+      mazeCtx.arc((playerCell.c + 0.5) * cw, (playerCell.r + 0.5) * ch, Math.min(cw, ch) * 0.34, 0, Math.PI * 2);
+      mazeCtx.fill();
+
+      // 몬스터
+      mazeCtx.fillStyle = los ? '#f43f5e' : '#10b981';
+      mazeCtx.beginPath();
+      mazeCtx.arc((monsterCell.c + 0.5) * cw, (monsterCell.r + 0.5) * ch, Math.min(cw, ch) * 0.36, 0, Math.PI * 2);
+      mazeCtx.fill();
+
+      const losEl = document.getElementById('stat-los');
+      const lenEl = document.getElementById('stat-path-len');
+      if (losEl) {
+        losEl.textContent = los ? '발견됨! (VISIBLE)' : '벽에 가림 (HIDDEN)';
+        losEl.className = `font-mono font-extrabold ${los ? 'text-rose-400' : 'text-emerald-400'}`;
+      }
+      if (lenEl) {
+        lenEl.textContent = path.length > 0 ? `${path.length - 1} 칸` : '경로 막힘';
+      }
+    }
+
+    function toggleRay() {
+      showRay = !showRay;
+      const b = document.getElementById('btn-toggle-ray');
+      if (b) b.textContent = showRay ? '시야 광선 보기: ON' : '시야 광선 보기: OFF';
+      drawMaze();
+    }
+
+    function togglePath() {
+      showPath = !showPath;
+      const b = document.getElementById('btn-toggle-path');
+      if (b) b.textContent = showPath ? '최단경로 보기: ON' : '최단경로 보기: OFF';
+      drawMaze();
+    }
+
+    function resetMaze() {
+      initGrid();
+      drawMaze();
+    }
+
+    const checklistState = { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false };
+
+    function updateChecklistProgress() {
+      const checkedCount = Object.values(checklistState).filter(Boolean).length;
+      const pct = Math.round((checkedCount / 6) * 100);
+      const counterEl = document.getElementById('checklist-counter');
+      const barEl = document.getElementById('checklist-progress-bar');
+      const cardEl = document.getElementById('completion-card');
+
+      const gnbText = document.getElementById('gnb-progress-text');
+      const gnbBar = document.getElementById('gnb-progress-bar');
+      const gateSlot = document.getElementById('gnb-gate-slot');
+
+      if (counterEl) counterEl.textContent = `${checkedCount} / 6 완료`;
+      if (barEl) barEl.style.width = `${pct}%`;
+      if (gnbText) gnbText.textContent = `${checkedCount}/6 (${pct}%)`;
+      if (gnbBar) gnbBar.style.width = `${pct}%`;
+      if (gateSlot) gateSlot.textContent = checkedCount === 6 ? '언락 완료' : `${checkedCount}/6`;
+
+      if (checkedCount === 6) {
+        if (cardEl) cardEl.classList.remove('hidden');
+        try { localStorage.setItem('game_lesson_08_completed', 'true'); } catch (_) {}
+      } else {
+        if (cardEl) cardEl.classList.add('hidden');
+        try { localStorage.removeItem('game_lesson_08_completed'); } catch (_) {}
+      }
+    }
+
+    function toggleChecklist(num) {
+      const cb = document.getElementById(`check-${num}`);
+      checklistState[num] = cb ? cb.checked : false;
+      try { localStorage.setItem('game_lesson_08_checklist', JSON.stringify(checklistState)); } catch (_) {}
+      updateChecklistProgress();
+      if (Object.values(checklistState).every(Boolean) && typeof RetroAudio !== 'undefined') {
+        RetroAudio.playPowerup();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      initGrid();
+      resizeMazeCanvas();
+      drawMaze();
+      try {
+        const saved = localStorage.getItem('game_lesson_08_checklist');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          for (let i = 1; i <= 6; i++) {
+            if (parsed[i]) {
+              checklistState[i] = true;
+              const cb = document.getElementById(`check-${i}`);
+              if (cb) cb.checked = true;
+            }
+          }
+        }
+      } catch (_) {}
+      updateChecklistProgress();
+    });
+  </script>
+</body>
+</html>
