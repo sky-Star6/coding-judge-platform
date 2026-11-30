@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3강: 손끝에 감기는 조작감: 가속도·마찰력 &amp; 중력 점프 | 나만의 웹 아케이드 게임 만들기</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Pretendard & JetBrains Mono Fonts -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen bg-slate-50 flex flex-col font-sans text-slate-800 antialiased selection:bg-violet-500 selection:text-white">
+
+  <!-- ======================================================================= -->
+  <!-- [상단 고정 풀 너비 GNB 헤더] 1강 최신 표준 (w-full px-4 sm:px-6 lg:px-8)   -->
+  <!-- ======================================================================= -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 h-16 flex-none">
+    <div class="w-full px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-4">
+
+      <!-- 1. [좌측]: 브랜드 로고 & 강의 타이틀 -->
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="../../index.html" class="w-9 h-9 rounded-xl bg-gradient-to-tr from-violet-600 to-cyan-500 text-white flex items-center justify-center shrink-0 shadow-sm hover:opacity-90 transition-opacity" title="게임 트랙 홈으로 이동">
+          <i data-lucide="gamepad-2" class="w-5 h-5"></i>
+        </a>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-sm text-slate-500 font-medium truncate">VS Code + Kilo 12강</span>
+            <span class="text-slate-300">/</span>
+            <span class="text-sm font-bold text-slate-900 truncate">3강: 손끝에 감기는 조작감: 가속도·마찰력 &amp; 중력 점프</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. [우측]: 4단계 스테이지 스위처 버튼 그룹 (20px 정원형 배지) -->
+      <nav class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" role="tablist">
+        <button
+          type="button"
+          id="btn-stage1"
+          onclick="switchStage('stage1')"
+          role="tab"
+          aria-selected="true"
+          class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all bg-white text-indigo-700 shadow-sm cursor-pointer"
+        >
+          <span class="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold">1</span>
+          <span>미션 &amp; 원리</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-stage2"
+          onclick="switchStage('stage2')"
+          role="tab"
+          aria-selected="false"
+          class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer"
+        >
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">2</span>
+          <span>물리 엔진 실습</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-stage3"
+          onclick="switchStage('stage3')"
+          role="tab"
+          aria-selected="false"
+          class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer"
+        >
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">3</span>
+          <span>실전 Kilo 퀘스트</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-stage4"
+          onclick="switchStage('stage4')"
+          role="tab"
+          aria-selected="false"
+          class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer"
+        >
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">4</span>
+          <span>자가 점검</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-all"
+          onclick="switchStage('all')"
+          role="tab"
+          aria-selected="false"
+          class="px-3 py-1.5 rounded-lg text-sm font-bold text-slate-500 hover:text-slate-800 transition-all cursor-pointer ml-1"
+        >
+          전체 보기
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- [모바일 전용 스테이지 탭 바 (md:hidden)] -->
+  <nav class="md:hidden flex items-center justify-around gap-1 px-3 py-2 bg-white border-b border-slate-200 sticky top-16 z-30 overflow-x-auto" aria-label="모바일 단계 선택">
+    <button type="button" onclick="switchStage('stage1')" id="m-btn-stage1" class="px-2.5 py-1 rounded-lg text-sm font-bold text-indigo-700 bg-indigo-50 whitespace-nowrap">1. 미션&amp;원리</button>
+    <button type="button" onclick="switchStage('stage2')" id="m-btn-stage2" class="px-2.5 py-1 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap">2. 물리 실습</button>
+    <button type="button" onclick="switchStage('stage3')" id="m-btn-stage3" class="px-2.5 py-1 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap">3. Kilo 퀘스트</button>
+    <button type="button" onclick="switchStage('stage4')" id="m-btn-stage4" class="px-2.5 py-1 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap">4. 자가 점검</button>
+    <button type="button" onclick="switchStage('all')" id="m-btn-all" class="px-2 py-1 rounded-lg text-sm font-bold text-slate-500 whitespace-nowrap">전체</button>
+  </nav>
+
+  <!-- ======================================================================= -->
+  <!-- [단일 컨테이너 몰입형 워크스페이스] max-w-4xl mx-auto                      -->
+  <!-- ======================================================================= -->
+  <main class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 space-y-10 flex-1">
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 01: 퀘스트 미션 브리핑 & 핵심 개념 원리                           -->
+    <!-- ===================================================================== -->
+    <section id="stage-content-1" class="space-y-8" aria-labelledby="stage-1-title">
+
+      <!-- 1. 미션 브리핑 히어로 카드 -->
+      <article class="bg-gradient-to-br from-violet-950 via-slate-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-6 border border-violet-500/20">
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold bg-violet-500/30 text-violet-200 border border-violet-400/30">
+              <i data-lucide="activity" class="w-4 h-4 text-cyan-300"></i>
+              시즌 1 · 3강 · 플레이어 물리 엔진
+            </span>
+            <span class="text-sm font-semibold text-slate-300">
+              @js/player.js + 가속도·마찰력 + 중력 점프
+            </span>
+          </div>
+          <h2 id="stage-1-title" class="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight leading-snug">
+            손끝에 감기는 조작감! 가속도·마찰력 &amp; 중력 점프 구현하기 🚀
+          </h2>
+          <p class="text-sm text-slate-300 leading-relaxed max-w-3xl">
+            방향키를 누를 때마다 딱딱하게 순간이동하는 캐릭터는 재미가 없습니다.
+            오늘은 2강에서 분리한 <span class="font-mono text-cyan-300">@js/player.js</span> 파일만 콕 집어서, 얼음판을 미끄러지듯 부드러운 가속도 이동과 마리오처럼 포물선을 그리는 중력 점프 물리를 불어넣습니다!
+          </p>
+        </div>
+
+        <!-- 3대 도전 목표 카드 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
+            <div class="w-8 h-8 rounded-lg bg-violet-500/20 text-violet-300 flex items-center justify-center">
+              <i data-lucide="wind" class="w-4 h-4"></i>
+            </div>
+            <h4 class="text-base font-bold text-white">가속도 &amp; 마찰력</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              속도(vx)와 마찰력(friction)으로 부드럽게 출발하고 서서히 멈추기
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
+            <div class="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center">
+              <i data-lucide="arrow-up-circle" class="w-4 h-4"></i>
+            </div>
+            <h4 class="text-base font-bold text-white">중력 &amp; 점프 물리</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              중력(gravity)과 바닥 착지(isGrounded) 판정으로 포물선 점프 만들기
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
+            <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center">
+              <i data-lucide="crosshair" class="w-4 h-4"></i>
+            </div>
+            <h4 class="text-base font-bold text-white">@player.js 핀포인트</h4>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Kilo에게 필요한 파일만 지정해 안전하게 수정하고 수치 튜닝하기
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2. 핵심 개념 원리 탐구 카드 -->
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-6">
+        <div class="space-y-1">
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="layers" class="w-5 h-5 text-indigo-600"></i>
+            <span>⚡ 게임 조작감을 살리는 3가지 물리 비밀</span>
+          </h3>
+          <p class="text-sm text-slate-500 leading-relaxed">
+            마리오나 셀레스트 같은 명작 플랫포머 게임이 손맛이 좋은 이유는 모두 3줄의 수학 공식 덕분입니다.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div class="flex items-center gap-2 text-indigo-600">
+              <i data-lucide="wind" class="w-5 h-5"></i>
+              <h4 className="text-base font-bold text-slate-900">가속도와 마찰력</h4>
+            </div>
+            <p class="text-sm text-slate-700 font-medium">
+              🧸 <strong>어린이 비유:</strong> 자전거 페달을 밟으면 점점 빨라지고, 발을 떼면 바로 뚝 멈추지 않고 스르륵 굴러가다 멈추는 원리!
+            </p>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              🎓 <strong>개발자 원리:</strong> <span class="font-mono text-indigo-700">vx += accel</span>로 가속하고 매 프레임 <span class="font-mono text-indigo-700">vx *= 0.88</span>을 곱해 자연스럽게 감속합니다.
+            </p>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div class="flex items-center gap-2 text-indigo-600">
+              <i data-lucide="arrow-up-circle" class="w-5 h-5"></i>
+              <h4 className="text-base font-bold text-slate-900">중력과 포물선 점프</h4>
+            </div>
+            <p class="text-sm text-slate-700 font-medium">
+              🧸 <strong>어린이 비유:</strong> 공을 하늘로 세게 던지면 올라가다 점점 느려지고, 꼭대기에서 멈칫한 뒤 아래로 떨어지는 곡선!
+            </p>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              🎓 <strong>개발자 원리:</strong> 점프 시 <span class="font-mono text-indigo-700">vy = -12</span>를 주고, 매 프레임 <span class="font-mono text-indigo-700">vy += gravity</span>를 더해 아래로 끌어당깁니다.
+            </p>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div class="flex items-center gap-2 text-indigo-600">
+              <i data-lucide="crosshair" class="w-5 h-5"></i>
+              <h4 className="text-base font-bold text-slate-900">@파일 컨텍스트 지시</h4>
+            </div>
+            <p class="text-sm text-slate-700 font-medium">
+              🧸 <strong>어린이 비유:</strong> 정비사에게 "차 전체 뜯어봐"가 아니라 "타이어(@js/player.js)만 점검해 줘!"라고 딱 집어 말하는 것!
+            </p>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              🎓 <strong>개발자 원리:</strong> <span class="font-mono text-indigo-700">@js/player.js</span>를 명시하면 불필요한 파일 수정을 막아 버그를 예방합니다.
+            </p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 flex items-start gap-3 text-indigo-900">
+          <i data-lucide="lightbulb" class="w-5 h-5 text-indigo-600 shrink-0 mt-0.5"></i>
+          <div class="text-sm leading-relaxed">
+            <strong class="font-bold">주니어 개발자 제3원칙:</strong> "좋은 조작감은 코드 한 번 짜고 끝나는 게 아니라, 마찰력과 중력 숫자를 바꿔가며 직접 뛰어보는 튜닝 과정에서 탄생합니다!"
+          </div>
+        </div>
+      </article>
+
+      <div class="flex items-center justify-end pt-2">
+        <button
+          type="button"
+          onclick="switchStage('stage2')"
+          class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold transition-all shadow-md flex items-center gap-2 cursor-pointer"
+        >
+          <span>다음: 2단계 물리 엔진 실습 콘솔</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 02: 실시간 2D 물리 엔진 & 조작감 튜닝 시뮬레이터                    -->
+    <!-- ===================================================================== -->
+    <section id="stage-content-2" class="space-y-8 hidden" aria-labelledby="stage-2-title">
+
+      <article class="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-6 border border-slate-800">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <i data-lucide="activity" class="w-5 h-5 text-cyan-400"></i>
+              <h3 id="stage-2-title" class="text-base sm:text-lg font-bold text-white">2D 물리 엔진 &amp; 조작감 튜닝 스튜디오</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-sm font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">실시간 조작</span>
+            </div>
+            <p class="text-sm text-slate-400">
+              키보드 <strong>← / → / Space</strong> 또는 아래 버튼을 눌러 캐릭터를 움직여 보고, 물리 프리셋과 슬라이더로 손맛을 바꿔 보세요!
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onclick="resetPlayer()"
+            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-bold border border-slate-700 transition-all flex items-center gap-1.5 cursor-pointer"
+          >
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span>위치 초기화</span>
+          </button>
+        </div>
+
+        <!-- 물리 텔레메트리 HUD -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+          <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700/80 flex items-center justify-between">
+            <span class="text-slate-400 font-semibold">가로 속도 (vx)</span>
+            <span id="stat-vx" class="font-mono font-extrabold text-cyan-400">0.0</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700/80 flex items-center justify-between">
+            <span class="text-slate-400 font-semibold">세로 속도 (vy)</span>
+            <span id="stat-vy" class="font-mono font-extrabold text-amber-400">0.0</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700/80 flex items-center justify-between">
+            <span class="text-slate-400 font-semibold">바닥 착지 상태</span>
+            <span id="stat-grounded" class="font-mono font-extrabold text-emerald-400">ON GROUND</span>
+          </div>
+        </div>
+
+        <!-- 캔버스 무대 -->
+        <div class="relative w-full aspect-[16/9] bg-slate-950 rounded-2xl border-2 border-slate-700 overflow-hidden shadow-2xl">
+          <canvas id="physicsCanvas" class="w-full h-full block"></canvas>
+        </div>
+
+        <!-- 터치/마우스 조작 버튼 바 -->
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onmousedown="setKey('left', true)"
+            onmouseup="setKey('left', false)"
+            onmouseleave="setKey('left', false)"
+            ontouchstart="setKey('left', true); event.preventDefault();"
+            ontouchend="setKey('left', false); event.preventDefault();"
+            class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-cyan-600 text-white font-bold text-sm border border-slate-700 transition-all flex items-center gap-2 select-none cursor-pointer"
+          >
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>왼쪽 (←)</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="triggerJump()"
+            class="px-6 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 active:bg-cyan-300 text-slate-950 font-extrabold text-sm transition-all flex items-center gap-2 select-none cursor-pointer shadow-lg"
+          >
+            <i data-lucide="arrow-up" class="w-4 h-4"></i>
+            <span>점프! (Space)</span>
+          </button>
+
+          <button
+            type="button"
+            onmousedown="setKey('right', true)"
+            onmouseup="setKey('right', false)"
+            onmouseleave="setKey('right', false)"
+            ontouchstart="setKey('right', true); event.preventDefault();"
+            ontouchend="setKey('right', false); event.preventDefault();"
+            class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-cyan-600 text-white font-bold text-sm border border-slate-700 transition-all flex items-center gap-2 select-none cursor-pointer"
+          >
+            <span>오른쪽 (→)</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- 물리 프리셋 & 튜닝 슬라이더 -->
+        <div class="p-5 rounded-2xl bg-slate-800/60 border border-slate-700/80 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-sm font-bold text-white">🎛️ 물리 환경 프리셋 체험:</span>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="applyPreset('arcade')" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold cursor-pointer">기본 아케이드</button>
+              <button type="button" onclick="applyPreset('moon')" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm font-bold cursor-pointer">🌙 달나라 저중력</button>
+              <button type="button" onclick="applyPreset('ice')" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm font-bold cursor-pointer">🧊 얼음판 미끄럼</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+            <div class="space-y-1">
+              <div class="flex justify-between font-semibold">
+                <span class="text-slate-300">가속도 (accel)</span>
+                <span id="val-accel" class="font-mono text-cyan-400">0.9</span>
+              </div>
+              <input type="range" id="rng-accel" min="0.3" max="2.0" step="0.1" value="0.9" oninput="updatePhysicsParams()" class="w-full accent-cyan-400 cursor-pointer">
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between font-semibold">
+                <span class="text-slate-300">마찰력 (friction)</span>
+                <span id="val-friction" class="font-mono text-cyan-400">0.86</span>
+              </div>
+              <input type="range" id="rng-friction" min="0.70" max="0.98" step="0.02" value="0.86" oninput="updatePhysicsParams()" class="w-full accent-cyan-400 cursor-pointer">
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between font-semibold">
+                <span class="text-slate-300">중력 (gravity)</span>
+                <span id="val-gravity" class="font-mono text-amber-400">0.60</span>
+              </div>
+              <input type="range" id="rng-gravity" min="0.15" max="1.20" step="0.05" value="0.60" oninput="updatePhysicsParams()" class="w-full accent-amber-400 cursor-pointer">
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between font-semibold">
+                <span class="text-slate-300">점프력 (jumpPower)</span>
+                <span id="val-jump" class="font-mono text-amber-400">-12</span>
+              </div>
+              <input type="range" id="rng-jump" min="6" max="18" step="1" value="12" oninput="updatePhysicsParams()" class="w-full accent-amber-400 cursor-pointer">
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <div class="flex items-center justify-between pt-2">
+        <button
+          type="button"
+          onclick="switchStage('stage1')"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전: 1단계 미션 &amp; 원리</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="switchStage('stage3')"
+          class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold transition-all shadow-md flex items-center gap-2 cursor-pointer"
+        >
+          <span>다음: 3단계 실전 Kilo 퀘스트</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 03: 실전! VS Code + Kilo Code 5대 퀘스트                        -->
+    <!-- ===================================================================== -->
+    <section id="stage-content-3" class="space-y-8 hidden" aria-labelledby="stage-3-title">
+
+      <div class="space-y-1">
+        <div class="flex items-center gap-2 text-indigo-600">
+          <i data-lucide="terminal" class="w-5 h-5"></i>
+          <span class="text-sm font-extrabold uppercase tracking-wider">STAGE 03 · 실전 VS CODE + KILO 5대 퀘스트</span>
+        </div>
+        <h3 id="stage-3-title" class="text-base sm:text-lg font-bold text-slate-900">
+          VS Code에서 @js/player.js를 콕 집어 물리 엔진을 완성해 보세요!
+        </h3>
+        <p class="text-sm text-slate-500 leading-relaxed">
+          2강에서 모듈을 분리한 내 프로젝트 폴더를 열고, 아래 프롬프트를 Kilo 채팅창에 순서대로 입력해 실행합니다.
+        </p>
+      </div>
+
+      <!-- STEP 0 -->
+      <article class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-2xl border border-indigo-500/30 p-6 sm:p-7 shadow-md space-y-4">
+        <div class="flex items-center gap-2 text-cyan-300">
+          <i data-lucide="crosshair" class="w-5 h-5"></i>
+          <h4 class="text-base font-bold text-white">STEP 0. 오늘의 핵심 습관: @js/player.js 만 지정하기</h4>
+        </div>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          Kilo 채팅창에 <span class="font-mono text-cyan-300">@</span>를 입력하면 프로젝트 파일 목록이 뜹니다.
+          오늘은 <span class="font-mono text-white">@js/player.js</span>를 지정해서 다른 파일(`style.css` 등)이 불필요하게 바뀌지 않도록 지시해 보세요!
+        </p>
+      </article>
+
+      <div class="space-y-6">
+
+        <!-- QUEST 01 -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 font-mono text-sm font-extrabold">Code 모드</span>
+              <div>
+                <h4 class="text-base font-bold text-slate-900">QUEST 01. 가속도 &amp; 마찰력 좌우 이동 구현하기</h4>
+                <span class="text-sm font-mono text-indigo-600 font-bold block">@js/player.js 속도(vx)와 마찰력(friction)</span>
+              </div>
+            </div>
+            <button type="button" onclick="copyPromptText(this, 'prompt-text-1')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>프롬프트 복사</span>
+            </button>
+          </div>
+          <div id="prompt-text-1" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+
+[Goal]:
+@js/player.js 와 @js/main.js 를 수정해서, 키보드 좌우 방향키(ArrowLeft, ArrowRight)로 부드럽게 미끄러지듯 이동하는 플레이어를 구현해 줘.
+
+[Condition]:
+1. Player 클래스에 x, y, vx, accel(0.9), friction(0.86) 속성을 추가해 줘.
+2. keydown/keyup 이벤트로 눌린 키를 기록하고, update()에서 가속도를 더한 뒤 friction을 곱해 자연스럽게 감속시켜 줘.
+3. .kilorules 규칙에 따라 각 계산 단계마다 한국어 주석을 달아줘.</div>
+        </article>
+
+        <!-- QUEST 02 -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 font-mono text-sm font-extrabold">Code 모드</span>
+              <div>
+                <h4 class="text-base font-bold text-slate-900">QUEST 02. 중력과 스페이스바 점프 추가하기</h4>
+                <span class="text-sm font-mono text-indigo-600 font-bold block">gravity, jumpPower &amp; 바닥 착지(isGrounded)</span>
+              </div>
+            </div>
+            <button type="button" onclick="copyPromptText(this, 'prompt-text-2')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>프롬프트 복사</span>
+            </button>
+          </div>
+          <div id="prompt-text-2" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+
+[Goal]:
+@js/player.js 에 중력과 스페이스바 점프 물리를 추가해 줘.
+
+[Condition]:
+1. vy(세로 속도), gravity(0.6), jumpPower(-12), isGrounded 불리언 변수를 추가해 줘.
+2. isGrounded가 true일 때만 스페이스바(Space)로 점프할 수 있게 막아 공중 무한 점프 버그를 방지해 줘.
+3. 캔버스 바닥(canvas.height - 40)에 닿으면 y 위치를 고정하고 vy = 0, isGrounded = true로 만들어 줘.</div>
+        </article>
+
+        <!-- QUEST 03 -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 font-mono text-sm font-extrabold">Code 모드</span>
+              <div>
+                <h4 class="text-base font-bold text-slate-900">QUEST 03. 화면 밖 탈출 방지 경계 제한(Clamp) 걸기</h4>
+                <span class="text-sm font-mono text-indigo-600 font-bold block">벽 경계 체크 및 네온 캐릭터 연출</span>
+              </div>
+            </div>
+            <button type="button" onclick="copyPromptText(this, 'prompt-text-3')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>프롬프트 복사</span>
+            </button>
+          </div>
+          <div id="prompt-text-3" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+
+[Goal]:
+@js/player.js 에서 플레이어가 캔버스 왼쪽/오른쪽 벽 밖으로 사라지지 않게 경계 제한을 걸고, 디자인을 멋지게 다듬어 줘.
+
+[Condition]:
+1. x 좌표가 0보다 작아지거나 canvas.width - width보다 커지지 않게 막고, 벽에 닿으면 vx = 0으로 멈추게 해줘.
+2. 플레이어를 네온 시안(#06b6d4) 색상의 둥근 사각형과 눈동자로 그려줘.</div>
+        </article>
+
+        <!-- QUEST 04 -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-cyan-100 text-cyan-800 font-mono text-sm font-extrabold">Ask 모드</span>
+              <div>
+                <h4 class="text-base font-bold text-slate-900">QUEST 04. 내 물리 수치 튜닝 리뷰받기</h4>
+                <span class="text-sm font-mono text-indigo-600 font-bold block">Stage 2에서 찾은 수치로 밸런스 점검</span>
+              </div>
+            </div>
+            <button type="button" onclick="copyPromptText(this, 'prompt-text-4')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>프롬프트 복사</span>
+            </button>
+          </div>
+          <div id="prompt-text-4" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Ask]
+
+[Goal]:
+@js/player.js 의 accel, friction, gravity, jumpPower 값을 내가 원하는 컨셉(예: 빠른 닌자 액션 / 우주 저중력)으로 바꾸고 싶어.
+지금 코드에서 이 4개 숫자를 어떻게 조절하면 좋을지 추천 조합 2가지를 알려줘!</div>
+        </article>
+
+        <!-- QUEST 05 -->
+        <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-mono text-sm font-extrabold">문서 동기화</span>
+              <div>
+                <h4 class="text-base font-bold text-slate-900">QUEST 05. @SPEC.md 에 3강 완료 기록하기</h4>
+                <span class="text-sm font-mono text-indigo-600 font-bold block">설계도 체크리스트 업데이트</span>
+              </div>
+            </div>
+            <button type="button" onclick="copyPromptText(this, 'prompt-text-5')" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>프롬프트 복사</span>
+            </button>
+          </div>
+          <div id="prompt-text-5" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+
+[Goal]:
+@SPEC.md 에서 3강(플레이어 가속도 이동 & 중력 점프) 항목을 [x] 완료로 바꾸고, 내가 최종 선택한 물리 수치(accel, friction, gravity, jumpPower)를 메모로 남겨줘.</div>
+        </article>
+
+      </div>
+
+      <div class="flex items-center justify-between pt-2">
+        <button
+          type="button"
+          onclick="switchStage('stage2')"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전: 2단계 물리 엔진 실습</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="switchStage('stage4')"
+          class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold transition-all shadow-md flex items-center gap-2 cursor-pointer"
+        >
+          <span>다음: 4단계 점검 &amp; 언락</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 04: 전문 용어 돋보기 & 자가 점검 체크리스트                       -->
+    <!-- ===================================================================== -->
+    <section id="stage-content-4" class="space-y-6 hidden" aria-labelledby="stage-4-title">
+
+      <article class="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-6 border border-slate-800">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 text-cyan-400">
+            <i data-lucide="search" class="w-4 h-4"></i>
+            <h3 id="stage-4-title" class="text-base sm:text-lg font-bold text-white">🔍 주니어 개발자를 위한 전문 용어 돋보기</h3>
+          </div>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            오늘 3강에서 @js/player.js 에 직접 구현한 2D 게임 물리 엔진의 핵심 용어를 정리합니다.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-800/90 border border-slate-700/80 space-y-2">
+            <div>
+              <h4 class="text-base font-bold text-white tracking-wide">💨 속도 벡터</h4>
+              <span class="text-sm font-mono text-slate-400 block pl-5.5">Velocity (vx, vy)</span>
+            </div>
+            <p class="text-sm text-cyan-300 font-medium">
+              🧸 <strong>어린이 비유:</strong> 캐릭터가 1프레임마다 가로(vx)와 세로(vy)로 얼마나 힘차게 움직이는지 나타내는 속도 화살표!
+            </p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              🎓 <strong>개발자 정의:</strong> 물체의 속력과 방향을 함께 표현하는 물리량으로, 매 프레임 위치 좌표(x, y)에 더해집니다.
+            </p>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-800/90 border border-slate-700/80 space-y-2">
+            <div>
+              <h4 class="text-base font-bold text-white tracking-wide">🧊 마찰력 계수</h4>
+              <span class="text-sm font-mono text-slate-400 block pl-5.5">Friction Coefficient</span>
+            </div>
+            <p class="text-sm text-cyan-300 font-medium">
+              🧸 <strong>어린이 비유:</strong> 0.98에 가까울수록 얼음판처럼 미끄럽고, 0.70에 가까울수록 카펫처럼 금방 멈추는 브레이크 비율!
+            </p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              🎓 <strong>개발자 정의:</strong> 매 프레임 현재 속도에 1보다 작은 소수를 곱해 관성 이동을 자연스럽게 감속시키는 수치.
+            </p>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-800/90 border border-slate-700/80 space-y-2">
+            <div>
+              <h4 class="text-base font-bold text-white tracking-wide">🌍 중력 가속도</h4>
+              <span class="text-sm font-mono text-slate-400 block pl-5.5">Gravity (g)</span>
+            </div>
+            <p class="text-sm text-cyan-300 font-medium">
+              🧸 <strong>어린이 비유:</strong> 공중으로 점프한 캐릭터를 매 순간 아래쪽으로 끌어당기는 지구의 손길!
+            </p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              🎓 <strong>개발자 정의:</strong> 세로 속도(vy)에 일정한 양수를 계속 더해 포물선 낙하 궤적을 만드는 물리 상수.
+            </p>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-800/90 border border-slate-700/80 space-y-2">
+            <div>
+              <h4 class="text-base font-bold text-white tracking-wide">🎯 착지 판정</h4>
+              <span class="text-sm font-mono text-slate-400 block pl-5.5">Ground Check (isGrounded)</span>
+            </div>
+            <p class="text-sm text-cyan-300 font-medium">
+              🧸 <strong>어린이 비유:</strong> 발바닥이 땅에 닿았을 때만 다시 점프할 수 있도록 확인하는 발바닥 센서!
+            </p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              🎓 <strong>개발자 정의:</strong> 플레이어가 바닥이나 발판 위에 서 있는지 판단해 공중 무한 점프를 막는 상태 플래그.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 체크리스트 -->
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="check-square" class="w-5 h-5 text-emerald-600"></i>
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">자가 점검 체크리스트</h3>
+              <p class="text-sm text-slate-500">오늘 배운 6가지 물리 엔진 실습을 모두 완료했는지 점검해 보세요.</p>
+            </div>
+          </div>
+          <span id="checklist-counter" class="text-sm font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+            0 / 6 완료
+          </span>
+        </div>
+
+        <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+          <div id="checklist-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-indigo-600 rounded-full transition-all duration-300 w-0"></div>
+        </div>
+
+        <div class="space-y-2.5">
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-1" onchange="toggleChecklist(1)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">1. Stage 2 시뮬레이터에서 기본 아케이드 · 달나라 저중력 · 얼음판 프리셋을 모두 조종해 보았나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-2" onchange="toggleChecklist(2)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">2. Kilo 채팅창에서 <span class="font-mono text-indigo-600 font-bold">@js/player.js</span>를 지정해 가속도·마찰력 이동을 구현했나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-3" onchange="toggleChecklist(3)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">3. 스페이스바 점프 시 <span class="font-mono text-indigo-600 font-bold">isGrounded</span> 조건으로 공중 무한 점프가 막히는지 확인했나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-4" onchange="toggleChecklist(4)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">4. 캐릭터가 캔버스 좌우 벽 밖으로 나가지 않도록 경계 제한(Clamp)을 적용했나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-5" onchange="toggleChecklist(5)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">5. 내가 직접 <span class="font-mono text-indigo-600 font-bold">accel, friction, gravity, jumpPower</span> 수치를 조절해 원하는 조작감을 튜닝했나요?</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 transition-all cursor-pointer">
+            <input type="checkbox" id="check-6" onchange="toggleChecklist(6)" class="w-4 h-4 mt-1 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+            <span class="text-sm text-slate-700 leading-relaxed">6. <span class="font-mono text-indigo-600 font-bold">@SPEC.md</span>에 3강 완료 체크와 내 물리 수치를 기록했나요?</span>
+          </label>
+        </div>
+      </article>
+
+      <!-- 완료 카드 -->
+      <article id="completion-card" class="p-6 sm:p-7 rounded-2xl bg-gradient-to-r from-emerald-900 via-slate-900 to-indigo-950 text-white border-2 border-emerald-500/50 shadow-lg space-y-4 hidden animate-pulse">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+            <i data-lucide="award" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h4 class="text-base font-bold text-emerald-300">3강 완주! 살아 움직이는 2D 물리 캐릭터 완성 🎉</h4>
+            <p class="text-sm text-slate-300">이제 4강에서 공중에 떠 있는 발판을 밟고 코인을 먹는 AABB 충돌 판정을 추가할 준비가 되었습니다!</p>
+          </div>
+        </div>
+        <div class="p-4 rounded-xl bg-white/10 backdrop-blur-sm border border-white/10 flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <span class="text-sm text-emerald-300 font-semibold block">다음 학습 코스 잠금 해제</span>
+            <p class="text-sm text-white font-bold">4강: 벽 뚫기 금지 &amp; 타격감: AABB 충돌과 파티클</p>
+          </div>
+          <a href="../../index.html" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-extrabold transition-all shadow-md flex items-center gap-2 cursor-pointer">
+            <span>로드맵 홈으로 이동</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+      </article>
+
+      <div class="flex items-center justify-between pt-2">
+        <button
+          type="button"
+          onclick="switchStage('stage3')"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전: 3단계 실전 Kilo 퀘스트</span>
+        </button>
+        <button
+          type="button"
+          onclick="window.scrollTo({top: 0, behavior: 'smooth'})"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <i data-lucide="arrow-up" class="w-4 h-4"></i>
+          <span>맨 위로</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="mt-auto border-t border-slate-200 bg-white py-6">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-500">
+      <div class="flex items-center gap-2 whitespace-nowrap">
+        <i data-lucide="gamepad-2" class="w-4 h-4 text-violet-600"></i>
+        <span class="font-bold text-slate-700">나만의 웹 아케이드 게임 만들기 (VS Code + Kilo 12강)</span>
+      </div>
+      <span>3강 · 가속도·마찰력 &amp; 중력 점프</span>
+    </div>
+  </footer>
+
+  <script src="../../assets/js/game-app.js"></script>
+  <script>
+    function switchStage(target) {
+      const stages = ['stage1', 'stage2', 'stage3', 'stage4'];
+      const isAll = target === 'all';
+      stages.forEach((st, idx) => {
+        const num = idx + 1;
+        const sec = document.getElementById(`stage-content-${num}`);
+        const btn = document.getElementById(`btn-${st}`);
+        const mBtn = document.getElementById(`m-btn-${st}`);
+        const isActive = !isAll && st === target;
+        if (sec) sec.classList.toggle('hidden', !isAll && st !== target);
+        if (btn) {
+          btn.setAttribute('aria-selected', String(isActive));
+          btn.className = isActive
+            ? 'px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all bg-white text-indigo-700 shadow-sm cursor-pointer'
+            : 'px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer';
+          const badge = btn.querySelector('span:first-child');
+          if (badge) {
+            badge.className = isActive
+              ? 'w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold'
+              : 'w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold';
+          }
+        }
+        if (mBtn) {
+          mBtn.className = isActive
+            ? 'px-2.5 py-1 rounded-lg text-sm font-bold text-indigo-700 bg-indigo-50 whitespace-nowrap'
+            : 'px-2.5 py-1 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 whitespace-nowrap';
+        }
+      });
+      const allBtn = document.getElementById('btn-all');
+      const mAllBtn = document.getElementById('m-btn-all');
+      if (allBtn) {
+        allBtn.setAttribute('aria-selected', String(isAll));
+        allBtn.className = isAll
+          ? 'px-3 py-1.5 rounded-lg text-sm font-bold bg-white text-indigo-700 shadow-sm transition-all cursor-pointer ml-1'
+          : 'px-3 py-1.5 rounded-lg text-sm font-bold text-slate-500 hover:text-slate-800 transition-all cursor-pointer ml-1';
+      }
+      if (mAllBtn) {
+        mAllBtn.className = isAll
+          ? 'px-2 py-1 rounded-lg text-sm font-bold text-indigo-700 bg-indigo-50 whitespace-nowrap'
+          : 'px-2 py-1 rounded-lg text-sm font-bold text-slate-500 whitespace-nowrap';
+      }
+      if (target === 'stage2' || isAll) {
+        setTimeout(resizeCanvas, 50);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function copyPromptText(btn, elementId) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const text = el.innerText || el.textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<i data-lucide="check" class="w-4 h-4 text-emerald-600"></i><span class="text-emerald-700">복사됨! ✨</span>';
+        lucide.createIcons();
+        setTimeout(() => {
+          btn.innerHTML = originalHTML;
+          lucide.createIcons();
+        }, 1800);
+      }).catch(() => {});
+    }
+
+    // Stage 2: 2D 물리 엔진 시뮬레이터
+    const canvas = document.getElementById('physicsCanvas');
+    const ctx = canvas ? canvas.getContext('2d') : null;
+
+    const keys = { left: false, right: false };
+    const physics = { accel: 0.9, friction: 0.86, gravity: 0.6, jumpPower: -12 };
+    const player = { x: 180, y: 120, w: 36, h: 36, vx: 0, vy: 0, isGrounded: false };
+
+    function resizeCanvas() {
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+      }
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+      if (e.code === 'Space') {
+        const stage2 = document.getElementById('stage-content-2');
+        if (stage2 && !stage2.classList.contains('hidden')) {
+          e.preventDefault();
+          triggerJump();
+        }
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+    });
+
+    function setKey(dir, val) {
+      keys[dir] = val;
+    }
+
+    function triggerJump() {
+      if (player.isGrounded) {
+        player.vy = physics.jumpPower;
+        player.isGrounded = false;
+        if (typeof RetroAudio !== 'undefined') RetroAudio.playBounce(520);
+      }
+    }
+
+    function resetPlayer() {
+      player.x = (canvas?.width || 600) / 2 - player.w / 2;
+      player.y = 80;
+      player.vx = 0;
+      player.vy = 0;
+      player.isGrounded = false;
+    }
+
+    function updatePhysicsParams() {
+      physics.accel = parseFloat(document.getElementById('rng-accel').value);
+      physics.friction = parseFloat(document.getElementById('rng-friction').value);
+      physics.gravity = parseFloat(document.getElementById('rng-gravity').value);
+      physics.jumpPower = -parseFloat(document.getElementById('rng-jump').value);
+
+      document.getElementById('val-accel').textContent = physics.accel.toFixed(1);
+      document.getElementById('val-friction').textContent = physics.friction.toFixed(2);
+      document.getElementById('val-gravity').textContent = physics.gravity.toFixed(2);
+      document.getElementById('val-jump').textContent = String(physics.jumpPower);
+    }
+
+    function applyPreset(name) {
+      const presets = {
+        arcade: { accel: 0.9, friction: 0.86, gravity: 0.60, jump: 12 },
+        moon: { accel: 0.6, friction: 0.92, gravity: 0.20, jump: 10 },
+        ice: { accel: 0.4, friction: 0.98, gravity: 0.60, jump: 12 }
+      };
+      const p = presets[name];
+      if (!p) return;
+      document.getElementById('rng-accel').value = String(p.accel);
+      document.getElementById('rng-friction').value = String(p.friction);
+      document.getElementById('rng-gravity').value = String(p.gravity);
+      document.getElementById('rng-jump').value = String(p.jump);
+      updatePhysicsParams();
+      if (typeof RetroAudio !== 'undefined') RetroAudio.playCoin();
+    }
+
+    function physicsLoop() {
+      if (ctx && canvas && canvas.width > 0) {
+        const floorY = canvas.height - 42;
+
+        if (keys.left) player.vx -= physics.accel;
+        if (keys.right) player.vx += physics.accel;
+        player.vx *= physics.friction;
+        if (Math.abs(player.vx) < 0.05) player.vx = 0;
+
+        player.vy += physics.gravity;
+        player.x += player.vx;
+        player.y += player.vy;
+
+        if (player.x < 0) {
+          player.x = 0;
+          player.vx = 0;
+        } else if (player.x + player.w > canvas.width) {
+          player.x = canvas.width - player.w;
+          player.vx = 0;
+        }
+
+        if (player.y + player.h >= floorY) {
+          player.y = floorY - player.h;
+          player.vy = 0;
+          player.isGrounded = true;
+        } else {
+          player.isGrounded = false;
+        }
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // 바닥 플랫폼 그리기
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(0, floorY, canvas.width, canvas.height - floorY);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(0, floorY, canvas.width, 3);
+
+        // 네온 플레이어 그리기
+        ctx.save();
+        ctx.fillStyle = '#06b6d4';
+        ctx.shadowColor = 'rgba(6, 182, 212, 0.75)';
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.roundRect(player.x, player.y, player.w, player.h, 8);
+        ctx.fill();
+        ctx.restore();
+
+        // 눈동자
+        ctx.fillStyle = '#0f172a';
+        const eyeOffset = player.vx >= 0 ? 18 : 8;
+        ctx.fillRect(player.x + eyeOffset, player.y + 10, 5, 6);
+        ctx.fillRect(player.x + eyeOffset + 8, player.y + 10, 5, 6);
+
+        const vxEl = document.getElementById('stat-vx');
+        const vyEl = document.getElementById('stat-vy');
+        const gEl = document.getElementById('stat-grounded');
+        if (vxEl) vxEl.textContent = player.vx.toFixed(1);
+        if (vyEl) vyEl.textContent = player.vy.toFixed(1);
+        if (gEl) gEl.textContent = player.isGrounded ? 'ON GROUND' : 'IN AIR';
+      }
+
+      requestAnimationFrame(physicsLoop);
+    }
+
+    const checklistState = { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false };
+
+    function updateChecklistProgress() {
+      const checkedCount = Object.values(checklistState).filter(Boolean).length;
+      const pct = Math.round((checkedCount / 6) * 100);
+      const counterEl = document.getElementById('checklist-counter');
+      const barEl = document.getElementById('checklist-progress-bar');
+      const cardEl = document.getElementById('completion-card');
+
+      const gnbText = document.getElementById('gnb-progress-text');
+      const gnbBar = document.getElementById('gnb-progress-bar');
+      const gateSlot = document.getElementById('gnb-gate-slot');
+
+      if (counterEl) counterEl.textContent = `${checkedCount} / 6 완료`;
+      if (barEl) barEl.style.width = `${pct}%`;
+      if (gnbText) gnbText.textContent = `${checkedCount}/6 (${pct}%)`;
+      if (gnbBar) gnbBar.style.width = `${pct}%`;
+      if (gateSlot) gateSlot.textContent = checkedCount === 6 ? '언락 완료' : `${checkedCount}/6`;
+
+      if (checkedCount === 6) {
+        if (cardEl) cardEl.classList.remove('hidden');
+        try { localStorage.setItem('game_lesson_03_completed', 'true'); } catch (_) {}
+      } else {
+        if (cardEl) cardEl.classList.add('hidden');
+        try { localStorage.removeItem('game_lesson_03_completed'); } catch (_) {}
+      }
+    }
+
+    function toggleChecklist(num) {
+      const cb = document.getElementById(`check-${num}`);
+      checklistState[num] = cb ? cb.checked : false;
+      try { localStorage.setItem('game_lesson_03_checklist', JSON.stringify(checklistState)); } catch (_) {}
+      updateChecklistProgress();
+      if (Object.values(checklistState).every(Boolean) && typeof RetroAudio !== 'undefined') {
+        RetroAudio.playPowerup();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      resizeCanvas();
+      requestAnimationFrame(physicsLoop);
+      try {
+        const saved = localStorage.getItem('game_lesson_03_checklist');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          for (let i = 1; i <= 6; i++) {
+            if (parsed[i]) {
+              checklistState[i] = true;
+              const cb = document.getElementById(`check-${i}`);
+              if (cb) cb.checked = true;
+            }
+          }
+        }
+      } catch (_) {}
+      updateChecklistProgress();
+    });
+  </script>
+</body>
+</html>
