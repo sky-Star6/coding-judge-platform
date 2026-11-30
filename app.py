@@ -127,7 +127,7 @@ def signup():
     birth_date = data.get('birth_date', '')
     school_name = data.get('school_name', '')
     grade = data.get('grade', '')
-    phone_number = data.get('phone_number', '')
+    phone_number = normalize_phone_number(data.get('phone_number', ''))
 
     conn = get_db_connection()
     try:
@@ -146,12 +146,19 @@ def signup():
         conn.close()
 
 # --- ?꾩씠??李얘린 API (11?④퀎) ---
+def normalize_phone_number(phone: str) -> str:
+    """전화번호에서 하이픈(-)과 공백을 제거하여 정규화합니다."""
+    if not phone:
+        return ''
+    return str(phone).replace('-', '').replace(' ', '').strip()
+
+
 @app.route("/api/find-id", methods=["POST"])
 def find_id():
     """?앸뀈?붿씪, ?꾪솕踰덊샇瑜??議고븯??濡쒓렇???꾩씠?붾? 諛섑솚?⑸땲??"""
     data = request.json
     birth_date = data.get('birth_date')
-    phone_number = data.get('phone_number')
+    phone_number = normalize_phone_number(data.get('phone_number', ''))
     
     if not birth_date or not phone_number:
          return jsonify({"detail": "생년월일과 전화번호를 입력해주세요."}), 400
@@ -175,7 +182,7 @@ def find_password():
     data = request.json
     username = data.get('username')
     birth_date = data.get('birth_date')
-    phone_number = data.get('phone_number')
+    phone_number = normalize_phone_number(data.get('phone_number', ''))
     
     if not username or not birth_date or not phone_number:
          return jsonify({"detail": "모든 정보를 정확히 입력해주세요."}), 400
@@ -649,7 +656,7 @@ def update_user_info(user_id):
     birth_date = data.get('birth_date', '').strip()
     school_name = data.get('school_name', '').strip()
     grade = data.get('grade', '').strip()
-    phone_number = data.get('phone_number', '').strip()
+    phone_number = normalize_phone_number(data.get('phone_number', ''))
 
     conn = get_db_connection()
     try:
