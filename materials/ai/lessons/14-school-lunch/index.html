@@ -1604,6 +1604,15 @@
           compCard.classList.remove('hidden');
           try {
             localStorage.setItem('ai_lesson_14_completed', 'true');
+          if (!window.__aiSynced_14) {
+            window.__aiSynced_14 = true;
+            fetch('/api/ai/complete-lesson', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'same-origin',
+              body: JSON.stringify({ lesson_id: 'lesson_14' })
+            }).catch(() => {});
+          }
           } catch (e) {}
         } else {
           compCard.classList.add('hidden');

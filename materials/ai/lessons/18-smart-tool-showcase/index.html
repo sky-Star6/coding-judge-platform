@@ -1732,6 +1732,15 @@
         if (checkedCount === 6) {
           completionCard.classList.remove('hidden');
           localStorage.setItem(COMPLETION_STORAGE_KEY, 'true');
+          if (!window.__aiSynced_18) {
+            window.__aiSynced_18 = true;
+            fetch('/api/ai/complete-lesson', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'same-origin',
+              body: JSON.stringify({ lesson_id: 'lesson_18' })
+            }).catch(() => {});
+          }
         } else {
           completionCard.classList.add('hidden');
         }

@@ -865,6 +865,7 @@
              }
 
              // 2. 로그인된 계정의 백엔드 세션 진도 데이터 비동기 조회
+             let isAdminUser = false;
              try {
                  const res = await fetch('/api/ai/progress', {
                      headers: { 'Accept': 'application/json' },
@@ -872,17 +873,27 @@
                  });
                  if (res.ok) {
                      const data = await res.json();
+                     isAdminUser = Boolean(data && data.is_admin);
                      let serverCount = 0;
                      for (let i = 1; i <= totalLessons; i++) {
                          const key = i < 10 ? `lesson_0${i}` : `lesson_${i}`;
-                         const isDone = Boolean(data && data[`${key}_completed`]) || (localStorage.getItem(`ai_${key}_completed`) === 'true');
-                         if (isDone) serverCount++;
+                         const localDone = (localStorage.getItem(`ai_${key}_completed`) === 'true');
+                         const serverDone = Boolean(data && data[`${key}_completed`]);
+                         if (localDone && !serverDone) {
+                             fetch('/api/ai/complete-lesson', {
+                                 method: 'POST',
+                                 headers: { 'Content-Type': 'application/json' },
+                                 credentials: 'same-origin',
+                                 body: JSON.stringify({ lesson_id: key })
+                             }).catch(() => {});
+                         }
+                         if (serverDone || localDone) serverCount++;
                      }
                      completedCount = Math.max(completedCount, serverCount);
                  }
              } catch (e) {}
 
-             const isAllDone = (completedCount >= totalLessons);
+             const isAllDone = isAdminUser || (completedCount >= totalLessons);
              const badgeContainer = document.getElementById('ai-practical-badge-container');
              const cardWrapper = document.getElementById('game-ai-card-wrapper');
 

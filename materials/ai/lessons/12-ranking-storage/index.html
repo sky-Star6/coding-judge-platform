@@ -1254,6 +1254,15 @@ localStorage에 저장된 랭킹 데이터를 읽어올 때, 데이터가 없거
         }
         try {
           localStorage.setItem('ai_lesson_12_completed', 'true');
+          if (!window.__aiSynced_12) {
+            window.__aiSynced_12 = true;
+            fetch('/api/ai/complete-lesson', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'same-origin',
+              body: JSON.stringify({ lesson_id: 'lesson_12' })
+            }).catch(() => {});
+          }
         } catch (e) {}
       } else {
         if (completionCard) completionCard.classList.add('hidden');

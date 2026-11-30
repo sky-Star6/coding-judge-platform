@@ -1373,6 +1373,15 @@ HTML5 캔버스(Canvas) 기반 미니 아케이드 게임을 만들기 위해, 1
         }
         try {
           localStorage.setItem('ai_lesson_09_completed', 'true');
+          if (!window.__aiSynced_09) {
+            window.__aiSynced_09 = true;
+            fetch('/api/ai/complete-lesson', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'same-origin',
+              body: JSON.stringify({ lesson_id: 'lesson_09' })
+            }).catch(() => {});
+          }
         } catch (e) {}
       } else {
         if (completionCard) completionCard.classList.add('hidden');

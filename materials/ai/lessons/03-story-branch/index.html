@@ -1207,6 +1207,15 @@
         }
         try {
           localStorage.setItem('ai_lesson_03_completed', 'true');
+          if (!window.__aiSynced_03) {
+            window.__aiSynced_03 = true;
+            fetch('/api/ai/complete-lesson', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'same-origin',
+              body: JSON.stringify({ lesson_id: 'lesson_03' })
+            }).catch(() => {});
+          }
         } catch (e) {}
       } else {
         if (gateSlot) {

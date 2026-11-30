@@ -1242,6 +1242,15 @@ W3C 웹 표준 검사관 출신의 깐깐한 코드 리뷰어
         }
         try {
           localStorage.setItem('ai_lesson_05_completed', 'true');
+          if (!window.__aiSynced_05) {
+            window.__aiSynced_05 = true;
+            fetch('/api/ai/complete-lesson', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'same-origin',
+              body: JSON.stringify({ lesson_id: 'lesson_05' })
+            }).catch(() => {});
+          }
         } catch (e) {}
       } else {
         if (gateSlot) {

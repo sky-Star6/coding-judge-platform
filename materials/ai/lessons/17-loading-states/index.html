@@ -1739,6 +1739,15 @@ API 통신 중 오류가 발생했을 때 사용자에게 영문 빨간 글씨(T
         if (checkedCount === 6) {
           completionCard.classList.remove('hidden');
           localStorage.setItem(COMPLETION_STORAGE_KEY, 'true');
+          if (!window.__aiSynced_17) {
+            window.__aiSynced_17 = true;
+            fetch('/api/ai/complete-lesson', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'same-origin',
+              body: JSON.stringify({ lesson_id: 'lesson_17' })
+            }).catch(() => {});
+          }
         } else {
           completionCard.classList.add('hidden');
         }
