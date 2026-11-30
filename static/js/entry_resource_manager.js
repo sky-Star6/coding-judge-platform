@@ -279,21 +279,30 @@
         if (searchInput) searchInput.value = '';
         if (vectorCb) vectorCb.checked = false;
 
+        const dropDesc = document.getElementById('rm-drop-desc');
+        const fileInput = document.getElementById('rm-file-input');
+
         if (currentMode === 'sprite') {
             titleEl.textContent = '오브젝트 추가하기';
             tabGallery.textContent = '오브젝트 선택';
             tabDraw.style.display = 'block';
             tabTextbox.style.display = 'block';
+            if (dropDesc) dropDesc.textContent = '이미지 파일(.png, .jpg, .svg, .gif)을 클릭하여 업로드하세요';
+            if (fileInput) fileInput.accept = 'image/*';
         } else if (currentMode === 'picture') {
             titleEl.textContent = '모양 추가하기';
             tabGallery.textContent = '모양 선택';
             tabDraw.style.display = 'block';
             tabTextbox.style.display = 'none';
+            if (dropDesc) dropDesc.textContent = '이미지 파일(.png, .jpg, .svg, .gif)을 클릭하여 업로드하세요';
+            if (fileInput) fileInput.accept = 'image/*';
         } else if (currentMode === 'sound') {
             titleEl.textContent = '소리 추가하기';
             tabGallery.textContent = '소리 선택';
             tabDraw.style.display = 'none';
             tabTextbox.style.display = 'none';
+            if (dropDesc) dropDesc.textContent = '소리 파일(.mp3, .wav, .ogg)을 클릭하여 업로드하세요';
+            if (fileInput) fileInput.accept = 'audio/*';
         }
 
         switchRmTab('gallery');
@@ -751,7 +760,9 @@
             if (Entry.playground) {
                 Entry.playground.injectPicture && Entry.playground.injectPicture(true);
                 Entry.playground.selectPicture && Entry.playground.selectPicture(newPic);
-                if (Entry.playground.changeViewMode) {
+                if (Entry.do && Entry.STATIC && Entry.STATIC.COMMAND_TYPES && Entry.STATIC.COMMAND_TYPES.playgroundChangeViewMode) {
+                    Entry.do('playgroundChangeViewMode', 'picture', Entry.playground.selectedViewMode);
+                } else if (Entry.playground.changeViewMode) {
                     Entry.playground.changeViewMode('picture');
                 }
             }
@@ -804,8 +815,12 @@
         if (Entry.container && Entry.container.selectObject) {
             Entry.container.selectObject(blankObjId);
         }
-        if (Entry.playground && Entry.playground.changeViewMode) {
-            Entry.playground.changeViewMode('picture');
+        if (Entry.playground) {
+            if (Entry.do && Entry.STATIC && Entry.STATIC.COMMAND_TYPES && Entry.STATIC.COMMAND_TYPES.playgroundChangeViewMode) {
+                Entry.do('playgroundChangeViewMode', 'picture', Entry.playground.selectedViewMode);
+            } else if (Entry.playground.changeViewMode) {
+                Entry.playground.changeViewMode('picture');
+            }
         }
 
         closeResourceManager();
@@ -940,11 +955,14 @@
                 }
                 const newSound = {
                     id: Entry.generateHash(),
+                    objectId: targetObj.id,
                     name: uploadedFileCache.name,
                     fileurl: uploadedFileCache.dataUrl,
-                    duration: 2
+                    duration: uploadedFileCache.duration || 2
                 };
-                if (Entry.do && Entry.STATIC && Entry.STATIC.COMMAND_TYPES && Entry.STATIC.COMMAND_TYPES.objectAddSound) {
+                if (Entry.playground && Entry.playground.addSound && Entry.playground.object && Entry.playground.object.id === targetObj.id) {
+                    Entry.playground.addSound(newSound, false, true);
+                } else if (Entry.do && Entry.STATIC && Entry.STATIC.COMMAND_TYPES && Entry.STATIC.COMMAND_TYPES.objectAddSound) {
                     Entry.do('objectAddSound', targetObj.id, newSound, true);
                 } else {
                     targetObj.addSound(newSound);
@@ -1064,11 +1082,14 @@
                 const soundUrl = snd.fileurl || `https://playentry.org/uploads/${snd.filename.slice(0, 2)}/${snd.filename.slice(2, 4)}/${snd.filename}.mp3`;
                 const newSound = {
                     id: Entry.generateHash(),
+                    objectId: targetObj.id,
                     name: snd.name,
                     fileurl: soundUrl,
                     duration: snd.duration || 1
                 };
-                if (Entry.do && Entry.STATIC && Entry.STATIC.COMMAND_TYPES && Entry.STATIC.COMMAND_TYPES.objectAddSound) {
+                if (Entry.playground && Entry.playground.addSound && Entry.playground.object && Entry.playground.object.id === targetObj.id) {
+                    Entry.playground.addSound(newSound, false, true);
+                } else if (Entry.do && Entry.STATIC && Entry.STATIC.COMMAND_TYPES && Entry.STATIC.COMMAND_TYPES.objectAddSound) {
                     Entry.do('objectAddSound', targetObj.id, newSound, true);
                 } else {
                     targetObj.addSound(newSound);
@@ -1158,6 +1179,7 @@
                     objectType: 'sprite',
                     rotateMethod: 'free',
                     scene: Entry.scene && Entry.scene.selectedScene ? Entry.scene.selectedScene.id : undefined,
+                    selectedPictureId: pictures[0] ? pictures[0].id : undefined,
                     sprite: {
                         name: sp.name,
                         pictures: pictures,
@@ -1292,12 +1314,26 @@
                 if (!imageSrc) return;
 
                 var targetObj = (file.objectId && Entry.container && Entry.container.getObject && Entry.container.getObject(file.objectId)) ||
-                                (Entry.container && Entry.container.selectedObject) ||
+                                (Entry.stage && Entry.stage.selectedObject) ||
                                 (Entry.playground && Entry.playground.object);
 
                 if (!targetObj) {
                     console.warn('[saveCanvasImage] 대상 오브젝트를 찾을 수 없습니다.');
                     return;
+                }
+
+                // 벡터(SVG) 모드 저장 시 PNG DataURL과 imageType('svg') 불일치 방지:
+                // file.svg가 존재하면 유효한 SVG DataURL로 변환하여 저장하고, 없으면 'png'로 일관성 유지
+                var finalImageType = (file.ext === 'svg' && file.svg) ? 'svg' : 'png';
+                var finalFileUrl = imageSrc;
+                if (finalImageType === 'svg') {
+                    try {
+                        finalFileUrl = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(file.svg)));
+                    } catch (e) {
+                        console.warn('[saveCanvasImage] SVG DataURL 변환 실패, PNG로 저장:', e);
+                        finalImageType = 'png';
+                        finalFileUrl = imageSrc;
+                    }
                 }
 
                 var img = new Image();
@@ -1306,22 +1342,23 @@
                     var height = img.naturalHeight || img.height || 100;
 
                     if (file.mode === 'new') {
-                        // 새 모양 추가
+                        // 새 모양 추가 (SAVE_NEW_PICTURE 시 기존 file.id 중복 방지 위해 항상 새 ID 발급)
                         var newPic = {
-                            id: file.id || Entry.generateHash(),
+                            id: Entry.generateHash(),
+                            objectId: targetObj.id,
                             name: file.name || '새 모양',
-                            fileurl: imageSrc,
+                            fileurl: finalFileUrl,
                             thumbUrl: imageSrc,
                             dimension: { width: width, height: height },
                             filename: Entry.generateHash(),
-                            imageType: file.ext || 'png'
+                            imageType: finalImageType
                         };
-                        if (file.svg) newPic.svg = file.svg;
+                        if (finalImageType === 'svg' && file.svg) newPic.svg = file.svg;
 
-                        if (Entry.do && Entry.STATIC && Entry.STATIC.COMMAND_TYPES && Entry.STATIC.COMMAND_TYPES.objectAddPicture) {
-                            Entry.do('objectAddPicture', targetObj.id, newPic, true);
-                        } else if (Entry.playground && Entry.playground.addPicture) {
+                        if (Entry.playground && Entry.playground.addPicture) {
                             Entry.playground.addPicture(newPic, true);
+                        } else if (Entry.do && Entry.STATIC && Entry.STATIC.COMMAND_TYPES && Entry.STATIC.COMMAND_TYPES.objectAddPicture) {
+                            Entry.do('objectAddPicture', targetObj.id, newPic, true);
                         } else {
                             targetObj.addPicture(newPic);
                         }
@@ -1332,14 +1369,21 @@
                             pic = targetObj.selectedPicture;
                         }
                         if (pic) {
-                            pic.fileurl = imageSrc;
+                            pic.fileurl = finalFileUrl;
                             pic.thumbUrl = imageSrc;
                             pic.dimension = { width: width, height: height };
-                            pic.imageType = file.ext || 'png';
-                            if (file.svg) pic.svg = file.svg;
+                            pic.imageType = finalImageType;
+                            if (finalImageType === 'svg' && file.svg) {
+                                pic.svg = file.svg;
+                            } else {
+                                delete pic.svg;
+                            }
 
                             if (targetObj.entity && targetObj.entity.setImage) {
                                 try { targetObj.entity.setImage(pic); } catch (e) {}
+                            }
+                            if (Entry.playground && Entry.playground.setPicture) {
+                                try { Entry.playground.setPicture(pic); } catch (e) {}
                             }
                             if (targetObj.updateThumbnailView) {
                                 try { targetObj.updateThumbnailView(); } catch (e) {}
@@ -1350,9 +1394,6 @@
                         }
                     }
 
-                    if (Entry.playground && Entry.playground.injectPicture) {
-                        Entry.playground.injectPicture(targetObj);
-                    }
                     if (Entry.stage && Entry.stage.updateObject) {
                         Entry.stage.updateObject();
                     }
@@ -1416,17 +1457,72 @@
         if (window.Entry && Entry.Painter && Entry.Painter.prototype && !Entry._painterHooked) {
             Entry._painterHooked = true;
 
+            const originalShow = Entry.Painter.prototype.show;
+            Entry.Painter.prototype.show = function () {
+                this.isConfirm = false;
+                if (this.file && Entry.playground && Entry.playground.object && this.file.objectId && this.file.objectId !== Entry.playground.object.id) {
+                    this.file.modified = false;
+                }
+                const res = originalShow.apply(this, arguments);
+                const painter = this;
+                if (painter.view && !painter._pointerSafetyBound) {
+                    painter._pointerSafetyBound = true;
+                    painter.view.addEventListener('pointerdown', function () {
+                        // 이미지 로드 실패/지연으로 isImport가 true에 고착되어 수정이 무시되는 현상 방지
+                        if (painter.isImport) {
+                            painter.isImport = false;
+                        }
+                    }, true);
+                }
+                if (painter.entryPaint && Entry.playground && Entry.playground.object && Entry.playground.object.selectedPicture) {
+                    const selPic = Entry.playground.object.selectedPicture;
+                    if (!selPic.objectId) selPic.objectId = Entry.playground.object.id;
+                    if (painter._loadedPictureId !== selPic.id) {
+                        try {
+                            painter.afterModified(selPic);
+                        } catch (e) {}
+                    }
+                }
+                return res;
+            };
+
+            const originalChangePicture = Entry.Painter.prototype.changePicture;
+            if (originalChangePicture) {
+                Entry.Painter.prototype.changePicture = function (picture) {
+                    if (this.file && picture && this.file.objectId && picture.objectId && this.file.objectId !== picture.objectId) {
+                        this.file.modified = false;
+                        this.isConfirm = false;
+                    }
+                    return originalChangePicture.apply(this, arguments);
+                };
+            }
+
             const originalAfterModified = Entry.Painter.prototype.afterModified;
             Entry.Painter.prototype.afterModified = function (picture) {
+                // 그림판이 아직 초기화되지 않은 상태(모양 탭 열기 전)에서는 file.id만 먼저 바꾸지 않음
+                if (!this.entryPaint) {
+                    return;
+                }
+                if (this.file) {
+                    delete this.file.svg;
+                    delete this.file.ext;
+                }
                 // 이전 오브젝트 그림 잔상이 캔버스에 남거나 겹쳐 나오는 버그 방지: 무조건 캔버스 리셋 후 새 모양 렌더링
-                if (this.entryPaint && this.entryPaint.reset) {
+                if (this.entryPaint.reset) {
                     try { this.entryPaint.reset(); } catch (e) {}
                 }
                 if (picture) {
-                    if (!picture.imageType) {
-                        const url = (picture.fileurl || picture.filename || '').toLowerCase();
-                        picture.imageType = (url.endsWith('.svg') || url.includes('image/svg') || url.includes('.svg?')) ? 'svg' : 'png';
+                    const rawUrl = (picture.fileurl || picture.filename || '').toLowerCase();
+                    if (rawUrl.startsWith('data:image/svg+xml')) {
+                        picture.imageType = 'svg';
+                    } else if (rawUrl.startsWith('data:image/')) {
+                        picture.imageType = 'png';
+                    } else if (!picture.imageType) {
+                        picture.imageType = (rawUrl.endsWith('.svg') || rawUrl.includes('image/svg') || rawUrl.includes('.svg?')) ? 'svg' : 'png';
                     }
+                    this._loadedPictureId = picture.id || null;
+                } else {
+                    this._loadedPictureId = null;
                 }
                 return originalAfterModified.apply(this, arguments);
             };
@@ -1442,9 +1538,19 @@
             };
         }
 
-        // 5. Entry.Playground selectPicture 동기화 보강 후킹
+        // 5. Entry.Playground selectPicture 및 injectObject 탭 동기화 보강 후킹
         if (window.Entry && Entry.Playground && Entry.Playground.prototype && !Entry._playgroundSelectPicHooked) {
             Entry._playgroundSelectPicHooked = true;
+            const originalInjectObject = Entry.Playground.prototype.injectObject;
+            if (originalInjectObject) {
+                Entry.Playground.prototype.injectObject = function (object) {
+                    if (this.tabViewElements && this.tabViewElements.code && this.tabViewElements.code.classList && this.tabViewElements.code.classList.contains('entryTabSelected')) {
+                        this.viewMode_ = 'code';
+                        this.selectedViewMode = 'code';
+                    }
+                    return originalInjectObject.apply(this, arguments);
+                };
+            }
             const originalSelectPicture = Entry.Playground.prototype.selectPicture;
             Entry.Playground.prototype.selectPicture = function (picture, removed) {
                 if (picture && this.object) {
@@ -1453,7 +1559,9 @@
                     }
                 }
                 const res = originalSelectPicture.apply(this, arguments);
-                if (picture && this.painter && (!this.painter.file || this.painter.file.id !== picture.id)) {
+                if (picture && this.painter && this.painter.isShow && this.painter.entryPaint &&
+                    this.painter._loadedPictureId !== picture.id &&
+                    (!this.painter.file || this.painter.file.id !== picture.id)) {
                     try {
                         this.painter.changePicture(picture);
                     } catch (e) {}
@@ -1462,11 +1570,131 @@
             };
         }
 
+        // 6. 블록 코드 복사/붙여넣기(클립보드 동기화 및 단축키) 보강
+        if (window.Entry && Entry.Block && Entry.Block.prototype && !Entry._clipboardSyncHooked) {
+            Entry._clipboardSyncHooked = true;
+            const CLIPBOARD_STORAGE_KEY = 'entry_block_clipboard_v1';
+
+            const restoreClipboardFromStorage = function () {
+                if (Entry.clipboard) return;
+                try {
+                    const raw = localStorage.getItem(CLIPBOARD_STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && typeof parsed === 'object') {
+                            Entry.clipboard = parsed;
+                        }
+                    }
+                } catch (e) {}
+            };
+
+            const origCopyToClipboard = Entry.Block.prototype.copyToClipboard;
+            if (origCopyToClipboard) {
+                Entry.Block.prototype.copyToClipboard = function () {
+                    const res = origCopyToClipboard.apply(this, arguments);
+                    try {
+                        if (Entry.clipboard) {
+                            localStorage.setItem(CLIPBOARD_STORAGE_KEY, JSON.stringify(Entry.clipboard));
+                        }
+                    } catch (e) {}
+                    return res;
+                };
+            }
+
+            if (Entry.Board && Entry.Board.prototype && Entry.Board.prototype._initContextOptions) {
+                const origUpdateContext = Entry.Board.prototype.updateContextMenu;
+                if (origUpdateContext) {
+                    Entry.Board.prototype.updateContextMenu = function () {
+                        restoreClipboardFromStorage();
+                        return origUpdateContext.apply(this, arguments);
+                    };
+                }
+            }
+
+            restoreClipboardFromStorage();
+
+            // 한글 IME / 포커스 이탈 시에도 Ctrl+C / Ctrl+V / Ctrl+X 가 확실히 동작하도록 보강
+            if (!window._entryBlockShortcutBound) {
+                window._entryBlockShortcutBound = true;
+                document.addEventListener('keydown', function (e) {
+                    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+                    const active = document.activeElement;
+                    if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) {
+                        return;
+                    }
+                    const code = (e.code || '').toLowerCase();
+                    const key = (e.key || '').toLowerCase();
+                    const isCopy = code === 'keyc' || key === 'c' || key === 'ㅊ' || e.keyCode === 67;
+                    const isPaste = code === 'keyv' || key === 'v' || key === 'ㅍ' || e.keyCode === 86;
+                    const isCut = code === 'keyx' || key === 'x' || key === 'ㅌ' || e.keyCode === 88;
+                    if (!isCopy && !isPaste && !isCut) return;
+
+                    if (!window.Entry || !Entry.playground || !Entry.playground.mainWorkspace) return;
+                    const ws = Entry.playground.mainWorkspace;
+                    const board = ws.selectedBoard;
+                    const playgroundMode = Entry.playground.getViewMode ? Entry.playground.getViewMode() : Entry.playground.selectedViewMode;
+                    if (playgroundMode !== 'code' && playgroundMode !== 'variable') return;
+                    if (!board || board.readOnly) return;
+
+                    if (isPaste) {
+                        restoreClipboardFromStorage();
+                        if (!Entry.clipboard) return;
+                        const beforeCount = board.code && board.code.getThreads ? board.code.getThreads().length : 0;
+                        setTimeout(function () {
+                            const afterCount = board.code && board.code.getThreads ? board.code.getThreads().length : 0;
+                            if (afterCount === beforeCount && Entry.clipboard) {
+                                try {
+                                    const added = Entry.do('addThread', Entry.clipboard);
+                                    if (added && added.value && added.value.getFirstBlock) {
+                                        added.value.getFirstBlock().copyToClipboard();
+                                    }
+                                } catch (err) {}
+                            }
+                        }, 0);
+                    } else if (isCopy || isCut) {
+                        const bv = ws.selectedBlockView || (board && board.selectedBlockView);
+                        if (bv && !bv.isInBlockMenu && bv.block && bv.block.isCopyable && bv.block.isCopyable()) {
+                            setTimeout(function () {
+                                if (!Entry.clipboard) {
+                                    try { bv.block.copyToClipboard(); } catch (err) {}
+                                }
+                            }, 0);
+                        }
+                    }
+                }, true);
+            }
+        }
+
         registerEntryEvents();
         syncEntryBlockCount();
     }
 
     hookEntry();
+
+    // 2.5. 오브젝트 목록(.entryContainerListWorkspaceWrapper) 마우스 휠 스크롤 보강
+    if (!window._entryObjectListWheelBound) {
+        window._entryObjectListWheelBound = true;
+        document.addEventListener('wheel', function (e) {
+            const target = e.target;
+            if (!target || !target.closest) return;
+            const wrapper = target.closest('.entryContainerListWorkspaceWrapper');
+            if (!wrapper) return;
+            // 내부 숫자/텍스트 input에 포커스가 있는 경우엔 기본 동작 유지
+            const active = document.activeElement;
+            if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA') && wrapper.contains(active)) {
+                return;
+            }
+            if (wrapper.scrollHeight > wrapper.clientHeight) {
+                let dy = e.deltaY;
+                if (e.deltaMode === 1) dy *= 32;
+                else if (e.deltaMode === 2) dy *= wrapper.clientHeight;
+                if (dy !== 0) {
+                    wrapper.scrollTop += dy;
+                    e.preventDefault();
+                }
+            }
+        }, { passive: false, capture: true });
+    }
 
     // 3. 글로벌 DOM 클릭 이벤트 안전 위임 (버블 단계에서 정확한 추가 버튼만 감지)
     // 오브젝트 정보 패널, 드래그, 인풋 입력 시 모달 오작동 완전 방지
