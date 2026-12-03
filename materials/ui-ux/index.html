@@ -164,6 +164,50 @@
       animation-play-state: paused;
     }
 
+    /* 스켈레톤 쉬머 효과 */
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .shimmer-box {
+      background: linear-gradient(90deg, rgba(30,41,59,0.9) 25%, rgba(51,65,85,0.9) 50%, rgba(30,41,59,0.9) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.6s infinite linear;
+    }
+
+    /* 도트 & 타이핑 바운스 */
+    @keyframes dotBounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+      40% { transform: translateY(-6px); opacity: 1; }
+    }
+    .dot-bounce-1 { animation: dotBounce 1.2s infinite ease-in-out 0s; }
+    .dot-bounce-2 { animation: dotBounce 1.2s infinite ease-in-out 0.2s; }
+    .dot-bounce-3 { animation: dotBounce 1.2s infinite ease-in-out 0.4s; }
+
+    /* 이퀄라이저 바 */
+    @keyframes eqPulse {
+      0%, 100% { transform: scaleY(0.3); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar { transform-origin: bottom; animation: eqPulse 0.8s infinite ease-in-out; }
+
+    /* 종 흔들림 */
+    @keyframes bellShake {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(18deg); }
+      40% { transform: rotate(-16deg); }
+      60% { transform: rotate(12deg); }
+      80% { transform: rotate(-8deg); }
+    }
+    .animate-bell { animation: bellShake 0.55s ease-in-out; }
+
+    /* 3D 카드 플립 */
+    .flip-perspective { perspective: 800px; }
+    .flip-inner { transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); transform-style: preserve-3d; }
+    .flip-inner.is-flipped { transform: rotateY(180deg); }
+    .flip-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .flip-back { transform: rotateY(180deg); }
+
     /* 커스텀 스크롤바 */
     ::-webkit-scrollbar {
       width: 8px;
@@ -202,7 +246,7 @@
           </div>
           <span class="text-base sm:text-lg font-bold text-white tracking-tight">UI/UX 모션 & 컴포넌트 도감</span>
           <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-mono font-semibold bg-purple-500/10 text-purple-300 border border-purple-500/30">
-            30 INTERACTIVE MOTIONS
+            66 INTERACTIVE MOTIONS
           </span>
         </div>
       </div>
@@ -214,6 +258,10 @@
           <span class="hidden sm:inline">모든 모션 다시 재생</span>
           <span class="sm:hidden">다시 재생</span>
         </button>
+        <a href="/materials/ai-tools/index.html" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-medium flex items-center gap-1.5 border border-white/10 transition-colors">
+          <i data-lucide="palette" class="w-3.5 h-3.5 text-cyan-400"></i>
+          <span class="hidden md:inline">AI 디자인 스킬</span>
+        </a>
         <a href="/materials/ai/cheatsheet.html" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-medium flex items-center gap-1.5 border border-white/10 transition-colors">
           <i data-lucide="book-open" class="w-3.5 h-3.5 text-indigo-400"></i>
           <span class="hidden md:inline">웹 UI 치트시트</span>
@@ -232,7 +280,7 @@
     <div class="max-w-5xl mx-auto text-center space-y-4">
       <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-purple-300 backdrop-blur-md">
         <i data-lucide="wand-2" class="w-3.5 h-3.5 text-purple-400"></i>
-        <span>실전 카드뉴스 30종 100% 라이브 인터랙션 인터페이스 구현</span>
+        <span>실전 UI 모션 &amp; 마이크로 인터랙션 66종 라이브 인터페이스</span>
       </div>
 
       <h1 class="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight leading-tight">
@@ -240,14 +288,14 @@
       </h1>
 
       <p class="text-slate-400 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto">
-        글자가 튀어나오고, 마우스를 따라붙고, 폼이 똑똑하게 반응하는 실전 UI 효과 30가지.<br class="hidden sm:inline">
+        글자·커서·폼 효과 30가지에 실전 마이크로 인터랙션 36가지까지 총 66종!<br class="hidden sm:inline">
         카드를 직접 눌러 움직임을 확인하고, <strong>[AI 프롬프트 복사]</strong>로 내 사이트에 즉시 적용해 보세요.
       </p>
 
-      <!-- 4대 카테고리 탭 스위처 바 -->
+      <!-- 5대 카테고리 탭 스위처 바 -->
       <div class="pt-4 flex flex-wrap items-center justify-center gap-2">
         <button onclick="filterCategory('all')" data-cat="all" class="cat-pill active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-purple-600 text-white shadow-lg shadow-purple-600/30">
-          🌟 전체 모아보기 (30)
+          🌟 전체 모아보기 (66)
         </button>
         <button onclick="filterCategory('text')" data-cat="text" class="cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 bg-slate-900/80 border border-white/10 hover:border-purple-400/50 hover:text-white transition-all">
           🔤 글자 애니메이션 (12)
@@ -256,7 +304,10 @@
           🖱️ 마우스·커서 효과 (9)
         </button>
         <button onclick="filterCategory('form')" data-cat="form" class="cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 bg-slate-900/80 border border-white/10 hover:border-purple-400/50 hover:text-white transition-all">
-          📝 폼 & 입력 요소 (9)
+          📝 폼 &amp; 입력 요소 (9)
+        </button>
+        <button onclick="filterCategory('micro')" data-cat="micro" class="cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 bg-slate-900/80 border border-white/10 hover:border-purple-400/50 hover:text-white transition-all">
+          ⚡ 마이크로 인터랙션 (36)
         </button>
       </div>
 
@@ -264,8 +315,8 @@
       <div class="max-w-xl mx-auto pt-3">
         <div class="relative flex items-center bg-slate-900/90 border border-white/15 rounded-2xl px-4 py-3 backdrop-blur-xl focus-within:border-purple-400 focus-within:shadow-[0_0_25px_rgba(168,85,247,0.25)] transition-all">
           <i data-lucide="search" class="w-4 h-4 text-purple-400 mr-3 flex-shrink-0"></i>
-          <input type="text" id="effect-search" oninput="handleSearch(this.value)" placeholder="효과명 검색 (예: 타자기, 마그네틱, 틸트, 토글, 스크램블, 카운트업...)" class="w-full bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none">
-          <span id="search-count" class="text-xs font-mono text-purple-300 bg-purple-500/20 px-2 py-0.5 rounded-full ml-2 flex-shrink-0">30/30</span>
+          <input type="text" id="effect-search" oninput="handleSearch(this.value)" placeholder="효과명 검색 (예: 좋아요, 스켈레톤, 아코디언, 모달, 토스트, 타자기...)" class="w-full bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none">
+          <span id="search-count" class="text-xs font-mono text-purple-300 bg-purple-500/20 px-2 py-0.5 rounded-full ml-2 flex-shrink-0">66/66</span>
         </div>
       </div>
     </div>
@@ -1327,6 +1378,1095 @@
         </div>
       </div>
 
+      <!-- ================================================================= -->
+      <!-- GROUP 4: 마이크로 인터랙션 36선 (The ABC of UI, 중복 6종 제외)     -->
+      <!-- ================================================================= -->
+
+      <!-- M1. 좋아요 버스트 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="좋아요 버스트 like burst 하트 heart 파티클">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">1</span>
+              <h3 class="text-base font-bold text-white">좋아요 버스트</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Like Burst</span>
+          </div>
+          <div class="preview-stage p-6">
+            <button onclick="triggerLikeBurst(this)" class="relative flex items-center gap-2 px-4 py-2 rounded-full bg-slate-800 border border-slate-700 hover:border-rose-500/50 transition-all group">
+              <span id="like-heart" class="text-slate-400 transition-transform duration-300 text-lg">🤍</span>
+              <span id="like-count" class="text-xs font-mono font-bold text-slate-300">128</span>
+              <span id="like-ring" class="absolute inset-0 rounded-full border-2 border-rose-500 opacity-0 pointer-events-none"></span>
+            </button>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            클릭 시 하트가 빨갛게 채워지며 통통 튀고 주변에 파동 링이 터지는 좋아요 피드백입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Spring Heart Particle</span>
+          <button onclick="copyPrompt('좋아요 버스트', '클릭할 때 하트 아이콘이 1.3배로 통통 튀며 빨갛게 변하고 주변에 원형 파동이 퍼지는 Like Burst 좋아요 버튼을 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M2. 스피너 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="스피너 spinner 로딩 loader 회전 원형">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">2</span>
+              <h3 class="text-base font-bold text-white">스피너</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Spinner</span>
+          </div>
+          <div class="preview-stage p-6 flex-col gap-3">
+            <div id="demo-spinner" class="w-10 h-10 rounded-full border-4 border-amber-500/20 border-t-amber-400 animate-spin"></div>
+            <button onclick="toggleSpinnerDemo()" class="text-[11px] font-mono text-slate-400 hover:text-amber-300 transition-colors">일시정지 / 재생 토글</button>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            데이터를 불러오는 동안 화면이 멈추지 않았음을 알려주는 가장 기본적인 회전형 로딩 인디케이터입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Circular Spin Loader</span>
+          <button onclick="copyPrompt('스피너', '반투명 원형 트랙 위에서 상단 호만 부드럽게 360도 무한 회전하는 모던한 CSS Spinner 로딩 아이콘을 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M3. 프로그레스 바 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="프로그레스 바 progress bar 진행률 게이지 로딩">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">3</span>
+              <h3 class="text-base font-bold text-white">프로그레스 바</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Progress Bar</span>
+          </div>
+          <div class="preview-stage p-6 cursor-pointer" onclick="replayProgressBar()">
+            <div class="w-48 space-y-2">
+              <div class="flex justify-between text-[11px] font-mono">
+                <span class="text-slate-300">Uploading...</span>
+                <span id="progress-bar-pct" class="text-emerald-400 font-bold">51%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-700" style="width: 51%;"></div>
+              </div>
+              <span class="text-[10px] text-slate-500 block text-center">클릭해서 0% → 100% 채우기</span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            전체 작업 중 현재 몇 퍼센트까지 진행되었는지 막대 길이와 숫자로 직관적으로 보여줍니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Linear Progress Indicator</span>
+          <button onclick="copyPrompt('프로그레스 바', '파일 업로드나 작업 진행률을 0%에서 100%까지 부드러운 그라데이션 막대와 퍼센트 텍스트로 보여주는 Progress Bar를 구현해줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M4. 다운로드 모션 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="다운로드 download 저장 버튼 완료 피드백">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">4</span>
+              <h3 class="text-base font-bold text-white">다운로드 모션</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Download</span>
+          </div>
+          <div class="preview-stage p-6">
+            <button id="demo-download-btn" onclick="triggerDownloadDemo()" class="px-4 py-2.5 rounded-xl bg-sky-600/20 border border-sky-500/40 text-sky-300 font-bold text-xs flex items-center gap-2 hover:bg-sky-600/30 transition-all">
+              <i id="demo-download-icon" data-lucide="download" class="w-4 h-4"></i>
+              <span id="demo-download-text">파일 다운로드</span>
+            </button>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            클릭 시 내려받는 진행 상태를 거쳐 체크 아이콘과 '완료!' 상태로 바뀌는 안심 피드백 버튼입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Download State Transition</span>
+          <button onclick="copyPrompt('다운로드 모션', '클릭하면 다운로드 중 로딩 상태로 전환되었다가 1초 후 초록색 체크 아이콘과 완료 메시지로 바뀌는 Download 버튼을 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M5. 업로드 모션 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="업로드 upload 파일 첨부 클라우드">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">5</span>
+              <h3 class="text-base font-bold text-white">업로드 모션</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Upload</span>
+          </div>
+          <div class="preview-stage p-6">
+            <button onclick="triggerUploadDemo()" class="w-44 py-3 px-4 rounded-xl border-2 border-dashed border-purple-500/40 bg-purple-500/10 hover:bg-purple-500/20 text-purple-200 text-xs font-semibold flex flex-col items-center gap-1.5 transition-all">
+              <span id="demo-upload-arrow" class="transition-transform duration-500">⬆️</span>
+              <span id="demo-upload-text">클릭하여 업로드</span>
+            </button>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            파일을 올릴 때 화살표가 위로 솟구치며 서버로 전송되는 느낌을 주는 업로드 인터랙션입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Cloud Upload Feedback</span>
+          <button onclick="copyPrompt('업로드 모션', '점선 드롭존 클릭 시 업로드 화살표가 위로 올라가는 애니메이션과 함께 업로드 완료 배지를 보여주는 Upload UI를 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M6. 폴더 열기 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="폴더 열기 open folder 파일 디렉토리 호버">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">6</span>
+              <h3 class="text-base font-bold text-white">폴더 열기</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Open Folder</span>
+          </div>
+          <div class="preview-stage p-6">
+            <div class="group relative w-20 h-16 cursor-pointer select-none">
+              <div class="absolute top-0 left-0 w-8 h-3 bg-amber-600 rounded-t-md"></div>
+              <div class="absolute top-2 inset-x-0 bottom-0 bg-amber-500/80 rounded-lg"></div>
+              <div class="absolute left-2 right-2 top-3 h-10 bg-white rounded shadow transform transition-transform duration-300 group-hover:-translate-y-4"></div>
+              <div class="absolute top-4 inset-x-0 bottom-0 bg-amber-400 rounded-lg origin-bottom transition-transform duration-300 group-hover:[transform:perspective(300px)_rotateX(-28deg)] shadow-md"></div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            마우스를 올리면 폴더 앞면이 열리며 안에 담긴 흰 문서가 살짝 고개를 내미는 입체 효과입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">3D Folder Peek Hover</span>
+          <button onclick="copyPrompt('폴더 열기', '마우스 호버 시 3D rotateX로 폴더 앞면이 살짝 열리고 내부 문서 카드가 위로 올라오는 Open Folder 인터랙션을 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M7. 문서 미리보기 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="문서 미리보기 doc preview 파일 카드 호버">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">7</span>
+              <h3 class="text-base font-bold text-white">문서 미리보기</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Doc Preview</span>
+          </div>
+          <div class="preview-stage p-6">
+            <div class="group relative w-24 h-28 bg-slate-800 border border-slate-600 rounded-xl p-2.5 cursor-pointer transition-all duration-300 hover:scale-110 hover:-rotate-2 hover:border-rose-400">
+              <div class="w-6 h-1.5 rounded bg-rose-400 mb-2"></div>
+              <div class="space-y-1.5">
+                <div class="h-1.5 bg-slate-600 rounded w-full"></div>
+                <div class="h-1.5 bg-slate-600 rounded w-4/5"></div>
+                <div class="h-1.5 bg-slate-700 rounded w-3/5"></div>
+              </div>
+              <span class="absolute bottom-2 right-2 text-[9px] font-mono text-rose-300 opacity-0 group-hover:opacity-100 transition-opacity">PDF</span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            문서 썸네일에 마우스를 올리면 살짝 기울며 확대되고 파일 형식 배지가 떠오르는 미리보기입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Document Card Hover</span>
+          <button onclick="copyPrompt('문서 미리보기', '문서 아이콘 카드에 호버하면 살짝 확대 및 회전하면서 PDF 등 파일 타입 배지가 나타나는 Doc Preview 컴포넌트를 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M8. 도트 로더 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="도트 로더 dot loader 점 로딩 바운스">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">8</span>
+              <h3 class="text-base font-bold text-white">도트 로더</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Dot Loader</span>
+          </div>
+          <div class="preview-stage p-6">
+            <div class="flex items-center gap-2.5">
+              <span class="w-3.5 h-3.5 rounded-full bg-indigo-400 dot-bounce-1"></span>
+              <span class="w-3.5 h-3.5 rounded-full bg-pink-400 dot-bounce-2"></span>
+              <span class="w-3.5 h-3.5 rounded-full bg-amber-400 dot-bounce-3"></span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            3개의 컬러 점이 시차를 두고 통통 튀어 오르며 경쾌한 대기 화면을 만드는 로더입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Staggered Bouncing Dots</span>
+          <button onclick="copyPrompt('도트 로더', '3개의 원형 점이 0.2초 간격으로 시차를 두고 위아래로 통통 튀는 CSS Dot Loader 애니메이션을 작성해줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M9. 스켈레톤 로딩 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="스켈레톤 skeleton 로딩 쉬머 shimmer 뼈대">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">9</span>
+              <h3 class="text-base font-bold text-white">스켈레톤 로딩</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Skeleton</span>
+          </div>
+          <div class="preview-stage p-6">
+            <div class="w-48 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full shimmer-box flex-shrink-0"></div>
+              <div class="flex-1 space-y-2">
+                <div class="h-3 rounded shimmer-box w-full"></div>
+                <div class="h-2.5 rounded shimmer-box w-2/3"></div>
+              </div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            글과 이미지가 뜨기 전 회색 뼈대 위로 빛이 스쳐 지나가며 체감 로딩 속도를 줄여줍니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Shimmer Placeholder UI</span>
+          <button onclick="copyPrompt('스켈레톤 로딩', '프로필 원형과 텍스트 줄 모양의 회색 박스에 왼쪽에서 오른쪽으로 빛이 흘러가는 Shimmer Skeleton 로딩 UI를 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M10. 전송 버튼 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="전송 버튼 send button 비행기 메시지 발송">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">10</span>
+              <h3 class="text-base font-bold text-white">전송 버튼</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Send Button</span>
+          </div>
+          <div class="preview-stage p-6">
+            <button id="demo-send-btn" onclick="triggerSendDemo()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-2 overflow-hidden transition-all">
+              <span id="demo-send-plane" class="transition-all duration-500 inline-block">✈️</span>
+              <span id="demo-send-label">Send</span>
+            </button>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            클릭하면 종이비행기가 오른쪽 위로 날아가고 '전송 완료!' 상태로 바뀌는 쾌감 있는 버튼입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Fly-away Submit Button</span>
+          <button onclick="copyPrompt('전송 버튼', 'Send 버튼을 클릭하면 종이비행기 아이콘이 대각선 위로 날아가 사라지고 Sent! 완료 문구로 전환되는 마이크로 인터랙션을 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M11. 메뉴 ↔ 닫기 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="메뉴 닫기 menu close 햄버거 아이콘 모핑">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">11</span>
+              <h3 class="text-base font-bold text-white">메뉴 ↔ 닫기</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Menu → Close</span>
+          </div>
+          <div class="preview-stage p-6">
+            <button onclick="toggleMenuIcon(this)" class="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 flex flex-col items-center justify-center gap-1.5 hover:border-amber-400/50 transition-colors" aria-label="메뉴 토글">
+              <span class="menu-line-1 w-6 h-0.5 bg-white rounded transition-all duration-300"></span>
+              <span class="menu-line-2 w-6 h-0.5 bg-white rounded transition-all duration-300"></span>
+              <span class="menu-line-3 w-6 h-0.5 bg-white rounded transition-all duration-300"></span>
+            </button>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            클릭 시 햄버거 3줄이 회전하며 X(닫기) 모양으로 매끄럽게 변신하는 내비게이션 버튼입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Hamburger to X Morph</span>
+          <button onclick="copyPrompt('메뉴 ↔ 닫기', '클릭 시 햄버거 메뉴의 3개 막대 중 가운데 줄은 사라지고 위아래 줄이 45도 회전해 X 닫기 아이콘으로 변하는 모핑 버튼을 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M12. 검색창 확장 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="검색창 확장 search expand 돋보기 인풋">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">12</span>
+              <h3 class="text-base font-bold text-white">검색창 확장</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Search Expand</span>
+          </div>
+          <div class="preview-stage p-6">
+            <div id="demo-search-box" class="flex items-center bg-slate-800 border border-slate-700 rounded-full p-1.5 transition-all duration-300 w-10 overflow-hidden">
+              <button onclick="toggleSearchExpand()" class="w-7 h-7 rounded-full flex items-center justify-center text-slate-300 hover:text-white flex-shrink-0">
+                <i data-lucide="search" class="w-4 h-4"></i>
+              </button>
+              <input id="demo-search-input" type="text" placeholder="검색어 입력..." class="bg-transparent text-xs text-white px-2 w-full focus:outline-none">
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            평소엔 작은 돋보기 아이콘으로 공간을 아끼다가 클릭 시 입력창이 가로로 펼쳐집니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Expandable Search Pill</span>
+          <button onclick="copyPrompt('검색창 확장', '원형 돋보기 아이콘을 클릭하면 가로 너비가 부드럽게 늘어나면서 검색 입력창이 펼쳐지는 Search Expand UI를 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M13. 알림 벨 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="알림 notification 벨 bell 배지 흔들림">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">13</span>
+              <h3 class="text-base font-bold text-white">알림 벨</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Notification</span>
+          </div>
+          <div class="preview-stage p-6">
+            <button onclick="triggerBellDemo()" class="relative w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-300 hover:bg-amber-500/25 transition-colors">
+              <i id="demo-bell-icon" data-lucide="bell" class="w-6 h-6"></i>
+              <span id="demo-bell-badge" class="absolute -top-1.5 -right-1.5 px-1.5 min-w-[20px] h-5 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">3</span>
+            </button>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            새 알림이 오거나 클릭할 때 종이 딸랑 흔들리며 빨간 숫자 배지가 올라가는 효과입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Bell Shake &amp; Counter Badge</span>
+          <button onclick="copyPrompt('알림 벨', '클릭 시 벨 아이콘이 좌우로 딸랑 흔들리는 keyframes 애니메이션과 함께 우측 상단 빨간 알림 배지 숫자가 증가하는 Notification 버튼을 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M14. 별점 평가 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="별점 star rating 리뷰 평점 평가">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">14</span>
+              <h3 class="text-base font-bold text-white">별점 평가</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Star Rating</span>
+          </div>
+          <div class="preview-stage p-6 flex-col gap-2">
+            <div id="demo-stars" class="flex items-center gap-1.5 text-2xl cursor-pointer">
+              <span onclick="setStarRating(1)" class="star-btn text-amber-400 transition-transform hover:scale-125">★</span>
+              <span onclick="setStarRating(2)" class="star-btn text-amber-400 transition-transform hover:scale-125">★</span>
+              <span onclick="setStarRating(3)" class="star-btn text-amber-400 transition-transform hover:scale-125">★</span>
+              <span onclick="setStarRating(4)" class="star-btn text-slate-600 transition-transform hover:scale-125">★</span>
+              <span onclick="setStarRating(5)" class="star-btn text-slate-600 transition-transform hover:scale-125">★</span>
+            </div>
+            <span id="star-label" class="text-[11px] font-mono text-slate-400">3 / 5 점</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            원하는 별을 클릭하면 해당 점수까지 노란 별이 채워지고 살짝 커지는 리뷰 인터페이스입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Interactive 5-Star Rating</span>
+          <button onclick="copyPrompt('별점 평가', '5개의 별 아이콘에 호버하거나 클릭하면 해당 위치까지 노란색으로 채워지고 scale 확대 효과가 들어가는 Star Rating 컴포넌트를 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M15. 범위 슬라이더 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="범위 슬라이더 range slider 볼륨 조절 값">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">15</span>
+              <h3 class="text-base font-bold text-white">범위 슬라이더</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Range Slider</span>
+          </div>
+          <div class="preview-stage p-6">
+            <div class="w-48 space-y-2">
+              <div class="flex justify-between text-xs font-mono">
+                <span class="text-slate-400">Value</span>
+                <span id="slider-val-badge" class="px-2 py-0.5 rounded bg-rose-500 text-white font-bold text-[11px]">39</span>
+              </div>
+              <input type="range" min="0" max="100" value="39" oninput="document.getElementById('slider-val-badge').textContent = this.value" class="w-full accent-rose-500 cursor-pointer">
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            손잡이를 좌우로 밀며 음량이나 가격 범위를 조절하고 현재 값을 즉시 확인하는 슬라이더입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Live Value Range Slider</span>
+          <button onclick="copyPrompt('범위 슬라이더', '드래그할 때마다 현재 숫자가 실시간 뱃지로 표시되는 커스텀 Range Slider 컴포넌트를 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M16. 탭 스위처 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="탭 스위처 tab switch 세그먼트 컨트롤">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">16</span>
+              <h3 class="text-base font-bold text-white">탭 스위처</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Tab Switch</span>
+          </div>
+          <div class="preview-stage p-6">
+            <div class="relative flex bg-slate-800 p-1 rounded-xl border border-slate-700">
+              <div id="tab-pill-bg" class="absolute top-1 bottom-1 left-1 w-[60px] bg-purple-600 rounded-lg transition-transform duration-300"></div>
+              <button onclick="switchDemoTab(0)" class="relative z-10 w-[60px] py-1.5 text-xs font-bold text-white">Day</button>
+              <button onclick="switchDemoTab(1)" class="relative z-10 w-[60px] py-1.5 text-xs font-bold text-slate-300">Week</button>
+              <button onclick="switchDemoTab(2)" class="relative z-10 w-[60px] py-1.5 text-xs font-bold text-slate-300">Year</button>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            항목을 누르면 선택된 배경 알약(Pill)이 옆 칸으로 스르륵 미끄러져 이동하는 탭 전환 UI입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Sliding Segmented Control</span>
+          <button onclick="copyPrompt('탭 스위처', 'Day, Week, Year 탭을 클릭하면 선택된 배경 알약이 translateX로 부드럽게 미끄러져 이동하는 Segmented Tab Switch를 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M17. 그리드 ↔ 리스트 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="그리드 리스트 grid list 레이아웃 전환 뷰">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">17</span>
+              <h3 class="text-base font-bold text-white">그리드 ↔ 리스트</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Grid ↔ List</span>
+          </div>
+          <div class="preview-stage p-5 flex-col gap-2.5">
+            <button onclick="toggleGridListDemo()" class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:text-white">전환하기</button>
+            <div id="demo-grid-list" class="grid grid-cols-2 gap-2 w-36 transition-all">
+              <div class="h-6 rounded bg-sky-500/40 border border-sky-400/40"></div>
+              <div class="h-6 rounded bg-pink-500/40 border border-pink-400/40"></div>
+              <div class="h-6 rounded bg-purple-500/40 border border-purple-400/40"></div>
+              <div class="h-6 rounded bg-emerald-500/40 border border-emerald-400/40"></div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            상품이나 카드 목록을 2열 바둑판(Grid)과 1열 목록(List) 보기로 즉시 전환하는 레이아웃 스위치입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Layout View Switcher</span>
+          <button onclick="copyPrompt('그리드 ↔ 리스트', '버튼을 누를 때마다 카드 컨테이너가 grid-cols-2 격자형과 grid-cols-1 리스트형으로 부드럽게 전환되는 뷰 스위처를 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M18. 아코디언 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="아코디언 accordion faq 접기 펼치기">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">18</span>
+              <h3 class="text-base font-bold text-white">아코디언</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Accordion</span>
+          </div>
+          <div class="preview-stage p-5">
+            <div class="w-52 bg-slate-800 border border-slate-700 rounded-xl overflow-hidden">
+              <button onclick="toggleAccordionDemo()" class="w-full px-3 py-2.5 flex items-center justify-between text-xs font-bold text-white hover:bg-slate-700/50">
+                <span>Q. 무료로 쓸 수 있나요?</span>
+                <span id="acc-chevron" class="transition-transform duration-300">▾</span>
+              </button>
+              <div id="acc-body" class="hidden px-3 pb-2.5 text-[11px] text-slate-300 border-t border-slate-700/60 pt-2">
+                네! 모든 학생에게 100% 무료로 제공됩니다.
+              </div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            제목을 누르면 아래 숨겨진 답변 내용이 악기 아코디언처럼 접혔다 펼쳐지는 FAQ 컴포넌트입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Collapsible FAQ Panel</span>
+          <button onclick="copyPrompt('아코디언', '질문 헤더를 클릭하면 화살표가 180도 회전하면서 아래 답변 영역이 부드럽게 펼쳐지고 접히는 Accordion UI를 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M19. 모달 팝 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="모달 팝 modal pop 팝업 다이얼로그">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">19</span>
+              <h3 class="text-base font-bold text-white">모달 팝</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Modal Pop</span>
+          </div>
+          <div class="preview-stage p-5 relative">
+            <button onclick="toggleModalPop(true)" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-colors">미니 모달 열기</button>
+            <div id="demo-modal-pop" class="hidden absolute inset-2 rounded-xl bg-slate-900/95 border border-indigo-400/50 p-3 flex flex-col items-center justify-center gap-2 text-center shadow-2xl">
+              <span class="text-xs font-bold text-white">✨ 알림 팝업</span>
+              <span class="text-[11px] text-slate-300">중요한 안내를 띄웁니다.</span>
+              <button onclick="toggleModalPop(false)" class="px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs text-white">닫기</button>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            화면 위에 작은 창이 스프링처럼 톡 튀어나와 사용자의 주의를 집중시키는 팝업 다이얼로그입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Spring Popup Dialog</span>
+          <button onclick="copyPrompt('모달 팝', '버튼 클릭 시 배경이 어두워지며 중앙에 팝업 카드가 scale 0.9에서 1.0으로 톡 튀어나오는 Modal Pop 컴포넌트를 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M20. 토스트 알림 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="토스트 toast 알림 배너 팝업">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">20</span>
+              <h3 class="text-base font-bold text-white">토스트 알림</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Toast</span>
+          </div>
+          <div class="preview-stage p-5 relative overflow-hidden">
+            <button onclick="triggerMiniToast()" class="px-4 py-2 rounded-xl bg-emerald-600/25 border border-emerald-500/40 text-emerald-300 text-xs font-bold hover:bg-emerald-600/40 transition-colors">저장하기 (Toast)</button>
+            <div id="demo-mini-toast" class="absolute bottom-2 left-1/2 -translate-x-1/2 translate-y-12 opacity-0 transition-all duration-300 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold whitespace-nowrap shadow-lg">
+              ✓ Saved!
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            토스트 빵이 튀어 오르듯 화면 구석에서 잠시 나타났다가 자동으로 사라지는 가벼운 알림입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Auto-Dismiss Toast Banner</span>
+          <button onclick="copyPrompt('토스트 알림', '저장 버튼 클릭 시 하단에서 Saved! 알림 배너가 부드럽게 올라왔다가 2초 뒤 자동으로 사라지는 Toast UI를 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M21. 아바타 스택 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="아바타 스택 avatar stack 프로필 겹침 그룹">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">21</span>
+              <h3 class="text-base font-bold text-white">아바타 스택</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Avatar Stack</span>
+          </div>
+          <div class="preview-stage p-6">
+            <div class="group flex items-center -space-x-3 hover:space-x-1 transition-all duration-300 cursor-pointer">
+              <div class="w-10 h-10 rounded-full bg-amber-400 border-2 border-slate-900 flex items-center justify-center text-xs font-bold text-slate-900 transition-transform group-hover:scale-105">A</div>
+              <div class="w-10 h-10 rounded-full bg-sky-400 border-2 border-slate-900 flex items-center justify-center text-xs font-bold text-slate-900 transition-transform group-hover:scale-105">B</div>
+              <div class="w-10 h-10 rounded-full bg-pink-400 border-2 border-slate-900 flex items-center justify-center text-xs font-bold text-slate-900 transition-transform group-hover:scale-105">C</div>
+              <div class="w-10 h-10 rounded-full bg-slate-700 border-2 border-slate-900 flex items-center justify-center text-[11px] font-bold text-white">+5</div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            겹쳐 있던 팀원 프로필 원형 아이콘에 마우스를 올리면 좌우로 스르륵 벌어지는 효과입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Expandable Avatar Group</span>
+          <button onclick="copyPrompt('아바타 스택', '겹쳐져 있던 원형 프로필 아바타 그룹에 마우스를 올리면 간격이 넓어지며 펼쳐지는 Avatar Stack 컴포넌트를 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M22. 배터리 충전 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="배터리 충전 charging 게이지 에너지">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">22</span>
+              <h3 class="text-base font-bold text-white">배터리 충전</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Charging</span>
+          </div>
+          <div class="preview-stage p-6 flex-col gap-2 cursor-pointer" onclick="boostChargingDemo()">
+            <div class="flex items-center">
+              <div class="w-20 h-9 rounded-lg border-2 border-slate-400 p-1 relative flex items-center">
+                <div id="battery-fill" class="h-full bg-amber-400 rounded transition-all duration-500" style="width: 34%;"></div>
+                <span class="absolute inset-0 flex items-center justify-center text-xs font-bold text-white drop-shadow">⚡</span>
+              </div>
+              <div class="w-1.5 h-4 bg-slate-400 rounded-r-sm"></div>
+            </div>
+            <span id="battery-pct" class="text-[11px] font-mono text-amber-300">34% (클릭해 충전)</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            클릭할 때마다 배터리 게이지가 차오르며 색상과 번개 아이콘으로 충전 상태를 알립니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Battery Level Indicator</span>
+          <button onclick="copyPrompt('배터리 충전', '배터리 아이콘 내부의 게이지가 단계별로 차오르고 100%가 되면 초록색으로 변하는 Charging 상태 모션을 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M23. 이퀄라이저 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="이퀄라이저 equalizer 오디오 음악 바">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">23</span>
+              <h3 class="text-base font-bold text-white">이퀄라이저</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Equalizer</span>
+          </div>
+          <div class="preview-stage p-6">
+            <div class="flex items-end gap-1.5 h-12">
+              <div class="w-2.5 h-10 rounded-full bg-indigo-500 eq-bar" style="animation-delay:0s;"></div>
+              <div class="w-2.5 h-12 rounded-full bg-purple-500 eq-bar" style="animation-delay:0.2s;"></div>
+              <div class="w-2.5 h-8 rounded-full bg-pink-500 eq-bar" style="animation-delay:0.4s;"></div>
+              <div class="w-2.5 h-11 rounded-full bg-rose-500 eq-bar" style="animation-delay:0.1s;"></div>
+              <div class="w-2.5 h-9 rounded-full bg-amber-400 eq-bar" style="animation-delay:0.3s;"></div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            음악이나 음성이 재생 중일 때 소리 높낮이에 맞춰 컬러 막대가 춤추는 오디오 바입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Audio Spectrum Bars</span>
+          <button onclick="copyPrompt('이퀄라이저', '5개의 컬러 세로 막대가 서로 다른 딜레이로 높낮이가 리드미컬하게 움직이는 Equalizer 오디오 애니메이션을 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M24. 재생 / 일시정지 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="재생 일시정지 play pause 미디어 버튼">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">24</span>
+              <h3 class="text-base font-bold text-white">재생 / 일시정지</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Play / Pause</span>
+          </div>
+          <div class="preview-stage p-6">
+            <button id="demo-play-btn" onclick="togglePlayPauseDemo()" class="w-14 h-14 rounded-full bg-orange-500 hover:bg-orange-400 text-white flex items-center justify-center shadow-lg shadow-orange-500/30 transition-all active:scale-90 text-xl">
+              ▶
+            </button>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            클릭 시 재생(▶)과 일시정지(⏸) 상태가 즉각 전환되며 눌리는 손맛을 주는 미디어 컨트롤입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Media Toggle Button</span>
+          <button onclick="copyPrompt('재생 / 일시정지', '클릭할 때마다 재생과 일시정지 아이콘이 전환되고 버튼이 살짝 눌렸다가 돌아오는 Play/Pause 미디어 버튼을 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M25. 프로그레스 링 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="프로그레스 링 progress ring 원형 진행률">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">25</span>
+              <h3 class="text-base font-bold text-white">프로그레스 링</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Progress Ring</span>
+          </div>
+          <div class="preview-stage p-5 cursor-pointer" onclick="cycleProgressRing()">
+            <div class="relative w-20 h-20 flex items-center justify-center">
+              <svg class="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
+                <circle cx="40" cy="40" r="32" stroke="rgba(255,255,255,0.1)" stroke-width="7" fill="none"></circle>
+                <circle id="demo-ring-circle" cx="40" cy="40" r="32" stroke="#A855F7" stroke-width="7" stroke-linecap="round" fill="none" stroke-dasharray="201" stroke-dashoffset="128" class="transition-all duration-500"></circle>
+              </svg>
+              <span id="demo-ring-text" class="absolute text-xs font-mono font-bold text-white">36%</span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            원형 테두리가 시계 방향으로 채워지며 목표 달성률을 깔끔하게 보여주는 도넛형 게이지입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">SVG Circular Progress</span>
+          <button onclick="copyPrompt('프로그레스 링', 'SVG circle의 stroke-dashoffset을 조절해 원형 테두리가 부드럽게 채워지는 Progress Ring 컴포넌트를 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M26. 카드 플립 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="카드 플립 card flip 3d 뒤집기 앞면 뒷면">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">26</span>
+              <h3 class="text-base font-bold text-white">카드 플립</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Card Flip</span>
+          </div>
+          <div class="preview-stage p-5 flip-perspective">
+            <div onclick="this.querySelector('.flip-inner').classList.toggle('is-flipped')" class="w-36 h-20 cursor-pointer">
+              <div class="flip-inner relative w-full h-full">
+                <div class="flip-face absolute inset-0 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center text-xs font-bold text-white shadow-lg">
+                  앞면 (클릭!)
+                </div>
+                <div class="flip-face flip-back absolute inset-0 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 flex items-center justify-center text-xs font-bold text-white shadow-lg">
+                  ✨ 뒷면 정답!
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            클릭하면 카드가 3D 입체 회전(180도)하며 앞면과 뒷면 정보를 번갈아 보여주는 플래시카드입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">3D Y-Axis Flip Card</span>
+          <button onclick="copyPrompt('카드 플립', '클릭할 때 CSS preserve-3d와 rotateY(180deg)를 이용해 앞면과 뒷면이 입체적으로 뒤집히는 Card Flip UI를 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M27. 드래그 정렬 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="드래그 정렬 drag sort 순서 변경 리스트">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">27</span>
+              <h3 class="text-base font-bold text-white">드래그 정렬</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Drag to Sort</span>
+          </div>
+          <div class="preview-stage p-4">
+            <div id="demo-sort-list" class="w-48 space-y-1.5">
+              <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-200">
+                <span>🟦 1. 기획하기</span>
+                <button onclick="moveSortItem(this, -1)" class="text-slate-400 hover:text-white px-1">▲</button>
+              </div>
+              <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-200">
+                <span>🟪 2. 디자인하기</span>
+                <button onclick="moveSortItem(this, -1)" class="text-slate-400 hover:text-white px-1">▲</button>
+              </div>
+              <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-200">
+                <span>🟨 3. 코딩하기</span>
+                <button onclick="moveSortItem(this, -1)" class="text-slate-400 hover:text-white px-1">▲</button>
+              </div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            할 일 목록이나 플레이리스트 항목을 잡고 위아래로 순서를 자유롭게 재배치하는 기능입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Reorderable List Items</span>
+          <button onclick="copyPrompt('드래그 정렬', '리스트 항목을 드래그하거나 위아래 핸들로 순서를 자유롭게 바꿀 수 있는 Drag to Sort 정렬 리스트를 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M28. 스와이프 삭제 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="스와이프 삭제 swipe delete 밀어서 삭제">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">28</span>
+              <h3 class="text-base font-bold text-white">스와이프 삭제</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Swipe Delete</span>
+          </div>
+          <div class="preview-stage p-5">
+            <div id="demo-swipe-card" onclick="triggerSwipeDelete()" class="w-48 px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-between cursor-pointer transition-all duration-300 hover:border-rose-500/50">
+              <span class="text-xs text-slate-200">📩 오래된 알림</span>
+              <span class="text-[10px] font-bold text-rose-400">밀어 삭제 →</span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            모바일 앱에서 메시지나 항목을 옆으로 쓱 밀어 빠르게 지우는 제스처 인터랙션입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Swipe-to-Dismiss Item</span>
+          <button onclick="copyPrompt('스와이프 삭제', '항목을 왼쪽으로 밀거나 삭제 클릭 시 빨간 삭제 영역이 드러나며 항목이 부드럽게 사라지는 Swipe Delete UI를 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M29. 타이핑 인디케이터 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="타이핑 typing 채팅 입력중 말풍선">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">29</span>
+              <h3 class="text-base font-bold text-white">타이핑 인디케이터</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Typing...</span>
+          </div>
+          <div class="preview-stage p-5 flex-col items-start gap-2">
+            <div class="self-end px-3 py-1.5 rounded-2xl rounded-br-sm bg-blue-600 text-white text-[11px]">Are you there?</div>
+            <div class="px-3.5 py-2.5 rounded-2xl rounded-bl-sm bg-slate-800 border border-slate-700 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-slate-400 dot-bounce-1"></span>
+              <span class="w-2 h-2 rounded-full bg-slate-400 dot-bounce-2"></span>
+              <span class="w-2 h-2 rounded-full bg-slate-400 dot-bounce-3"></span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            챗봇이나 메신저에서 상대방이 답장을 쓰고 있는 중임을 보여주는 점 3개 말풍선입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Chat Typing Bubble</span>
+          <button onclick="copyPrompt('타이핑 인디케이터', '채팅 말풍선 안에서 점 3개가 물결치듯 순차적으로 통통 튀는 Typing... 인디케이터를 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M30. 캐러셀 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="캐러셀 carousel 슬라이드 배너 인디케이터">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">30</span>
+              <h3 class="text-base font-bold text-white">캐러셀</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Carousel</span>
+          </div>
+          <div class="preview-stage p-5 flex-col gap-2.5">
+            <div class="flex items-center gap-2">
+              <button onclick="stepCarousel(-1)" class="w-7 h-7 rounded-full bg-slate-800 hover:bg-slate-700 text-xs text-white">◀</button>
+              <div id="demo-carousel-card" class="w-36 h-16 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-500 flex items-center justify-center text-xs font-bold text-white transition-all">Slide 1</div>
+              <button onclick="stepCarousel(1)" class="w-7 h-7 rounded-full bg-slate-800 hover:bg-slate-700 text-xs text-white">▶</button>
+            </div>
+            <div class="flex gap-1.5" id="demo-carousel-dots">
+              <span class="w-4 h-1.5 rounded-full bg-purple-400 transition-all"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-slate-600 transition-all"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-slate-600 transition-all"></span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            여러 장의 배너나 카드 이미지를 좌우로 넘기며 하단 점(Indicator)으로 순서를 표시합니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Slide Deck &amp; Dots</span>
+          <button onclick="copyPrompt('캐러셀', '좌우 버튼으로 슬라이드를 넘기면 하단 인디케이터 점이 길어지며 현재 페이지를 표시하는 Carousel 컴포넌트를 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M31. 연결 중 펄스 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="연결 connecting 와이파이 wifi 펄스 신호">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">31</span>
+              <h3 class="text-base font-bold text-white">연결 중 펄스</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Connecting</span>
+          </div>
+          <div class="preview-stage p-6 flex-col gap-2">
+            <div class="relative flex items-center justify-center">
+              <span class="absolute w-12 h-12 rounded-full bg-emerald-500/20 animate-ping"></span>
+              <i data-lucide="wifi" class="w-7 h-7 text-emerald-400 relative"></i>
+            </div>
+            <span class="text-[11px] font-mono text-emerald-300">Connecting...</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            와이파이 연결이나 실시간 서버 탐색 중임을 은은한 파동(Ping)으로 알리는 상태 모션입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Signal Pulse Animation</span>
+          <button onclick="copyPrompt('연결 중 펄스', '와이파이 아이콘 뒤로 초록색 원형 파동이 animate-ping처럼 퍼져나가는 Connecting 상태 인디케이터를 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M32. 잠금 해제 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="잠금 해제 unlock 자물쇠 보안 인증">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">32</span>
+              <h3 class="text-base font-bold text-white">잠금 해제</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Unlock</span>
+          </div>
+          <div class="preview-stage p-6">
+            <button id="demo-unlock-btn" onclick="toggleUnlockDemo()" class="px-4 py-2.5 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-bold flex items-center gap-2 transition-all">
+              <span id="demo-lock-emoji" class="text-base">🔒</span>
+              <span id="demo-lock-text">잠금됨 (클릭해 해제)</span>
+            </button>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            인증에 성공하거나 클릭할 때 닫힌 자물쇠가 열리며 보안 해제를 직관적으로 전달합니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Lock-to-Unlock Feedback</span>
+          <button onclick="copyPrompt('잠금 해제', '클릭 시 빨간색 잠금 상태가 초록색 잠금 해제(Unlocked) 아이콘과 배지로 부드럽게 전환되는 Unlock 버튼을 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M33. 휴지통 삭제 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="휴지통 trash 삭제 제거 버리기">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">33</span>
+              <h3 class="text-base font-bold text-white">휴지통 삭제</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Trash</span>
+          </div>
+          <div class="preview-stage p-6">
+            <button onclick="triggerTrashDemo()" class="px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 hover:border-rose-500/50 text-slate-200 text-xs font-bold flex items-center gap-2 transition-all">
+              <i id="demo-trash-icon" data-lucide="trash-2" class="w-4 h-4 text-rose-400 transition-transform duration-300"></i>
+              <span id="demo-trash-text">항목 비우기</span>
+            </button>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            삭제 버튼을 누르면 휴지통 아이콘이 부르르 흔들리며 데이터가 지워졌음을 명확히 알립니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Delete Shake Confirmation</span>
+          <button onclick="copyPrompt('휴지통 삭제', '삭제 버튼 클릭 시 휴지통 아이콘이 살짝 흔들리고 삭제 완료 상태로 바뀌는 Trash 인터랙션을 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M34. 링크 복사 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="링크 복사 copy link 클립보드">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">34</span>
+              <h3 class="text-base font-bold text-white">링크 복사</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Copy</span>
+          </div>
+          <div class="preview-stage p-6">
+            <button id="demo-copy-btn" onclick="triggerMiniCopy()" class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 hover:border-emerald-500/50 text-slate-200 text-xs font-mono flex items-center gap-2 transition-all">
+              <i data-lucide="link" class="w-3.5 h-3.5 text-slate-400"></i>
+              <span id="demo-copy-label">Copy link</span>
+            </button>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            클릭 즉시 'Copied!' 초록 체크 상태로 변해 클립보드에 잘 복사되었는지 고민할 필요가 없습니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">One-Click Clipboard Feedback</span>
+          <button onclick="copyPrompt('링크 복사', '클릭하면 클립보드에 복사되면서 버튼 문구가 Copy link에서 초록색 ✓ Copied!로 1.5초간 바뀌는 Copy 버튼을 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M35. 낮 / 밤 전환 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="낮 밤 day night 다크모드 테마 토글">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">35</span>
+              <h3 class="text-base font-bold text-white">낮 / 밤 전환</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Day / Night</span>
+          </div>
+          <div class="preview-stage p-6">
+            <button id="demo-daynight-btn" onclick="toggleDayNightDemo()" class="w-20 h-10 rounded-full bg-sky-400 p-1 relative transition-colors duration-300 flex items-center">
+              <span id="demo-daynight-knob" class="w-8 h-8 rounded-full bg-amber-300 shadow-md flex items-center justify-center text-sm transition-transform duration-300">☀️</span>
+            </button>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            해(라이트 모드)와 달(다크 모드) 아이콘이 배경 하늘색과 함께 전환되는 감성 테마 스위치입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Theme Mode Switch</span>
+          <button onclick="copyPrompt('낮 / 밤 전환', '클릭 시 하늘색 배경과 노란 해 아이콘이 밤하늘 남색 배경과 달 아이콘으로 부드럽게 슬라이드 전환되는 Day/Night 스위치를 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- M36. 막대 차트 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="micro" data-keywords="막대 차트 bar chart 그래프 데이터 시각화">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center text-xs font-bold font-mono">36</span>
+              <h3 class="text-base font-bold text-white">막대 차트</h3>
+            </div>
+            <span class="text-xs font-mono text-amber-300">Bar Chart</span>
+          </div>
+          <div class="preview-stage p-5 flex-col gap-2 cursor-pointer" onclick="replayBarChartDemo()">
+            <div id="demo-barchart" class="flex items-end gap-2 h-16">
+              <div class="w-4 bg-teal-400 rounded-t transition-all duration-500" style="height: 40%;"></div>
+              <div class="w-4 bg-sky-400 rounded-t transition-all duration-500" style="height: 75%;"></div>
+              <div class="w-4 bg-indigo-400 rounded-t transition-all duration-500" style="height: 55%;"></div>
+              <div class="w-4 bg-purple-400 rounded-t transition-all duration-500" style="height: 95%;"></div>
+              <div class="w-4 bg-pink-400 rounded-t transition-all duration-500" style="height: 65%;"></div>
+            </div>
+            <span class="text-[10px] text-slate-400">클릭해서 차트 다시 그리기</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            대시보드에 진입하거나 클릭할 때 막대가 바닥에서 목표 높이까지 쑥 자라나는 차트 모션입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Animated Data Bars</span>
+          <button onclick="copyPrompt('막대 차트', '각 막대가 높이 0%에서 목표 수치까지 시차를 두고 쑥 올라오는 애니메이션 Bar Chart 대시보드 위젯을 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-amber-600/30 hover:bg-amber-600 text-amber-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
     </div>
 
     <!-- 검색 결과 없을 때 -->
@@ -1348,6 +2488,8 @@
         <a href="/materials.html" class="hover:text-purple-300 transition-colors">학습자료실 홈</a>
         <span>·</span>
         <a href="/materials/ai/cheatsheet.html" class="hover:text-purple-300 transition-colors">웹 UI 치트시트</a>
+        <span>·</span>
+        <a href="/materials/ai-tools/index.html" class="hover:text-purple-300 transition-colors">AI 도구 카탈로그(디자인 스킬)</a>
         <span>·</span>
         <a href="/materials/ai-tools/compare.html" class="hover:text-purple-300 transition-colors">AI 도구 비교 매트릭스</a>
       </div>
@@ -1800,7 +2942,314 @@
     }
 
     // -------------------------------------------------------------
-    // D. 카테고리 필터 & 실시간 검색 & 프롬프트 복사
+    // D. 마이크로 인터랙션 36선 동작 스크립트
+    // -------------------------------------------------------------
+
+    // M1. 좋아요 버스트
+    let isLiked = false;
+    function triggerLikeBurst(btn) {
+      isLiked = !isLiked;
+      const heart = document.getElementById('like-heart');
+      const count = document.getElementById('like-count');
+      const ring = document.getElementById('like-ring');
+      heart.textContent = isLiked ? '❤️' : '🤍';
+      count.textContent = isLiked ? '129' : '128';
+      heart.style.transform = 'scale(1.4)';
+      setTimeout(() => heart.style.transform = 'scale(1)', 220);
+      if (isLiked) {
+        ring.style.transition = 'none';
+        ring.style.transform = 'scale(0.8)';
+        ring.style.opacity = '0.9';
+        requestAnimationFrame(() => {
+          ring.style.transition = 'all 0.45s ease-out';
+          ring.style.transform = 'scale(1.5)';
+          ring.style.opacity = '0';
+        });
+      }
+    }
+
+    // M2. 스피너 토글
+    function toggleSpinnerDemo() {
+      const sp = document.getElementById('demo-spinner');
+      sp.classList.toggle('animate-spin');
+    }
+
+    // M3. 프로그레스 바
+    function replayProgressBar() {
+      const fill = document.getElementById('progress-bar-fill');
+      const pct = document.getElementById('progress-bar-pct');
+      fill.style.width = '0%';
+      pct.textContent = '0%';
+      setTimeout(() => {
+        fill.style.width = '100%';
+        pct.textContent = '100%';
+      }, 80);
+    }
+
+    // M4. 다운로드 모션
+    function triggerDownloadDemo() {
+      const icon = document.getElementById('demo-download-icon');
+      const text = document.getElementById('demo-download-text');
+      const btn = document.getElementById('demo-download-btn');
+      text.textContent = '받는 중...';
+      setTimeout(() => {
+        text.textContent = '✓ 다운로드 완료!';
+        btn.classList.replace('text-sky-300', 'text-emerald-300');
+        btn.classList.replace('border-sky-500/40', 'border-emerald-500/40');
+        setTimeout(() => {
+          text.textContent = '파일 다운로드';
+          btn.classList.replace('text-emerald-300', 'text-sky-300');
+          btn.classList.replace('border-emerald-500/40', 'border-sky-500/40');
+        }, 1600);
+      }, 700);
+    }
+
+    // M5. 업로드 모션
+    function triggerUploadDemo() {
+      const arrow = document.getElementById('demo-upload-arrow');
+      const text = document.getElementById('demo-upload-text');
+      arrow.style.transform = 'translateY(-10px)';
+      text.textContent = '업로드 중...';
+      setTimeout(() => {
+        arrow.textContent = '✅';
+        arrow.style.transform = 'translateY(0)';
+        text.textContent = '업로드 완료!';
+        setTimeout(() => {
+          arrow.textContent = '⬆️';
+          text.textContent = '클릭하여 업로드';
+        }, 1500);
+      }, 700);
+    }
+
+    // M10. 전송 버튼
+    function triggerSendDemo() {
+      const plane = document.getElementById('demo-send-plane');
+      const label = document.getElementById('demo-send-label');
+      plane.style.transform = 'translate(24px, -24px)';
+      plane.style.opacity = '0';
+      setTimeout(() => {
+        label.textContent = '✓ Sent!';
+        setTimeout(() => {
+          plane.style.transform = 'translate(0, 0)';
+          plane.style.opacity = '1';
+          label.textContent = 'Send';
+        }, 1400);
+      }, 350);
+    }
+
+    // M11. 메뉴 <-> 닫기
+    function toggleMenuIcon(btn) {
+      const open = btn.classList.toggle('is-open');
+      const l1 = btn.querySelector('.menu-line-1');
+      const l2 = btn.querySelector('.menu-line-2');
+      const l3 = btn.querySelector('.menu-line-3');
+      if (open) {
+        l1.style.transform = 'translateY(8px) rotate(45deg)';
+        l2.style.opacity = '0';
+        l3.style.transform = 'translateY(-8px) rotate(-45deg)';
+      } else {
+        l1.style.transform = '';
+        l2.style.opacity = '1';
+        l3.style.transform = '';
+      }
+    }
+
+    // M12. 검색창 확장
+    function toggleSearchExpand() {
+      const box = document.getElementById('demo-search-box');
+      const expanded = box.classList.toggle('w-48');
+      box.classList.toggle('w-10', !expanded);
+      if (expanded) document.getElementById('demo-search-input').focus();
+    }
+
+    // M13. 알림 벨
+    let bellCount = 3;
+    function triggerBellDemo() {
+      const icon = document.getElementById('demo-bell-icon');
+      const badge = document.getElementById('demo-bell-badge');
+      bellCount++;
+      badge.textContent = bellCount;
+      icon.classList.remove('animate-bell');
+      void icon.offsetWidth;
+      icon.classList.add('animate-bell');
+    }
+
+    // M14. 별점 평가
+    function setStarRating(score) {
+      const stars = document.querySelectorAll('#demo-stars .star-btn');
+      stars.forEach((s, idx) => {
+        if (idx < score) {
+          s.classList.add('text-amber-400');
+          s.classList.remove('text-slate-600');
+        } else {
+          s.classList.remove('text-amber-400');
+          s.classList.add('text-slate-600');
+        }
+      });
+      document.getElementById('star-label').textContent = `${score} / 5 점`;
+    }
+
+    // M16. 탭 스위처
+    function switchDemoTab(idx) {
+      const bg = document.getElementById('tab-pill-bg');
+      bg.style.transform = `translateX(${idx * 60}px)`;
+    }
+
+    // M17. 그리드 <-> 리스트
+    function toggleGridListDemo() {
+      const el = document.getElementById('demo-grid-list');
+      el.classList.toggle('grid-cols-2');
+      el.classList.toggle('grid-cols-1');
+    }
+
+    // M18. 아코디언
+    function toggleAccordionDemo() {
+      const body = document.getElementById('acc-body');
+      const chev = document.getElementById('acc-chevron');
+      body.classList.toggle('hidden');
+      chev.classList.toggle('rotate-180');
+    }
+
+    // M19. 모달 팝
+    function toggleModalPop(show) {
+      document.getElementById('demo-modal-pop').classList.toggle('hidden', !show);
+    }
+
+    // M20. 토스트 알림
+    function triggerMiniToast() {
+      const toast = document.getElementById('demo-mini-toast');
+      toast.classList.remove('translate-y-12', 'opacity-0');
+      setTimeout(() => toast.classList.add('translate-y-12', 'opacity-0'), 1800);
+    }
+
+    // M22. 배터리 충전
+    let batteryVal = 34;
+    function boostChargingDemo() {
+      batteryVal = batteryVal >= 100 ? 20 : Math.min(100, batteryVal + 22);
+      const fill = document.getElementById('battery-fill');
+      const pct = document.getElementById('battery-pct');
+      fill.style.width = `${batteryVal}%`;
+      fill.className = `h-full rounded transition-all duration-500 ${batteryVal >= 80 ? 'bg-emerald-400' : 'bg-amber-400'}`;
+      pct.textContent = `${batteryVal}% (클릭해 충전)`;
+    }
+
+    // M24. 재생 / 일시정지
+    let isPlayingDemo = false;
+    function togglePlayPauseDemo() {
+      isPlayingDemo = !isPlayingDemo;
+      document.getElementById('demo-play-btn').textContent = isPlayingDemo ? '⏸' : '▶';
+    }
+
+    // M25. 프로그레스 링
+    let ringPct = 36;
+    function cycleProgressRing() {
+      ringPct = ringPct >= 100 ? 25 : Math.min(100, ringPct + 25);
+      const circle = document.getElementById('demo-ring-circle');
+      const offset = 201 - (201 * ringPct) / 100;
+      circle.style.strokeDashoffset = offset;
+      document.getElementById('demo-ring-text').textContent = `${ringPct}%`;
+    }
+
+    // M27. 드래그 정렬
+    function moveSortItem(btn, dir) {
+      const item = btn.closest('div');
+      const parent = item.parentElement;
+      if (dir === -1 && item.previousElementSibling) {
+        parent.insertBefore(item, item.previousElementSibling);
+      }
+    }
+
+    // M28. 스와이프 삭제
+    function triggerSwipeDelete() {
+      const card = document.getElementById('demo-swipe-card');
+      card.style.transform = 'translateX(-120%)';
+      card.style.opacity = '0';
+      setTimeout(() => {
+        card.style.transform = 'translateX(0)';
+        card.style.opacity = '1';
+      }, 900);
+    }
+
+    // M30. 캐러셀
+    let carouselIdx = 0;
+    const carouselColors = [
+      'from-indigo-500 to-purple-500',
+      'from-emerald-500 to-teal-500',
+      'from-rose-500 to-orange-500'
+    ];
+    function stepCarousel(delta) {
+      carouselIdx = (carouselIdx + delta + 3) % 3;
+      const card = document.getElementById('demo-carousel-card');
+      card.className = `w-36 h-16 rounded-xl bg-gradient-to-r ${carouselColors[carouselIdx]} flex items-center justify-center text-xs font-bold text-white transition-all`;
+      card.textContent = `Slide ${carouselIdx + 1}`;
+      const dots = document.getElementById('demo-carousel-dots').children;
+      [...dots].forEach((d, i) => {
+        d.className = i === carouselIdx ? 'w-4 h-1.5 rounded-full bg-purple-400 transition-all' : 'w-1.5 h-1.5 rounded-full bg-slate-600 transition-all';
+      });
+    }
+
+    // M32. 잠금 해제
+    let isUnlocked = false;
+    function toggleUnlockDemo() {
+      isUnlocked = !isUnlocked;
+      const btn = document.getElementById('demo-unlock-btn');
+      const emoji = document.getElementById('demo-lock-emoji');
+      const text = document.getElementById('demo-lock-text');
+      emoji.textContent = isUnlocked ? '🔓' : '🔒';
+      text.textContent = isUnlocked ? '잠금 해제됨!' : '잠금됨 (클릭해 해제)';
+      btn.className = isUnlocked
+        ? 'px-4 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold flex items-center gap-2 transition-all'
+        : 'px-4 py-2.5 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-bold flex items-center gap-2 transition-all';
+    }
+
+    // M33. 휴지통 삭제
+    function triggerTrashDemo() {
+      const icon = document.getElementById('demo-trash-icon');
+      const text = document.getElementById('demo-trash-text');
+      icon.style.transform = 'rotate(-15deg) scale(1.2)';
+      text.textContent = '삭제 완료!';
+      setTimeout(() => {
+        icon.style.transform = '';
+        text.textContent = '항목 비우기';
+      }, 1100);
+    }
+
+    // M34. 링크 복사
+    function triggerMiniCopy() {
+      const label = document.getElementById('demo-copy-label');
+      const btn = document.getElementById('demo-copy-btn');
+      label.textContent = '✓ Copied!';
+      btn.classList.add('border-emerald-500', 'text-emerald-300');
+      setTimeout(() => {
+        label.textContent = 'Copy link';
+        btn.classList.remove('border-emerald-500', 'text-emerald-300');
+      }, 1400);
+    }
+
+    // M35. 낮 / 밤 전환
+    let isNightMode = false;
+    function toggleDayNightDemo() {
+      isNightMode = !isNightMode;
+      const btn = document.getElementById('demo-daynight-btn');
+      const knob = document.getElementById('demo-daynight-knob');
+      btn.classList.toggle('bg-sky-400', !isNightMode);
+      btn.classList.toggle('bg-indigo-950', isNightMode);
+      knob.style.transform = isNightMode ? 'translateX(40px)' : 'translateX(0px)';
+      knob.textContent = isNightMode ? '🌙' : '☀️';
+    }
+
+    // M36. 막대 차트
+    function replayBarChartDemo() {
+      const bars = document.getElementById('demo-barchart').children;
+      const targets = ['40%', '75%', '55%', '95%', '65%'];
+      [...bars].forEach(b => b.style.height = '5%');
+      setTimeout(() => {
+        [...bars].forEach((b, i) => b.style.height = targets[i]);
+      }, 80);
+    }
+
+    // -------------------------------------------------------------
+    // E. 카테고리 필터 & 실시간 검색 & 프롬프트 복사
     // -------------------------------------------------------------
     function filterCategory(cat) {
       document.querySelectorAll('.cat-pill').forEach(btn => {
@@ -1821,7 +3270,7 @@
           card.classList.add('hidden');
         }
       });
-      document.getElementById('search-count').textContent = `${visibleCount}/30`;
+      document.getElementById('search-count').textContent = `${visibleCount}/${cards.length}`;
     }
 
     function handleSearch(keyword) {
@@ -1837,7 +3286,7 @@
           card.classList.add('hidden');
         }
       });
-      document.getElementById('search-count').textContent = `${visibleCount}/30`;
+      document.getElementById('search-count').textContent = `${visibleCount}/${cards.length}`;
       const empty = document.getElementById('empty-state');
       if (visibleCount === 0) empty.classList.remove('hidden');
       else empty.classList.add('hidden');
