@@ -844,11 +844,15 @@
             const pageUsers = filteredUsers.slice(startIdx, startIdx + USER_PER_PAGE);
 
             pageUsers.forEach(u => {
+                const suspendedInfo = (!u.is_active && u.suspended_at)
+                    ? `<div style="font-size:0.75rem; color:#ef4444; margin-top:3px;">정지일: ${String(u.suspended_at).slice(0, 10)} (1년 후 자동삭제)</div>`
+                    : '';
                 const statusHtml = `
                     <div style="display:flex; gap:5px; margin-top:5px;">
                         <button class="btn-status btn-status-approve ${u.is_active ? 'active' : 'inactive'}" onclick="changeStatus(${u.id}, 1)">승인 O</button>
                         <button class="btn-status btn-status-suspend ${!u.is_active ? 'active' : 'inactive'}" onclick="changeStatus(${u.id}, 0)">정지 됨</button>
                     </div>
+                    ${suspendedInfo}
                 `;
 
                 tbody.innerHTML += `

@@ -615,14 +615,59 @@ def require_admin(view_function):
     return decorated_function
 
 
+def ensure_suspended_at_column(conn):
+    """users 테이블에 suspended_at 컬럼이 없으면 추가하고 기존 정지 계정의 기준일을 보정합니다."""
+    cols = [r[1] for r in conn.execute("PRAGMA table_info(users)").fetchall()]
+    if 'suspended_at' not in cols:
+        conn.execute("ALTER TABLE users ADD COLUMN suspended_at TIMESTAMP DEFAULT NULL")
+        conn.execute("UPDATE users SET suspended_at = created_at WHERE is_active = 0 AND suspended_at IS NULL")
+        conn.commit()
+
+
+def purge_user_records(conn, user_row):
+    """특정 회원과 연관된 모든 테이블 데이터를 연쇄 삭제합니다."""
+    target_user_id = user_row['id']
+    user_id_str = str(user_row['id'])
+    username = str(user_row['username'])
+
+    conn.execute("DELETE FROM submissions WHERE user_id = ?", (target_user_id,))
+    conn.execute("DELETE FROM ai_lesson_progress WHERE user_id = ?", (target_user_id,))
+    conn.execute("DELETE FROM user_preferences WHERE user_id = ?", (target_user_id,))
+    conn.execute("DELETE FROM entry_projects WHERE user_id = ?", (target_user_id,))
+    conn.execute("DELETE FROM entry_exam_submissions WHERE user_id = ?", (target_user_id,))
+    conn.execute("DELETE FROM projects WHERE user_id = ? OR user_id = ?", (user_id_str, username))
+    conn.execute("DELETE FROM users WHERE id = ?", (target_user_id,))
+
+
+def cleanup_expired_suspended_users(conn):
+    """정지(is_active = 0) 상태가 1년 이상 경과한 일반 회원을 자동 삭제합니다."""
+    ensure_suspended_at_column(conn)
+    expired_users = conn.execute(
+        """
+        SELECT id, username, nickname, role
+        FROM users
+        WHERE is_active = 0
+          AND username != 'admin'
+          AND role != 'admin'
+          AND datetime(COALESCE(suspended_at, created_at)) <= datetime('now', '-1 year')
+        """
+    ).fetchall()
+    for u in expired_users:
+        purge_user_records(conn, u)
+    if expired_users:
+        conn.commit()
+    return len(expired_users)
+
+
 @app.route("/api/admin/users", methods=["GET"])
 @require_admin
 def get_all_users():
     """모든 가입자 정보(관리자 패널용)를 반환합니다."""
     conn = get_db_connection()
-    # [10단계 추가 정보 열람 지원] 생년월일, 소속 학교, 학년, 전화번호 포함
+    cleanup_expired_suspended_users(conn)
+    # [10단계 추가 정보 열람 지원] 생년월일, 소속 학교, 학년, 전화번호, 정지일 포함
     users = conn.execute(
-        'SELECT id, username, nickname, role, is_active, birth_date, school_name, grade, phone_number, can_view_hidden FROM users ORDER BY id DESC'
+        'SELECT id, username, nickname, role, is_active, birth_date, school_name, grade, phone_number, can_view_hidden, suspended_at FROM users ORDER BY id DESC'
     ).fetchall()
     conn.close()
     return jsonify({"users": [dict(u) for u in users]})
@@ -638,7 +683,19 @@ def update_user_status(user_id):
         return jsonify({"detail": "?щ컮瑜댁? ?딆? ?곹깭媛믪엯?덈떎."}), 400
         
     conn = get_db_connection()
-    conn.execute('UPDATE users SET is_active = ? WHERE id = ?', (new_status, user_id))
+    ensure_suspended_at_column(conn)
+    if new_status == 0:
+        conn.execute(
+            '''
+            UPDATE users
+            SET is_active = 0,
+                suspended_at = CASE WHEN is_active = 1 THEN CURRENT_TIMESTAMP ELSE COALESCE(suspended_at, CURRENT_TIMESTAMP) END
+            WHERE id = ?
+            ''',
+            (user_id,)
+        )
+    else:
+        conn.execute('UPDATE users SET is_active = 1, suspended_at = NULL WHERE id = ?', (user_id,))
     conn.commit()
     conn.close()
     return jsonify({"message": "?ъ슜???곹깭媛 ?낅뜲?댄듃?섏뿀?듬땲??"})
@@ -782,19 +839,7 @@ def delete_user(target_user_id):
         if current_admin_id and str(current_admin_id) == str(user['username']):
             return jsonify({"detail": "현재 로그인된 본인 관리자 계정은 삭제할 수 없습니다."}), 400
 
-        user_id_str = str(user['id'])
-        username = str(user['username'])
-
-        # 연관 데이터 정리
-        conn.execute("DELETE FROM submissions WHERE user_id = ?", (target_user_id,))
-        conn.execute("DELETE FROM ai_lesson_progress WHERE user_id = ?", (target_user_id,))
-        conn.execute("DELETE FROM user_preferences WHERE user_id = ?", (target_user_id,))
-        conn.execute("DELETE FROM entry_projects WHERE user_id = ?", (target_user_id,))
-        conn.execute("DELETE FROM entry_exam_submissions WHERE user_id = ?", (target_user_id,))
-        conn.execute("DELETE FROM projects WHERE user_id = ? OR user_id = ?", (user_id_str, username))
-
-        # 회원 레코드 삭제
-        conn.execute("DELETE FROM users WHERE id = ?", (target_user_id,))
+        purge_user_records(conn, user)
         conn.commit()
         return jsonify({
             "message": f"[{user['nickname']}({user['username']})] 회원이 성공적으로 삭제되었습니다."
