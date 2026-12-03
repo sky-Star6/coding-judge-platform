@@ -265,21 +265,64 @@ window.GameToolModeManager = {
     this.applyAll();
   },
 
+  toCodexText(kiloText) {
+    let text = String(kiloText || '');
+    text = text.replace(/VS CODE \+ KILO/g, 'VS CODE + CODEX CLI');
+    text = text.replace(/VS Code \+ Kilo Code/g, 'VS Code + Codex CLI');
+    text = text.replace(/VS Code \+ Kilo/g, 'VS Code + Codex CLI');
+    text = text.replace(/VS Code와 Kilo Code를/g, 'VS Code와 Codex CLI를');
+    text = text.replace(/Kilo Code 채팅창/g, 'Codex CLI 터미널');
+    text = text.replace(/Kilo Code/g, 'Codex CLI');
+    text = text.replace(/Kilo AI/g, 'Codex CLI');
+    text = text.replace(/Kilo 4대 모드 지휘/g, 'Codex CLI 터미널 지휘');
+    text = text.replace(/Kilo Ask·Code 모드/g, 'Codex 질문·구현 지시');
+    text = text.replace(/Kilo Architect/g, 'Codex 설계(Plan)');
+    text = text.replace(/Kilo Debug 모드/g, 'Codex 디버깅');
+    text = text.replace(/Kilo의 Architect·Code·Debug 모드를/g, 'Codex CLI의 분석·설계·구현·디버깅 지시를');
+    text = text.replace(/Kilo 모드를 Architect로 바꾸고/g, 'Codex에게 "수정 없이 설계만 작성" 조건을 붙여');
+    text = text.replace(/Kilo에게/g, 'Codex에게');
+    text = text.replace(/Kilo가/g, 'Codex가');
+    text = text.replace(/Kilo로/g, 'Codex CLI로');
+    text = text.replace(/Kilo/g, 'Codex');
+    text = text.replace(/#KiloCode/g, '#CodexCLI');
+    text = text.replace(/#Architect모드/g, '#설계모드');
+    text = text.replace(/\.kilorules/g, 'AGENTS.md');
+    text = text.replace(/Restore Checkpoint/g, 'Git 되돌리기(git checkout -- .)');
+    text = text.replace(/@([A-Za-z0-9_.\-/]+)/g, '$1');
+    return text;
+  },
+
+  applyTextSwap(rootEl, selector, isCodex) {
+    if (!rootEl) return;
+    if (!this._textNodeMap) this._textNodeMap = new WeakMap();
+    const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, null);
+    const nodes = [];
+    let n;
+    while ((n = walker.nextNode())) {
+      const parent = n.parentElement;
+      if (!parent) continue;
+      if (parent.closest('#game-tool-mode-switcher') || parent.closest('[id^="prompt-text-"]') || parent.hasAttribute('data-kilo-badge')) continue;
+      if (parent.tagName === 'SCRIPT' || parent.tagName === 'STYLE') continue;
+      nodes.push(n);
+    }
+    nodes.forEach((textNode) => {
+      if (!this._textNodeMap.has(textNode)) {
+        const raw = textNode.nodeValue;
+        if (!raw || !/Kilo|kilorules|@[A-Za-z0-9_]|Architect모드|Restore Checkpoint/i.test(raw)) return;
+        this._textNodeMap.set(textNode, raw);
+      }
+      const orig = this._textNodeMap.get(textNode);
+      textNode.nodeValue = isCodex ? this.toCodexText(orig) : orig;
+    });
+  },
+
   toCodexPrompt(kiloText, modeLabel) {
     let text = String(kiloText || '');
-    // Kilo 전용 [Mode: ...] 헤더를 Codex CLI용 지시문으로 변환
     text = text.replace(/\[Mode:\s*Ask\]/gi, '[Codex 질문/분석 - 코드는 수정하지 말고 설명만 답변해 줘]');
     text = text.replace(/\[Mode:\s*Architect\]/gi, '[Codex 설계/계획 - 아직 코드는 수정하지 말고 설계안만 작성해 줘]');
     text = text.replace(/\[Mode:\s*Code\]/gi, '[Codex 코드 구현 요청]');
     text = text.replace(/\[Mode:\s*Debug\]/gi, '[Codex 디버깅 요청]');
-    // @파일명 멘션을 Codex CLI용 일반 파일 경로로 변환
-    text = text.replace(/@([A-Za-z0-9_.\-/]+)/g, '$1');
-    text = text.replace(/Kilo Code/g, 'Codex CLI');
-    text = text.replace(/Kilo에게/g, 'Codex에게');
-    text = text.replace(/Kilo가/g, 'Codex가');
-    text = text.replace(/Kilo/g, 'Codex');
-    text = text.replace(/\.kilorules/g, 'AGENTS.md');
-    text = text.replace(/Restore Checkpoint/g, 'Git 되돌리기(git checkout -- .)');
+    text = this.toCodexText(text);
 
     const isReadOnly = modeLabel && (modeLabel.includes('Ask') || modeLabel.includes('Architect'));
     if (isReadOnly && !text.includes('코드는 수정하지 말고')) {
@@ -356,13 +399,17 @@ window.GameToolModeManager = {
       el.classList.toggle('hidden', !isCodex);
     });
 
-    // 퀘스트 카드 내 모드 배지 및 프롬프트 본문 전환
+    // 퀘스트 카드 내 모드 배지, 제목, 프롬프트 본문 전환
     const badgeMap = {
       'Ask 모드': '질문/분석 (수정 금지)',
       'Architect 모드': '설계/계획 (Plan)',
       'Code 모드': '코드 구현 (Edit)',
-      'Debug 모드': '디버깅 (Debug)'
+      'Debug 모드': '디버깅 (Debug)',
+      '복구 훈련': 'Git 되돌리기'
     };
+
+    // Stage 3 상단 안내, STEP 0, 퀘스트 제목 등 텍스트 일괄 동기화
+    this.applyTextSwap(stage3, 'h3, h4, p, span:not([data-kilo-badge])', isCodex);
 
     stage3.querySelectorAll('article').forEach((card) => {
       let cardModeLabel = '';
@@ -386,6 +433,12 @@ window.GameToolModeManager = {
           : pre.dataset.kiloText;
       });
     });
+
+    // Stage 4 체크리스트 내 도구명도 동기화
+    const stage4 = document.getElementById('stage-content-4');
+    if (stage4) {
+      this.applyTextSwap(stage4, 'label span, label span span', isCodex);
+    }
 
     // 상단 GNB 탭 라벨 업데이트
     const stage3TabText = document.querySelector('#btn-stage3 span:last-child');
@@ -411,6 +464,14 @@ window.GameToolModeManager = {
     }
     if (badge) {
       badge.textContent = isCodex ? 'VS CODE + CODEX CLI' : 'VS CODE + KILO';
+      badge.className = isCodex
+        ? 'text-sm font-mono uppercase font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200'
+        : 'text-sm font-mono uppercase font-bold px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-700 border border-violet-200';
+    }
+    // 홈 페이지 히어로 & 12강 카드 내 텍스트도 선택한 도구에 맞게 전환
+    const homeMain = document.getElementById('main-content');
+    if (homeMain) {
+      this.applyTextSwap(homeMain, 'h1 span, h3, h4, p, span', isCodex);
     }
     document.querySelectorAll('[data-kilo-only]').forEach((el) => {
       el.classList.toggle('hidden', isCodex);
