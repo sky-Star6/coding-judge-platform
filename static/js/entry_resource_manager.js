@@ -1544,7 +1544,9 @@
             const originalInjectObject = Entry.Playground.prototype.injectObject;
             if (originalInjectObject) {
                 Entry.Playground.prototype.injectObject = function (object) {
-                    if (this.tabViewElements && this.tabViewElements.code && this.tabViewElements.code.classList && this.tabViewElements.code.classList.contains('entryTabSelected')) {
+                    if (this.viewMode_ && this.viewMode_ !== 'default' && this.viewMode_ !== 'code' &&
+                        this.tabViewElements && this.tabViewElements.code && this.tabViewElements.code.classList &&
+                        this.tabViewElements.code.classList.contains('entryTabSelected')) {
                         this.viewMode_ = 'code';
                         this.selectedViewMode = 'code';
                     }
