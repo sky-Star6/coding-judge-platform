@@ -301,7 +301,7 @@ window.GameToolModeManager = {
     while ((n = walker.nextNode())) {
       const parent = n.parentElement;
       if (!parent) continue;
-      if (parent.closest('#game-tool-mode-switcher') || parent.closest('[id^="prompt-text-"]') || parent.hasAttribute('data-kilo-badge')) continue;
+      if (parent.closest('#game-tool-mode-switcher') || parent.closest('[role="group"][aria-label="AI 도구 선택"]') || parent.closest('[id^="prompt-text-"]') || parent.hasAttribute('data-kilo-badge')) continue;
       if (parent.tagName === 'SCRIPT' || parent.tagName === 'STYLE') continue;
       nodes.push(n);
     }
