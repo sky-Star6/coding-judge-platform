@@ -14,6 +14,7 @@ import {
   Cpu,
   Rocket
 } from 'lucide-react';
+import { useGameToolMode } from './ToolModeSwitcher';
 
 interface GameLessonItem {
   id: number;
@@ -220,6 +221,7 @@ const GAME_LESSONS_DATA: GameLessonItem[] = [
 export const GameCourseHome: React.FC = () => {
   const [lessons, setLessons] = useState<GameLessonItem[]>(GAME_LESSONS_DATA);
   const [completedCount, setCompletedCount] = useState<number>(0);
+  const [toolMode, setToolMode] = useGameToolMode();
 
   useEffect(() => {
     // LocalStorage 연동: game_lesson_01_completed ~ game_lesson_12_completed
@@ -271,12 +273,12 @@ export const GameCourseHome: React.FC = () => {
                 <span className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
                   나만의 웹 아케이드 게임 만들기
                 </span>
-                <span className="text-xs font-mono uppercase font-bold px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-700 border border-violet-200">
-                  VS CODE + KILO
+                <span className="text-sm font-mono uppercase font-bold px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-700 border border-violet-200">
+                  {toolMode === 'codex' ? 'VS CODE + CODEX CLI' : 'VS CODE + KILO'}
                 </span>
               </div>
-              <p className="text-xs text-slate-500 hidden sm:block">
-                VS Code Kilo AI 에이전트와 협업해 설계·구현·디버깅·배포까지 완주하는 12강 실전 트랙
+              <p className="text-sm text-slate-500 hidden sm:block">
+                Kilo Code · Codex CLI 2가지 AI 코딩 도구로 설계부터 배포까지 완주하는 12강 실전 트랙
               </p>
             </div>
           </div>
@@ -342,9 +344,9 @@ export const GameCourseHome: React.FC = () => {
           </div>
         </section>
 
-        {/* 2. 학습 진도 통계 카드 */}
-        <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="space-y-1 w-full md:w-auto">
+        {/* 2. 학습 진도 통계 & AI 도구 선택 카드 */}
+        <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+          <div className="space-y-1 w-full lg:w-auto">
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <Award className="w-5 h-5 text-violet-600" />
               <span>내 12강 게임 개발 진도</span>
@@ -354,18 +356,41 @@ export const GameCourseHome: React.FC = () => {
             </p>
           </div>
 
-          <div className="w-full md:w-72 space-y-2">
-            <div className="flex items-center justify-between text-sm font-bold">
-              <span className="text-slate-600">진행률</span>
-              <span className="text-violet-600 font-mono">
-                {completedCount} / {lessons.length}강 완주 ({progressPercent}%)
-              </span>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full lg:w-auto">
+            <div className="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 self-start sm:self-auto" role="group" aria-label="AI 도구 선택">
+              <button
+                type="button"
+                onClick={() => setToolMode('kilo')}
+                className={`px-3.5 py-1.5 rounded-lg text-sm font-bold cursor-pointer transition-all ${
+                  toolMode === 'kilo' ? 'bg-white text-violet-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                🟣 Kilo Code
+              </button>
+              <button
+                type="button"
+                onClick={() => setToolMode('codex')}
+                className={`px-3.5 py-1.5 rounded-lg text-sm font-bold cursor-pointer transition-all ${
+                  toolMode === 'codex' ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                🟢 Codex CLI
+              </button>
             </div>
-            <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
-              <div
-                className="h-full bg-gradient-to-r from-violet-600 to-cyan-500 rounded-full transition-all duration-500"
-                style={{ width: `${progressPercent}%` }}
-              />
+
+            <div className="w-full sm:w-64 space-y-2">
+              <div className="flex items-center justify-between text-sm font-bold">
+                <span className="text-slate-600">진행률</span>
+                <span className="text-violet-600 font-mono">
+                  {completedCount} / {lessons.length}강 완주 ({progressPercent}%)
+                </span>
+              </div>
+              <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                <div
+                  className="h-full bg-gradient-to-r from-violet-600 to-cyan-500 rounded-full transition-all duration-500"
+                  style={{ width: `${progressPercent}%` }}
+                />
+              </div>
             </div>
           </div>
         </section>

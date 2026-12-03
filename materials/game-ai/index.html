@@ -25,9 +25,9 @@
         <div>
           <div class="flex items-center gap-2">
             <span class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">나만의 웹 아케이드 게임 만들기</span>
-            <span class="text-xs font-mono uppercase font-bold px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-700 border border-violet-200">VS CODE + KILO</span>
+            <span id="home-tool-badge" class="text-sm font-mono uppercase font-bold px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-700 border border-violet-200">VS CODE + KILO</span>
           </div>
-          <p class="text-xs text-slate-500 hidden sm:block">VS Code Kilo AI 에이전트와 협업해 설계·구현·디버깅·배포까지 완주하는 12강 실전 트랙</p>
+          <p class="text-sm text-slate-500 hidden sm:block">Kilo Code · Codex CLI 2가지 AI 코딩 도구로 설계부터 배포까지 완주하는 12강 실전 트랙</p>
         </div>
       </div>
 
@@ -88,9 +88,9 @@
       </div>
     </section>
 
-    <!-- [2. 학습 진도 통계 카드] -->
-    <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
-      <div class="space-y-1 w-full md:w-auto">
+    <!-- [2. 학습 진도 통계 & AI 도구 선택 카드] -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+      <div class="space-y-1 w-full lg:w-auto">
         <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
           <i data-lucide="award" class="w-5 h-5 text-violet-600"></i>
           <span>내 12강 게임 개발 진도</span>
@@ -98,13 +98,20 @@
         <p class="text-sm text-slate-500">이전 강의의 체크리스트를 완료하면 다음 강의가 자동으로 잠금 해제됩니다.</p>
       </div>
 
-      <div class="w-full md:w-72 space-y-2">
-        <div class="flex items-center justify-between text-sm font-bold">
-          <span class="text-slate-600">진행률</span>
-          <span id="game-home-progress-text" class="text-violet-600 font-mono">0 / 12강 완주 (0%)</span>
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full lg:w-auto">
+        <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 self-start sm:self-auto" role="group" aria-label="AI 도구 선택">
+          <button type="button" id="home-btn-mode-kilo" onclick="GameToolModeManager.setMode('kilo')" class="px-3.5 py-1.5 rounded-lg text-sm font-bold bg-white text-violet-700 shadow-sm cursor-pointer transition-all">🟣 Kilo Code</button>
+          <button type="button" id="home-btn-mode-codex" onclick="GameToolModeManager.setMode('codex')" class="px-3.5 py-1.5 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 cursor-pointer transition-all">🟢 Codex CLI</button>
         </div>
-        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
-          <div id="game-home-progress-bar" class="h-full bg-gradient-to-r from-violet-600 to-cyan-500 rounded-full transition-all duration-500 w-0"></div>
+
+        <div class="w-full sm:w-64 space-y-2">
+          <div class="flex items-center justify-between text-sm font-bold">
+            <span class="text-slate-600">진행률</span>
+            <span id="game-home-progress-text" class="text-violet-600 font-mono">0 / 12강 완주 (0%)</span>
+          </div>
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+            <div id="game-home-progress-bar" class="h-full bg-gradient-to-r from-violet-600 to-cyan-500 rounded-full transition-all duration-500 w-0"></div>
+          </div>
         </div>
       </div>
     </section>

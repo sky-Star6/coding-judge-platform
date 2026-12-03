@@ -17,6 +17,7 @@ import {
   CheckSquare,
   Award
 } from 'lucide-react';
+import { useGameToolMode, ToolModeSwitcher, toCodexBadge, toCodexPrompt } from '../ToolModeSwitcher';
 
 type StageId = 'stage1' | 'stage2' | 'stage3' | 'stage4' | 'all';
 
@@ -33,6 +34,7 @@ const checkAABB = (a: Rect, b: Rect) =>
 export const GameLesson04: React.FC = () => {
   const [activeStage, setActiveStage] = useState<StageId>('stage1');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [toolMode, setToolMode] = useGameToolMode();
   const [checklist, setChecklist] = useState<boolean[]>([false, false, false, false, false, false]);
 
   const [score, setScore] = useState(0);
@@ -589,6 +591,7 @@ export const GameLesson04: React.FC = () => {
 
         {showStage('stage3') && (
           <section className="space-y-8">
+            <ToolModeSwitcher mode={toolMode} onChange={setToolMode} />
             <div className="space-y-1">
               <div className="flex items-center gap-2 text-indigo-600">
                 <Terminal className="w-5 h-5" />
@@ -604,7 +607,7 @@ export const GameLesson04: React.FC = () => {
                 <article key={q.id} className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
                     <div className="flex items-center gap-2.5">
-                      <span className={`px-2.5 py-1 rounded-lg font-mono text-sm font-extrabold ${q.badgeClass}`}>{q.badge}</span>
+                      <span className={`px-2.5 py-1 rounded-lg font-mono text-sm font-extrabold ${q.badgeClass}`}>{toCodexBadge(q.badge, toolMode)}</span>
                       <div>
                         <h4 className="text-base font-bold text-slate-900">{q.title}</h4>
                         <span className="text-sm font-mono text-indigo-600 font-bold block">{q.sub}</span>
@@ -612,7 +615,7 @@ export const GameLesson04: React.FC = () => {
                     </div>
                     <button
                       type="button"
-                      onClick={() => handleCopy(q.id, q.text)}
+                      onClick={() => handleCopy(q.id, toCodexPrompt(q.text, toolMode, q.badge))}
                       className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer"
                     >
                       {copiedId === q.id ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
@@ -620,7 +623,7 @@ export const GameLesson04: React.FC = () => {
                     </button>
                   </div>
                   <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">
-                    {q.text}
+                    {toCodexPrompt(q.text, toolMode, q.badge)}
                   </div>
                 </article>
               ))}

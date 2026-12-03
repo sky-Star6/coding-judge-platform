@@ -22,12 +22,14 @@ import {
   ArrowLeft,
   ArrowUp
 } from 'lucide-react';
+import { useGameToolMode, ToolModeSwitcher, toCodexBadge, toCodexPrompt } from '../ToolModeSwitcher';
 
 type StageId = 'stage1' | 'stage2' | 'stage3' | 'stage4' | 'all';
 
 export const GameLesson12: React.FC = () => {
   const [activeStage, setActiveStage] = useState<StageId>('stage1');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [toolMode, setToolMode] = useGameToolMode();
   const [checklist, setChecklist] = useState<boolean[]>([false, false, false, false, false, false]);
 
   const [ghUser, setGhUser] = useState<string>('junior-dev');
@@ -443,6 +445,7 @@ GitHub Pages 하위 경로(https://아이디.github.io/저장소명/)에서도 �
         {/* STAGE 3 */}
         {isVisible('stage3') && (
           <section className="space-y-6">
+            <ToolModeSwitcher mode={toolMode} onChange={setToolMode} />
             <article className="bg-amber-50 border border-amber-200 rounded-2xl p-5 flex items-start gap-3">
               <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
               <div className="space-y-1">
@@ -459,12 +462,12 @@ GitHub Pages 하위 경로(https://아이디.github.io/저장소명/)에서도 �
               <article key={q.id} className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    <span className={`px-2.5 py-1 rounded-lg text-sm font-extrabold font-mono ${q.badgeCls}`}>{q.badge}</span>
+                    <span className={`px-2.5 py-1 rounded-lg text-sm font-extrabold font-mono ${q.badgeCls}`}>{toCodexBadge(q.badge, toolMode)}</span>
                     <h4 className="text-base font-bold text-slate-900">{q.title}</h4>
                   </div>
                   <button
                     type="button"
-                    onClick={() => copyPrompt(q.id, q.prompt)}
+                    onClick={() => copyPrompt(q.id, toCodexPrompt(q.prompt, toolMode, q.badge))}
                     className={`px-3.5 py-1.5 rounded-xl text-white text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                       copiedId === q.id ? 'bg-emerald-600' : 'bg-slate-900 hover:bg-slate-800'
                     }`}
@@ -473,7 +476,7 @@ GitHub Pages 하위 경로(https://아이디.github.io/저장소명/)에서도 �
                     <span>{copiedId === q.id ? '복사됨! ✨' : '프롬프트 복사'}</span>
                   </button>
                 </div>
-                <pre className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">{q.prompt}</pre>
+                <pre className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">{toCodexPrompt(q.prompt, toolMode, q.badge)}</pre>
               </article>
             ))}
 

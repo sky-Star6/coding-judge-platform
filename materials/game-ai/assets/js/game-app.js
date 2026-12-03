@@ -241,3 +241,194 @@ window.syncGameLessonCompletion = async function(lessonId) {
     localStorage.setItem(`${key}_completed`, 'true');
   } catch (e) {}
 };
+
+// ------------------------------------------------------------------------------
+// 5. AI 도구 모드 관리자 (Kilo Code <-> Codex CLI 2모드 스위처)
+// ------------------------------------------------------------------------------
+window.GameToolModeManager = {
+  STORAGE_KEY: 'game_ai_tool_mode',
+
+  getMode() {
+    try {
+      const saved = localStorage.getItem(this.STORAGE_KEY);
+      return saved === 'codex' ? 'codex' : 'kilo';
+    } catch (e) {
+      return 'kilo';
+    }
+  },
+
+  setMode(mode) {
+    const next = mode === 'codex' ? 'codex' : 'kilo';
+    try {
+      localStorage.setItem(this.STORAGE_KEY, next);
+    } catch (e) {}
+    this.applyAll();
+  },
+
+  toCodexPrompt(kiloText, modeLabel) {
+    let text = String(kiloText || '');
+    // Kilo 전용 [Mode: ...] 헤더를 Codex CLI용 지시문으로 변환
+    text = text.replace(/\[Mode:\s*Ask\]/gi, '[Codex 질문/분석 - 코드는 수정하지 말고 설명만 답변해 줘]');
+    text = text.replace(/\[Mode:\s*Architect\]/gi, '[Codex 설계/계획 - 아직 코드는 수정하지 말고 설계안만 작성해 줘]');
+    text = text.replace(/\[Mode:\s*Code\]/gi, '[Codex 코드 구현 요청]');
+    text = text.replace(/\[Mode:\s*Debug\]/gi, '[Codex 디버깅 요청]');
+    // @파일명 멘션을 Codex CLI용 일반 파일 경로로 변환
+    text = text.replace(/@([A-Za-z0-9_.\-/]+)/g, '$1');
+    text = text.replace(/Kilo Code/g, 'Codex CLI');
+    text = text.replace(/Kilo에게/g, 'Codex에게');
+    text = text.replace(/Kilo가/g, 'Codex가');
+    text = text.replace(/Kilo/g, 'Codex');
+    text = text.replace(/\.kilorules/g, 'AGENTS.md');
+    text = text.replace(/Restore Checkpoint/g, 'Git 되돌리기(git checkout -- .)');
+
+    const isReadOnly = modeLabel && (modeLabel.includes('Ask') || modeLabel.includes('Architect'));
+    if (isReadOnly && !text.includes('코드는 수정하지 말고')) {
+      text = '[Codex CLI 안내: 아직 코드는 수정하지 말고 설명·설계만 답변해 주세요]\n\n' + text;
+    }
+    return text;
+  },
+
+  ensureStage3Switcher() {
+    const stage3 = document.getElementById('stage-content-3');
+    if (!stage3 || document.getElementById('game-tool-mode-switcher')) return;
+
+    const bar = document.createElement('div');
+    bar.id = 'game-tool-mode-switcher';
+    bar.className = 'rounded-2xl bg-white border-2 border-indigo-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4';
+    bar.innerHTML = `
+      <div class="space-y-1">
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-extrabold text-indigo-700">AI 코딩 도구 선택</span>
+          <span id="tool-mode-pill" class="px-2.5 py-0.5 rounded-full text-sm font-bold bg-violet-100 text-violet-700">Kilo Code</span>
+        </div>
+        <p id="tool-mode-desc" class="text-sm text-slate-600">VS Code 확장 프로그램 <strong>Kilo Code</strong> 채팅창(@파일 태그) 기준 프롬프트를 보여줍니다.</p>
+      </div>
+      <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0" role="group" aria-label="AI 도구 선택">
+        <button type="button" id="btn-mode-kilo" onclick="GameToolModeManager.setMode('kilo')" class="px-3.5 py-2 rounded-lg text-sm font-bold transition-all cursor-pointer bg-white text-violet-700 shadow-sm">
+          🟣 Kilo Code
+        </button>
+        <button type="button" id="btn-mode-codex" onclick="GameToolModeManager.setMode('codex')" class="px-3.5 py-2 rounded-lg text-sm font-bold transition-all cursor-pointer text-slate-600 hover:text-slate-900">
+          🟢 Codex CLI
+        </button>
+      </div>
+    `;
+    stage3.insertBefore(bar, stage3.firstChild);
+  },
+
+  applyLessonStage3(mode) {
+    const stage3 = document.getElementById('stage-content-3');
+    if (!stage3) return;
+    this.ensureStage3Switcher();
+
+    const isCodex = mode === 'codex';
+    const kiloBtn = document.getElementById('btn-mode-kilo');
+    const codexBtn = document.getElementById('btn-mode-codex');
+    const pill = document.getElementById('tool-mode-pill');
+    const desc = document.getElementById('tool-mode-desc');
+
+    if (kiloBtn) {
+      kiloBtn.className = !isCodex
+        ? 'px-3.5 py-2 rounded-lg text-sm font-bold transition-all cursor-pointer bg-white text-violet-700 shadow-sm'
+        : 'px-3.5 py-2 rounded-lg text-sm font-bold transition-all cursor-pointer text-slate-600 hover:text-slate-900';
+    }
+    if (codexBtn) {
+      codexBtn.className = isCodex
+        ? 'px-3.5 py-2 rounded-lg text-sm font-bold transition-all cursor-pointer bg-white text-emerald-700 shadow-sm'
+        : 'px-3.5 py-2 rounded-lg text-sm font-bold transition-all cursor-pointer text-slate-600 hover:text-slate-900';
+    }
+    if (pill) {
+      pill.textContent = isCodex ? 'Codex CLI' : 'Kilo Code';
+      pill.className = isCodex
+        ? 'px-2.5 py-0.5 rounded-full text-sm font-bold bg-emerald-100 text-emerald-700'
+        : 'px-2.5 py-0.5 rounded-full text-sm font-bold bg-violet-100 text-violet-700';
+    }
+    if (desc) {
+      desc.innerHTML = isCodex
+        ? 'VS Code 터미널에서 <span class="font-mono font-bold text-emerald-700">codex</span> 를 실행해 붙여넣는 터미널 에이전트 기준 프롬프트를 보여줍니다.'
+        : 'VS Code 확장 프로그램 <strong>Kilo Code</strong> 채팅창(@파일 태그) 기준 프롬프트를 보여줍니다.';
+    }
+
+    // 전용 블록 토글 (data-kilo-only / data-codex-only)
+    document.querySelectorAll('[data-kilo-only]').forEach((el) => {
+      el.classList.toggle('hidden', isCodex);
+    });
+    document.querySelectorAll('[data-codex-only]').forEach((el) => {
+      el.classList.toggle('hidden', !isCodex);
+    });
+
+    // 퀘스트 카드 내 모드 배지 및 프롬프트 본문 전환
+    const badgeMap = {
+      'Ask 모드': '질문/분석 (수정 금지)',
+      'Architect 모드': '설계/계획 (Plan)',
+      'Code 모드': '코드 구현 (Edit)',
+      'Debug 모드': '디버깅 (Debug)'
+    };
+
+    stage3.querySelectorAll('article').forEach((card) => {
+      let cardModeLabel = '';
+      card.querySelectorAll('span').forEach((sp) => {
+        if (!sp.dataset.kiloBadge) {
+          const txt = sp.textContent.trim();
+          if (badgeMap[txt]) sp.dataset.kiloBadge = txt;
+        }
+        if (sp.dataset.kiloBadge) {
+          cardModeLabel = sp.dataset.kiloBadge;
+          sp.textContent = isCodex ? badgeMap[sp.dataset.kiloBadge] : sp.dataset.kiloBadge;
+        }
+      });
+
+      card.querySelectorAll('[id^="prompt-text-"]').forEach((pre) => {
+        if (!pre.dataset.kiloText) {
+          pre.dataset.kiloText = pre.textContent;
+        }
+        pre.textContent = isCodex
+          ? this.toCodexPrompt(pre.dataset.kiloText, cardModeLabel)
+          : pre.dataset.kiloText;
+      });
+    });
+
+    // 상단 GNB 탭 라벨 업데이트
+    const stage3TabText = document.querySelector('#btn-stage3 span:last-child');
+    if (stage3TabText) {
+      stage3TabText.textContent = isCodex ? '실전 Codex 퀘스트' : '실전 Kilo 퀘스트';
+    }
+  },
+
+  applyHome(mode) {
+    const isCodex = mode === 'codex';
+    const kiloBtn = document.getElementById('home-btn-mode-kilo');
+    const codexBtn = document.getElementById('home-btn-mode-codex');
+    const badge = document.getElementById('home-tool-badge');
+    if (kiloBtn) {
+      kiloBtn.className = !isCodex
+        ? 'px-3.5 py-1.5 rounded-lg text-sm font-bold bg-white text-violet-700 shadow-sm cursor-pointer transition-all'
+        : 'px-3.5 py-1.5 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 cursor-pointer transition-all';
+    }
+    if (codexBtn) {
+      codexBtn.className = isCodex
+        ? 'px-3.5 py-1.5 rounded-lg text-sm font-bold bg-white text-emerald-700 shadow-sm cursor-pointer transition-all'
+        : 'px-3.5 py-1.5 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 cursor-pointer transition-all';
+    }
+    if (badge) {
+      badge.textContent = isCodex ? 'VS CODE + CODEX CLI' : 'VS CODE + KILO';
+    }
+    document.querySelectorAll('[data-kilo-only]').forEach((el) => {
+      el.classList.toggle('hidden', isCodex);
+    });
+    document.querySelectorAll('[data-codex-only]').forEach((el) => {
+      el.classList.toggle('hidden', !isCodex);
+    });
+  },
+
+  applyAll() {
+    const mode = this.getMode();
+    this.applyHome(mode);
+    this.applyLessonStage3(mode);
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (window.GameToolModeManager) {
+    window.GameToolModeManager.applyAll();
+  }
+});

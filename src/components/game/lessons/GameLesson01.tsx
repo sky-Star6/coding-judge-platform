@@ -28,6 +28,7 @@ import {
   Wrench,
   Download
 } from 'lucide-react';
+import { useGameToolMode, ToolModeSwitcher, toCodexBadge, toCodexPrompt } from '../ToolModeSwitcher';
 
 interface Ball {
   x: number;
@@ -45,6 +46,7 @@ const NEON_COLORS = ['#06b6d4', '#a855f7', '#10b981', '#f59e0b', '#ec4899'];
 export const GameLesson01: React.FC = () => {
   const [activeStage, setActiveStage] = useState<StageId>('stage1');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [toolMode, setToolMode] = useGameToolMode();
 
   // 체크리스트 상태
   const [checklist, setChecklist] = useState<boolean[]>([false, false, false, false, false, false]);
@@ -688,6 +690,7 @@ export const GameLesson01: React.FC = () => {
         {/* STAGE 3 */}
         {showStage('stage3') && (
           <section className="space-y-8">
+            <ToolModeSwitcher mode={toolMode} onChange={setToolMode} />
             <div className="space-y-1">
               <div className="flex items-center gap-2 text-indigo-600">
                 <Terminal className="w-5 h-5" />
@@ -701,47 +704,84 @@ export const GameLesson01: React.FC = () => {
               </p>
             </div>
 
-            <article className="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-2xl border border-indigo-500/30 p-6 sm:p-7 shadow-md space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-cyan-300">
-                  <Wrench className="w-5 h-5" />
-                  <h4 className="text-base font-bold text-white">STEP 0. 스타터 템플릿 받기 &amp; VS Code + Kilo 세팅</h4>
+            {toolMode === 'kilo' ? (
+              <article className="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-2xl border border-indigo-500/30 p-6 sm:p-7 shadow-md space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-cyan-300">
+                    <Wrench className="w-5 h-5" />
+                    <h4 className="text-base font-bold text-white">STEP 0. 스타터 템플릿 받기 &amp; VS Code + Kilo 세팅</h4>
+                  </div>
+                  <a
+                    href="/materials/game-ai/starter/01-arcade-starter.zip"
+                    download="01-arcade-starter.zip"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-sm font-extrabold shadow-lg transition-all"
+                  >
+                    <Download className="w-4 h-4" />
+                    <span>스타터 템플릿 다운로드 (.zip)</span>
+                  </a>
                 </div>
-                <a
-                  href="/materials/game-ai/starter/01-arcade-starter.zip"
-                  download="01-arcade-starter.zip"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-sm font-extrabold shadow-lg transition-all"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>스타터 템플릿 다운로드 (.zip)</span>
-                </a>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                <div className="p-3.5 rounded-xl bg-white/5 border border-white/10 space-y-1">
-                  <span className="font-bold text-cyan-300 block">1. 압축 풀고 VS Code로 열기</span>
-                  <p className="text-slate-300 leading-relaxed"><span className="font-mono text-white">01-arcade-starter.zip</span> 압축을 풀고, VS Code → <span className="font-mono text-white">File &gt; Open Folder</span>로 엽니다.</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                  <div className="p-3.5 rounded-xl bg-white/5 border border-white/10 space-y-1">
+                    <span className="font-bold text-cyan-300 block">1. 압축 풀고 VS Code로 열기</span>
+                    <p className="text-slate-300 leading-relaxed"><span className="font-mono text-white">01-arcade-starter.zip</span> 압축을 풀고, VS Code → <span className="font-mono text-white">File &gt; Open Folder</span>로 엽니다.</p>
+                  </div>
+                  <div className="p-3.5 rounded-xl bg-white/5 border border-white/10 space-y-1">
+                    <span className="font-bold text-cyan-300 block">2. 확장 2개 설치</span>
+                    <p className="text-slate-300 leading-relaxed">좌측 확장(Extensions) 탭에서 <span className="font-mono text-white">Kilo Code</span>와 <span className="font-mono text-white">Live Server</span>를 설치합니다.</p>
+                  </div>
+                  <div className="p-3.5 rounded-xl bg-white/5 border border-white/10 space-y-1">
+                    <span className="font-bold text-cyan-300 block">3. .kilorules 자동 보호막</span>
+                    <p className="text-slate-300 leading-relaxed">폴더 안의 <span className="font-mono text-white">.kilorules</span> 파일 덕분에 Kilo가 한국어 주석을 달고 기존 코드를 안전하게 지켜줍니다.</p>
+                  </div>
+                  <div className="p-3.5 rounded-xl bg-white/5 border border-white/10 space-y-1">
+                    <span className="font-bold text-cyan-300 block">4. Go Live로 바로 실행</span>
+                    <p className="text-slate-300 leading-relaxed">VS Code 우측 하단 <strong>Go Live</strong>를 눌러 <span className="font-mono text-white">index.html</span>이 브라우저에 뜨는지 확인하세요.</p>
+                  </div>
                 </div>
-                <div className="p-3.5 rounded-xl bg-white/5 border border-white/10 space-y-1">
-                  <span className="font-bold text-cyan-300 block">2. 확장 2개 설치</span>
-                  <p className="text-slate-300 leading-relaxed">좌측 확장(Extensions) 탭에서 <span className="font-mono text-white">Kilo Code</span>와 <span className="font-mono text-white">Live Server</span>를 설치합니다.</p>
+              </article>
+            ) : (
+              <article className="bg-gradient-to-br from-slate-900 to-emerald-950 text-white rounded-2xl border border-emerald-500/30 p-6 sm:p-7 shadow-md space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-emerald-300">
+                    <Terminal className="w-5 h-5" />
+                    <h4 className="text-base font-bold text-white">STEP 0. 스타터 템플릿 받기 &amp; Codex CLI 터미널 세팅</h4>
+                  </div>
+                  <a
+                    href="/materials/game-ai/starter/01-arcade-starter.zip"
+                    download="01-arcade-starter.zip"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-sm font-extrabold shadow-lg transition-all"
+                  >
+                    <Download className="w-4 h-4" />
+                    <span>스타터 템플릿 다운로드 (.zip)</span>
+                  </a>
                 </div>
-                <div className="p-3.5 rounded-xl bg-white/5 border border-white/10 space-y-1">
-                  <span className="font-bold text-cyan-300 block">3. .kilorules 자동 보호막</span>
-                  <p className="text-slate-300 leading-relaxed">폴더 안의 <span className="font-mono text-white">.kilorules</span> 파일 덕분에 Kilo가 한국어 주석을 달고 기존 코드를 안전하게 지켜줍니다.</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                  <div className="p-3.5 rounded-xl bg-white/5 border border-white/10 space-y-1">
+                    <span className="font-bold text-emerald-300 block">1. 압축 풀고 VS Code 터미널 열기</span>
+                    <p className="text-slate-300 leading-relaxed"><span className="font-mono text-white">01-arcade-starter.zip</span> 압축을 풀고 VS Code로 연 뒤, <span className="font-mono text-white">Ctrl + `</span> 로 터미널을 엽니다.</p>
+                  </div>
+                  <div className="p-3.5 rounded-xl bg-white/5 border border-white/10 space-y-1">
+                    <span className="font-bold text-emerald-300 block">2. Codex CLI 설치 &amp; 실행</span>
+                    <p className="text-slate-300 leading-relaxed">터미널에 <span className="font-mono text-white">npm install -g @openai/codex</span> 설치 후 <span className="font-mono text-white">codex</span> 를 입력해 로그인합니다.</p>
+                  </div>
+                  <div className="p-3.5 rounded-xl bg-white/5 border border-white/10 space-y-1">
+                    <span className="font-bold text-emerald-300 block">3. AGENTS.md 자동 보호막</span>
+                    <p className="text-slate-300 leading-relaxed">폴더 안의 <span className="font-mono text-white">AGENTS.md</span> 파일을 Codex가 자동으로 읽어 한국어 주석과 안전 수칙을 지킵니다.</p>
+                  </div>
+                  <div className="p-3.5 rounded-xl bg-white/5 border border-white/10 space-y-1">
+                    <span className="font-bold text-emerald-300 block">4. Live Server(Go Live)로 실행</span>
+                    <p className="text-slate-300 leading-relaxed">확장 탭에서 <span className="font-mono text-white">Live Server</span>를 설치하고 우측 하단 <strong>Go Live</strong>로 게임을 확인하세요.</p>
+                  </div>
                 </div>
-                <div className="p-3.5 rounded-xl bg-white/5 border border-white/10 space-y-1">
-                  <span className="font-bold text-cyan-300 block">4. Go Live로 바로 실행</span>
-                  <p className="text-slate-300 leading-relaxed">VS Code 우측 하단 <strong>Go Live</strong>를 눌러 <span className="font-mono text-white">index.html</span>이 브라우저에 뜨는지 확인하세요.</p>
-                </div>
-              </div>
-            </article>
+              </article>
+            )}
 
             <div className="space-y-6">
               {prompts.map((q) => (
                 <article key={q.id} className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
                     <div className="flex items-center gap-2.5">
-                      <span className={`px-2.5 py-1 rounded-lg font-mono text-sm font-extrabold ${q.badgeClass}`}>{q.badge}</span>
+                      <span className={`px-2.5 py-1 rounded-lg font-mono text-sm font-extrabold ${q.badgeClass}`}>{toCodexBadge(q.badge, toolMode)}</span>
                       <div>
                         <h4 className="text-base font-bold text-slate-900">{q.title}</h4>
                         <span className="text-sm font-mono text-indigo-600 font-bold block">{q.sub}</span>
@@ -749,7 +789,7 @@ export const GameLesson01: React.FC = () => {
                     </div>
                     <button
                       type="button"
-                      onClick={() => handleCopyPrompt(q.id, q.text)}
+                      onClick={() => handleCopyPrompt(q.id, toCodexPrompt(q.text, toolMode, q.badge))}
                       className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer"
                     >
                       {copiedId === q.id ? (
@@ -767,7 +807,7 @@ export const GameLesson01: React.FC = () => {
                   </div>
 
                   <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">
-                    {q.text}
+                    {toCodexPrompt(q.text, toolMode, q.badge)}
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
