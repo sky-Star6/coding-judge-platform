@@ -707,14 +707,30 @@
         const file = e.target.files && e.target.files[0];
         if (!file) return;
 
+        const extMatch = file.name.match(/\.([^/.]+)$/);
+        const fileExt = extMatch ? ('.' + extMatch[1].toLowerCase()) : '';
+
         const reader = new FileReader();
         reader.onload = function (evt) {
             const dataUrl = evt.target.result;
             uploadedFileCache = {
                 file: file,
                 name: file.name.replace(/\.[^/.]+$/, ''),
-                dataUrl: dataUrl
+                ext: fileExt,
+                dataUrl: dataUrl,
+                duration: 2
             };
+            if (currentMode === 'sound' || (file.type && file.type.startsWith('audio/'))) {
+                try {
+                    const tmpAudio = new Audio();
+                    tmpAudio.onloadedmetadata = function () {
+                        if (uploadedFileCache && uploadedFileCache.dataUrl === dataUrl && isFinite(tmpAudio.duration) && tmpAudio.duration > 0) {
+                            uploadedFileCache.duration = Math.max(0.1, Math.round(tmpAudio.duration * 10) / 10);
+                        }
+                    };
+                    tmpAudio.src = dataUrl;
+                } catch (err) {}
+            }
             const previewEl = document.getElementById('rm-upload-preview');
             previewEl.style.display = 'block';
             previewEl.textContent = `✔ 파일이 준비되었습니다: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
@@ -957,6 +973,8 @@
                     id: Entry.generateHash(),
                     objectId: targetObj.id,
                     name: uploadedFileCache.name,
+                    filename: Entry.generateHash(),
+                    ext: uploadedFileCache.ext || '.mp3',
                     fileurl: uploadedFileCache.dataUrl,
                     duration: uploadedFileCache.duration || 2
                 };
@@ -970,6 +988,9 @@
                         Entry.playground.injectSound && Entry.playground.injectSound(true);
                         Entry.playground.selectSound && Entry.playground.selectSound(newSound);
                     }
+                }
+                if (Entry.playground && Entry.playground.reloadPlayground) {
+                    try { Entry.playground.reloadPlayground(); } catch (e) {}
                 }
             } else if (currentMode === 'picture') {
                 const targetObj = getTargetObject();
@@ -1079,11 +1100,14 @@
                 return;
             }
             selectedItems.forEach(snd => {
-                const soundUrl = snd.fileurl || `https://playentry.org/uploads/${snd.filename.slice(0, 2)}/${snd.filename.slice(2, 4)}/${snd.filename}.mp3`;
+                const soundExt = snd.ext || '.mp3';
+                const soundUrl = snd.fileurl || `https://playentry.org/uploads/${snd.filename.slice(0, 2)}/${snd.filename.slice(2, 4)}/${snd.filename}${soundExt}`;
                 const newSound = {
                     id: Entry.generateHash(),
                     objectId: targetObj.id,
                     name: snd.name,
+                    filename: snd.filename || Entry.generateHash(),
+                    ext: soundExt,
                     fileurl: soundUrl,
                     duration: snd.duration || 1
                 };
@@ -1099,6 +1123,9 @@
                     }
                 }
             });
+            if (Entry.playground && Entry.playground.reloadPlayground) {
+                try { Entry.playground.reloadPlayground(); } catch (e) {}
+            }
         } else if (currentMode === 'picture') {
             const targetObj = getTargetObject();
             if (!targetObj) {
@@ -1538,6 +1565,55 @@
             };
         }
 
+        // 4.5. Entry.initSound 후킹 (DataURL/Blob 로컬 사운드 업로드 시 CreateJS "Type not recognized" 오류 완전 방지)
+        if (window.Entry && Entry.initSound && !Entry._initSoundHooked) {
+            Entry._initSoundHooked = true;
+            const originalInitSound = Entry.initSound;
+            Entry.initSound = function (sound) {
+                if (!sound) return;
+                if (!sound.duration || sound.duration == 0) {
+                    sound.duration = 1;
+                }
+                const srcUrl = sound.fileurl || sound.path || '';
+                if (srcUrl.startsWith('data:') || srcUrl.startsWith('blob:')) {
+                    sound.path = srcUrl;
+                    try {
+                        let playUrl = sound._blobUrl || srcUrl;
+                        let ext = (sound.ext || '').replace(/^\./, '').toLowerCase();
+                        if (!ext) {
+                            if (srcUrl.includes('audio/wav') || srcUrl.includes('audio/x-wav')) ext = 'wav';
+                            else if (srcUrl.includes('audio/ogg')) ext = 'ogg';
+                            else if (srcUrl.includes('audio/mp4') || srcUrl.includes('audio/m4a')) ext = 'm4a';
+                            else ext = 'mp3';
+                        }
+                        if (srcUrl.startsWith('data:') && !sound._blobUrl) {
+                            const parts = srcUrl.split(',');
+                            const mimeMatch = parts[0].match(/:(.*?);/);
+                            const mime = mimeMatch ? mimeMatch[1] : 'audio/mpeg';
+                            const binStr = atob(parts[1] || '');
+                            const bytes = new Uint8Array(binStr.length);
+                            for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+                            playUrl = URL.createObjectURL(new Blob([bytes], { type: mime }));
+                            sound._blobUrl = playUrl;
+                        }
+                        if (window.createjs && createjs.Sound && createjs.Sound.registerSound) {
+                            const srcObj = {};
+                            srcObj[ext] = playUrl;
+                            createjs.Sound.registerSound({ id: sound.id, src: srcObj });
+                        }
+                    } catch (err) {
+                        console.warn('[initSound] 로컬 사운드 등록 경고:', err);
+                    }
+                    return;
+                }
+                try {
+                    return originalInitSound.apply(this, arguments);
+                } catch (err) {
+                    console.warn('[initSound] 사운드 로드 경고:', err);
+                }
+            };
+        }
+
         // 5. Entry.Playground selectPicture 및 injectObject 탭 동기화 보강 후킹
         if (window.Entry && Entry.Playground && Entry.Playground.prototype && !Entry._playgroundSelectPicHooked) {
             Entry._playgroundSelectPicHooked = true;
@@ -1732,7 +1808,7 @@
         }
 
         // C. 소리 추가 버튼 감지
-        const soundBtn = target.closest && target.closest('.entryPlaygroundAddSoundInner, .entryPlaygroundSoundAdd, .entrySoundAdd');
+        const soundBtn = target.closest && target.closest('.entryPlaygroundAddSound, .entryPlaygroundAddSoundInner, .entryPlaygroundSoundAdd, .entrySoundAdd');
         if (soundBtn) {
             e.preventDefault();
             e.stopPropagation();
