@@ -80,6 +80,7 @@
             </div>
         </div>
         <div class="sandbox-header-controls">
+            <button id="hw-lite-header-btn" class="sandbox-btn sandbox-btn-hw" onclick="EntryHwLiteManager.openModal()" title="USB 또는 블루투스로 하드웨어 직접 연결 (WebSerial / WebBLE)">🔌 하드웨어 연결</button>
             <button class="sandbox-btn" onclick="createNewProject()" title="새로운 빈 프로젝트 시작">새 작품</button>
             <button class="sandbox-btn sandbox-btn-save" onclick="saveProject()" title="현재 작품 저장 (Ctrl+S)">💾 저장하기</button>
             <button class="sandbox-btn sandbox-btn-save-as" onclick="saveProjectAs()" title="백업용 새 복사본으로 저장 (Ctrl+Shift+S)">📑 다른 이름으로 저장</button>
@@ -158,6 +159,7 @@
     <!-- 4. 엔트리 엔진 코어 라이브러리 로드 -->
     <script src="/lib/entryjs/dist/entry.js"></script>
     <script src="{{ url_for('static', filename='js/entry_resource_manager.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/entry_hw_lite_manager.js') }}"></script>
 
     <!-- 엔트리 엔진 초기화 및 API 제어 자바스크립트 -->
     <script>
@@ -183,10 +185,16 @@
             Entry.init(container, {
                 type: 'workspace', // 전체 작업 공간 모드 설정
                 textCodingEnable: true, // 파이썬/블록 전환 기능 활성화
+                hardwareEnable: true, // 하드웨어 카테고리 및 WebSerial/BLE 라이트 연결 활성화
                 libDir: '',
                 entryDir: '/lib/entryjs'
             });
             Entry.mediaFilePath = '/lib/entryjs/images/';
+
+            // 무설치 WebSerial / WebBLE 하드웨어 매니저 초기화
+            if (window.EntryHwLiteManager) {
+                window.EntryHwLiteManager.init();
+            }
 
             // CreateJS SoundQueue 패치: blob:/data: 오디오 URL 로드 시 확장자 인식 오류(Type not recognized) 방지
             if (Entry.soundQueue && Entry.soundQueue.loadFile && !Entry.soundQueue._blobSoundPatched) {
