@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>6강: 원클릭 실무 보고서 쇼케이스 | 주니어 AI 오피스 실무</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-slate-50 flex flex-col font-sans text-slate-800 antialiased selection:bg-indigo-500 selection:text-white">
+
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 h-16 flex-none">
+    <div class="w-full px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="../../index.html" class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-emerald-500 text-white flex items-center justify-center shrink-0 shadow-sm hover:opacity-90 transition-opacity" title="트랙 홈으로 이동">
+          <i data-lucide="briefcase" class="w-5 h-5"></i>
+        </a>
+        <div class="min-w-0 flex items-center gap-2">
+          <span class="text-sm text-slate-500 font-medium truncate hidden sm:inline">AI 오피스 실무 6강</span>
+          <span class="text-slate-300 hidden sm:inline">/</span>
+          <span class="text-sm font-bold text-slate-900 truncate">6강: 원클릭 실무 보고서 쇼케이스</span>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" role="tablist">
+        <button type="button" id="btn-stage1" onclick="switchStage('stage1')" role="tab" aria-selected="true" class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all bg-white text-indigo-700 shadow-sm cursor-pointer">
+          <span class="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold">1</span>
+          <span>미션 &amp; 원리</span>
+        </button>
+        <button type="button" id="btn-stage2" onclick="switchStage('stage2')" role="tab" aria-selected="false" class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer">
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">2</span>
+          <span>실무 브리핑 Q&amp;A</span>
+        </button>
+        <button type="button" id="btn-stage3" onclick="switchStage('stage3')" role="tab" aria-selected="false" class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer">
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">3</span>
+          <span>실전 Kilo 퀘스트</span>
+        </button>
+        <button type="button" id="btn-stage4" onclick="switchStage('stage4')" role="tab" aria-selected="false" class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer">
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">4</span>
+          <span>자가 점검</span>
+        </button>
+        <button type="button" id="btn-all" onclick="switchStage('all')" role="tab" aria-selected="false" class="px-3 py-1.5 rounded-lg text-sm font-bold text-slate-500 hover:text-slate-800 transition-all cursor-pointer ml-1">
+          전체 보기
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <nav class="md:hidden flex items-center justify-around gap-1 px-3 py-2 bg-white border-b border-slate-200 sticky top-16 z-30 overflow-x-auto" aria-label="모바일 단계 선택">
+    <button type="button" id="m-btn-stage1" onclick="switchStage('stage1')" class="m-step-btn px-3 py-1.5 rounded-lg text-sm font-bold bg-indigo-600 text-white shrink-0">1. 미션</button>
+    <button type="button" id="m-btn-stage2" onclick="switchStage('stage2')" class="m-step-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 bg-slate-100 shrink-0">2. 실습</button>
+    <button type="button" id="m-btn-stage3" onclick="switchStage('stage3')" class="m-step-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 bg-slate-100 shrink-0">3. 퀘스트</button>
+    <button type="button" id="m-btn-stage4" onclick="switchStage('stage4')" class="m-step-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 bg-slate-100 shrink-0">4. 점검</button>
+    <button type="button" id="m-btn-all" onclick="switchStage('all')" class="m-step-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 bg-slate-100 shrink-0">전체</button>
+  </nav>
+
+  <main class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 space-y-10 flex-1">
+
+    <!-- STAGE 1 -->
+    <section id="stage-content-1" class="space-y-8">
+      <div class="rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-slate-950 via-indigo-950 to-emerald-950 text-white shadow-xl border border-emerald-500/30 space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-sm font-semibold">
+          <i data-lucide="award" class="w-4 h-4 text-emerald-400"></i>
+          <span>LESSON 06 · 최종 실무 쇼케이스</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold leading-snug">
+          CSV에서 엑셀·PPT까지: 원클릭 실무 파이프라인 완성!
+        </h1>
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+          지금까지 배운 <strong>데이터 정제 + 통계 차트 + Excel MCP + PowerPoint MCP</strong>를 하나로 연결합니다.
+          새로운 데이터(<code>club_survey_raw.csv</code>)를 받아 분석부터 보고서 완성, 그리고 짝꿍과의 팩트체크 브리핑까지 완주해 봅시다!
+        </p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="target" class="w-5 h-5 text-indigo-600"></i>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">오늘의 3가지 최종 미션</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="rounded-xl bg-indigo-50/70 border border-indigo-200 p-4 space-y-1.5">
+            <span class="text-sm font-bold text-indigo-700">미션 1</span>
+            <h3 class="text-base font-bold text-slate-900">새 데이터 분석 완주</h3>
+            <p class="text-sm text-slate-600"><code>club_survey_raw.csv</code> 설문 데이터를 분석해 차트를 뽑습니다.</p>
+          </div>
+          <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-4 space-y-1.5">
+            <span class="text-sm font-bold text-emerald-700">미션 2</span>
+            <h3 class="text-base font-bold text-slate-900">엑셀·PPT 동시 납품</h3>
+            <p class="text-sm text-slate-600">Excel MCP와 PowerPoint MCP로 최종 보고서 2종 세트를 완성합니다.</p>
+          </div>
+          <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-4 space-y-1.5">
+            <span class="text-sm font-bold text-amber-700">미션 3</span>
+            <h3 class="text-base font-bold text-slate-900">교차 팩트체크 &amp; 발표</h3>
+            <p class="text-sm text-slate-600">짝꿍과 엑셀-PPT 숫자 일치 여부를 검증하고 3분 브리핑을 합니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="lightbulb" class="w-5 h-5 text-amber-500"></i>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">어린이 눈높이 핵심 원리: 진짜 실무자의 마지막 10%</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-xl border border-slate-200 p-4 space-y-2">
+            <div class="flex items-center gap-2 text-indigo-600 font-bold text-base">
+              <i data-lucide="git-merge" class="w-4 h-4"></i>
+              <span>1. 파이프라인 연결</span>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              공장의 컨베이어 벨트처럼 <strong>CSV → 정제 → 차트 → 엑셀 → PPT</strong>가 끊어지지 않고 한 번에 흐르도록 설계합니다.
+            </p>
+          </div>
+          <div class="rounded-xl border border-slate-200 p-4 space-y-2">
+            <div class="flex items-center gap-2 text-emerald-600 font-bold text-base">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              <span>2. 숫자의 최종 책임</span>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              발표하다가 “이 숫자 틀렸는데요?”라는 질문을 받으면 “AI가 써줬어요”는 핑계가 안 됩니다. 최종 도장은 사람이 찍습니다.
+            </p>
+          </div>
+          <div class="rounded-xl border border-slate-200 p-4 space-y-2">
+            <div class="flex items-center gap-2 text-amber-600 font-bold text-base">
+              <i data-lucide="mic" class="w-4 h-4"></i>
+              <span>3. 근거 있는 제안</span>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              좋은 보고서는 “이렇게 나왔습니다”에서 끝나지 않고 <strong>“그래서 다음엔 이걸 고칩시다”</strong>까지 숫자로 설득합니다.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <button type="button" onclick="switchStage('stage2')" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm inline-flex items-center gap-2 shadow-sm cursor-pointer">
+          <span>2단계: 실무 브리핑 Q&amp;A로 이동</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 2 -->
+    <section id="stage-content-2" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">가상 팀장님 압박 질문 방어 시뮬레이터</h2>
+          <p class="text-sm text-slate-600">발표가 끝난 뒤 팀장님(또는 선생님)이 날리는 날카로운 질문에 실무자답게 대답해 보세요!</p>
+        </div>
+
+        <div class="space-y-4">
+          <div class="rounded-xl border border-slate-200 p-4 space-y-3 bg-slate-50">
+            <p class="text-sm font-bold text-slate-900">Q1. “PPT 2페이지에 적힌 평균 만족도 4.1점, 원본 엑셀이랑 정확히 맞나요?”</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="answerQa(1, false)" class="px-3.5 py-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-sm font-medium cursor-pointer">“AI가 뽑아준 거라 아마 맞을 거예요.”</button>
+              <button type="button" onclick="answerQa(1, true)" class="px-3.5 py-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-sm font-medium cursor-pointer">“네, 파이썬 평균 함수와 엑셀 AVERAGE 수식으로 교차 검증했습니다.”</button>
+            </div>
+            <p id="qa-feedback-1" class="hidden text-sm font-bold"></p>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 p-4 space-y-3 bg-slate-50">
+            <p class="text-sm font-bold text-slate-900">Q2. “밴드부 만족도가 낮은 학생이 있던데, 구체적인 원인이 뭔가요?”</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="answerQa(2, true)" class="px-3.5 py-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-sm font-medium cursor-pointer">“개선요청사항 텍스트 분석 결과 ‘음향 마이크 끊김’과 ‘긴 대기 줄’이 원인이었습니다.”</button>
+              <button type="button" onclick="answerQa(2, false)" class="px-3.5 py-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-sm font-medium cursor-pointer">“글쎄요, 그냥 밴드부가 인기가 없나 봅니다.”</button>
+            </div>
+            <p id="qa-feedback-2" class="hidden text-sm font-bold"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-between">
+        <button type="button" onclick="switchStage('stage1')" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-sm inline-flex items-center gap-2 cursor-pointer">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전 단계</span>
+        </button>
+        <button type="button" onclick="switchStage('stage3')" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm inline-flex items-center gap-2 shadow-sm cursor-pointer">
+          <span>3단계: 실전 5대 퀘스트로 이동</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 3 -->
+    <section id="stage-content-3" class="hidden space-y-6">
+      <div class="rounded-2xl bg-indigo-50 border border-indigo-200 p-5 space-y-2">
+        <h2 class="text-base sm:text-lg font-bold text-indigo-950">최종 실무 파이프라인 5대 퀘스트</h2>
+        <p class="text-sm text-indigo-900 leading-relaxed">
+          <code>original/club_survey_raw.csv</code>(동아리 만족도 설문 데이터)를 처음부터 끝까지 혼자 지휘해 완주합니다.
+        </p>
+      </div>
+
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-mono text-sm font-bold">QUEST 01</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700 text-sm font-bold">Architect 모드</span>
+          </div>
+          <button type="button" onclick="copyPromptText(this, 'prompt-text-1')" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-sm font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>프롬프트 복사</span>
+          </button>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">동아리 설문 데이터 전체 파이프라인 설계하기</h3>
+        <pre id="prompt-text-1" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Architect]
+@original/club_survey_raw.csv 를 분석해서 아래 3가지 결과물을 만드는 전체 작업 계획을 세워줘.
+
+1. `output/club_chart.png` (동아리별 평균 만족도 막대 그래프)
+2. `output/club_report.xlsx` (RawData 시트 + 동아리별 평균 만족도 `AVERAGEIF` 수식 요약 시트)
+3. `output/club_presentation.pptx` (4장짜리 동아리 운영 개선 보고서 PPT)</pre>
+        <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3.5 text-sm text-amber-950">
+          <strong>💡 컴퓨터 과학 비밀:</strong> 1~5강에서 따로 연습한 도구들을 한 번의 마스터 플랜으로 엮는 <em>오케스트레이션(Orchestration)</em> 단계입니다.
+        </div>
+      </article>
+
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-mono text-sm font-bold">QUEST 02</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-700 text-sm font-bold">Code 모드</span>
+          </div>
+          <button type="button" onclick="copyPromptText(this, 'prompt-text-2')" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-sm font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>프롬프트 복사</span>
+          </button>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">설문 통계 계산 &amp; 차트 이미지 생성하기</h3>
+        <pre id="prompt-text-2" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+파이썬 스크립트를 실행해 동아리별 평균 만족도, 재참여 의향 비율, 그리고 불만/개선요청사항 핵심 키워드를 요약해 줘.
+그리고 `output/club_chart.png` 차트 이미지를 저장해 줘.</pre>
+        <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3.5 text-sm text-amber-950">
+          <strong>💡 컴퓨터 과학 비밀:</strong> 숫자 데이터(만족도 점수)와 글자 데이터(주관식 개선요청)를 함께 분석하면 ‘왜 점수가 낮았는지’까지 설명할 수 있습니다.
+        </div>
+      </article>
+
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-mono text-sm font-bold">QUEST 03</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-700 text-sm font-bold">Code 모드</span>
+          </div>
+          <button type="button" onclick="copyPromptText(this, 'prompt-text-3')" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-sm font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>프롬프트 복사</span>
+          </button>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">Excel MCP로 동아리 설문 엑셀 보고서 완성하기</h3>
+        <pre id="prompt-text-3" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+Excel MCP를 사용해서 `output/club_report.xlsx` 를 만들어 줘.
+
+- `RawData` 시트에 설문 원본 복사
+- `요약보고서` 시트에 동아리별 응답 수(`COUNTIF`), 평균 만족도(`AVERAGEIF`) 수식 삽입 및 소수점 첫째 자리(`0.0`) 서식 적용</pre>
+        <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3.5 text-sm text-amber-950">
+          <strong>💡 컴퓨터 과학 비밀:</strong> <code>AVERAGEIF</code>는 조건에 맞는 행의 평균만 골라서 구해주는 함수로, 설문조사 분석에서 가장 자주 쓰입니다.
+        </div>
+      </article>
+
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-mono text-sm font-bold">QUEST 04</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-700 text-sm font-bold">Code 모드</span>
+          </div>
+          <button type="button" onclick="copyPromptText(this, 'prompt-text-4')" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-sm font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>프롬프트 복사</span>
+          </button>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">PowerPoint MCP로 최종 발표 PPT &amp; 대본 완성하기</h3>
+        <pre id="prompt-text-4" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+PowerPoint MCP를 사용해서 `output/club_presentation.pptx` (4장)를 만들어 줘.
+
+- 1장: 표지 / 2장: 전체 만족도 요약 / 3장: `output/club_chart.png` 차트 분석 / 4장: 주관식 의견 기반 개선 제안 2가지
+- 모든 슬라이드에 3분 발표용 발표자 노트도 함께 넣어줘.</pre>
+        <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3.5 text-sm text-amber-950">
+          <strong>💡 컴퓨터 과학 비밀:</strong> 정량 데이터(차트) + 정성 데이터(주관식 개선안)가 함께 들어간 보고서가 가장 설득력이 높습니다.
+        </div>
+      </article>
+
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-mono text-sm font-bold">QUEST 05</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-sm font-bold">Debug 모드</span>
+          </div>
+          <button type="button" onclick="copyPromptText(this, 'prompt-text-5')" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-sm font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>프롬프트 복사</span>
+          </button>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">최종 납품 전 엑셀 ↔ PPT 교차 팩트체크하기</h3>
+        <pre id="prompt-text-5" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Debug]
+`output/club_report.xlsx` 에 있는 숫자와 `output/club_presentation.pptx` 에 적힌 숫자를 서로 비교해 줘.
+혹시 서로 어긋나거나 반올림이 다른 부분이 있다면 즉시 알려주고 수정해 줘.</pre>
+        <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3.5 text-sm text-amber-950">
+          <strong>💡 컴퓨터 과학 비밀:</strong> 서로 다른 두 파일 간의 데이터 일관성을 확인하는 과정을 <em>교차 검증(Cross-Check)</em>이라고 하며, 실무 사고를 막는 최후의 방어선입니다.
+        </div>
+      </article>
+
+      <div class="flex justify-between">
+        <button type="button" onclick="switchStage('stage2')" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-sm inline-flex items-center gap-2 cursor-pointer">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전 단계</span>
+        </button>
+        <button type="button" onclick="switchStage('stage4')" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm inline-flex items-center gap-2 shadow-sm cursor-pointer">
+          <span>4단계: 용어 돋보기 &amp; 자가 점검</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 4 -->
+    <section id="stage-content-4" class="hidden space-y-8">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="search" class="w-5 h-5 text-indigo-600"></i>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">주니어 개발자를 위한 전문 용어 돋보기</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-xl border border-slate-200 p-4 space-y-2">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">파이프라인 자동화</h3>
+              <span class="text-sm font-mono text-slate-400 block">End-to-End Automation Pipeline</span>
+            </div>
+            <p class="text-sm text-slate-700">🧸 <strong>어린이 비유:</strong> 밀가루를 넣으면 반죽, 오븐 굽기, 포장까지 한 번에 끝나는 자동 빵 공장</p>
+            <p class="text-sm text-slate-600">🎓 <strong>공식 정의:</strong> 원본 데이터 입력부터 전처리, 분석, 시각화, 최종 문서 생성까지 여러 단계를 하나로 연결해 자동 실행하는 워크플로우입니다.</p>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 p-4 space-y-2">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">교차 검증</h3>
+              <span class="text-sm font-mono text-slate-400 block">Cross-Verification / QA</span>
+            </div>
+            <p class="text-sm text-slate-700">🧸 <strong>어린이 비유:</strong> 수학 시험 답안지를 낼 때 거꾸로 검산해 보며 실수가 없는지 마지막으로 확인하는 것</p>
+            <p class="text-sm text-slate-600">🎓 <strong>공식 정의:</strong> 서로 다른 출처나 결과물(예: 파이썬 집계, 엑셀 수식, PPT 수치)을 대조하여 데이터 무결성을 확인하는 품질 보증 절차입니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+              <i data-lucide="check-square" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">6강 최종 완주 자가 점검 체크리스트</h3>
+              <p class="text-sm text-slate-500">모든 항목을 체크하면 6강 오피스 실무 트랙 졸업장이 열립니다!</p>
+            </div>
+          </div>
+          <span id="checklist-counter" class="px-3.5 py-1.5 rounded-full text-sm font-bold bg-emerald-100 text-emerald-700 border border-emerald-200 shrink-0">0 / 6 (0%)</span>
+        </div>
+
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="checklist-progress-bar" class="h-full w-0 bg-gradient-to-r from-emerald-500 to-indigo-600 transition-all duration-300"></div>
+        </div>
+
+        <div class="space-y-2.5">
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 cursor-pointer transition-colors">
+            <input type="checkbox" class="office-checklist-item mt-1 w-4 h-4 accent-indigo-600 rounded">
+            <span class="text-sm text-slate-700"><code>club_survey_raw.csv</code> 데이터를 분석해 차트(<code>output/club_chart.png</code>)를 생성했다.</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 cursor-pointer transition-colors">
+            <input type="checkbox" class="office-checklist-item mt-1 w-4 h-4 accent-indigo-600 rounded">
+            <span class="text-sm text-slate-700">Excel MCP로 <code>AVERAGEIF</code> 수식이 적용된 <code>output/club_report.xlsx</code>를 완성했다.</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 cursor-pointer transition-colors">
+            <input type="checkbox" class="office-checklist-item mt-1 w-4 h-4 accent-indigo-600 rounded">
+            <span class="text-sm text-slate-700">PowerPoint MCP로 4장짜리 <code>output/club_presentation.pptx</code>와 발표자 노트를 완성했다.</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 cursor-pointer transition-colors">
+            <input type="checkbox" class="office-checklist-item mt-1 w-4 h-4 accent-indigo-600 rounded">
+            <span class="text-sm text-slate-700">엑셀 보고서와 PPT 슬라이드 속 숫자가 100% 일치하는지 교차 검증했다.</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 cursor-pointer transition-colors">
+            <input type="checkbox" class="office-checklist-item mt-1 w-4 h-4 accent-indigo-600 rounded">
+            <span class="text-sm text-slate-700">짝꿍에게 3분 브리핑을 진행하고 예상 질문에 데이터 근거로 답변했다.</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 cursor-pointer transition-colors">
+            <input type="checkbox" class="office-checklist-item mt-1 w-4 h-4 accent-indigo-600 rounded">
+            <span class="text-sm text-slate-700">원본 데이터(<code>original/</code>)를 보존하면서 AI 에이전트를 안전하게 지휘할 수 있다.</span>
+          </label>
+        </div>
+
+        <div id="completion-card" class="hidden rounded-2xl p-6 bg-gradient-to-br from-emerald-900 via-slate-900 to-indigo-950 text-white animate-pulse space-y-4">
+          <div class="flex items-center gap-3">
+            <i data-lucide="trophy" class="w-8 h-8 text-amber-400"></i>
+            <div>
+              <h4 class="text-lg font-extrabold">축하합니다! 주니어 AI 오피스 &amp; 데이터 실무 6강 완주 🏆</h4>
+              <p class="text-sm text-emerald-200">이제 Kilo Code / Codex CLI와 오픈소스 MCP로 어떤 데이터·문서 작업도 주도적으로 해결할 수 있습니다!</p>
+            </div>
+          </div>
+          <a href="../../index.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition-colors">
+            <span>트랙 홈으로 돌아가 100% 배지 확인하기</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="flex justify-between">
+        <button type="button" onclick="switchStage('stage3')" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-sm inline-flex items-center gap-2 cursor-pointer">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전 단계</span>
+        </button>
+        <a href="../../index.html" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm inline-flex items-center gap-2">
+          <span>트랙 홈으로</span>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="../../assets/js/office-app.js"></script>
+  <script>
+    function answerQa(qNum, isGood) {
+      const el = document.getElementById(`qa-feedback-${qNum}`);
+      if (!el) return;
+      el.classList.remove('hidden');
+      if (isGood) {
+        el.className = 'text-sm font-bold text-emerald-700';
+        el.textContent = '✅ 정답! 데이터 근거와 검증 과정을 명확히 설명하는 완벽한 실무자 답변입니다.';
+      } else {
+        el.className = 'text-sm font-bold text-rose-700';
+        el.textContent = '❌ 아쉬워요! “AI가 해줬다”거나 추측으로 답하면 신뢰를 잃습니다. 반드시 데이터 근거를 제시하세요.';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.initOfficeChecklist) window.initOfficeChecklist(6);
+    });
+  </script>
+</body>
+</html>

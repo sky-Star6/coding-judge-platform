@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5강: 설득하는 PPT(.pptx) 생성 &amp; 심폐소생술 | 주니어 AI 오피스 실무</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-slate-50 flex flex-col font-sans text-slate-800 antialiased selection:bg-indigo-500 selection:text-white">
+
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 h-16 flex-none">
+    <div class="w-full px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="../../index.html" class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-emerald-500 text-white flex items-center justify-center shrink-0 shadow-sm hover:opacity-90 transition-opacity" title="트랙 홈으로 이동">
+          <i data-lucide="briefcase" class="w-5 h-5"></i>
+        </a>
+        <div class="min-w-0 flex items-center gap-2">
+          <span class="text-sm text-slate-500 font-medium truncate hidden sm:inline">AI 오피스 실무 6강</span>
+          <span class="text-slate-300 hidden sm:inline">/</span>
+          <span class="text-sm font-bold text-slate-900 truncate">5강: PPT(.pptx) 생성 &amp; 심폐소생술</span>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" role="tablist">
+        <button type="button" id="btn-stage1" onclick="switchStage('stage1')" role="tab" aria-selected="true" class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all bg-white text-indigo-700 shadow-sm cursor-pointer">
+          <span class="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold">1</span>
+          <span>미션 &amp; 원리</span>
+        </button>
+        <button type="button" id="btn-stage2" onclick="switchStage('stage2')" role="tab" aria-selected="false" class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer">
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">2</span>
+          <span>PPT 다이어트랩</span>
+        </button>
+        <button type="button" id="btn-stage3" onclick="switchStage('stage3')" role="tab" aria-selected="false" class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer">
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">3</span>
+          <span>실전 Kilo 퀘스트</span>
+        </button>
+        <button type="button" id="btn-stage4" onclick="switchStage('stage4')" role="tab" aria-selected="false" class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer">
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">4</span>
+          <span>자가 점검</span>
+        </button>
+        <button type="button" id="btn-all" onclick="switchStage('all')" role="tab" aria-selected="false" class="px-3 py-1.5 rounded-lg text-sm font-bold text-slate-500 hover:text-slate-800 transition-all cursor-pointer ml-1">
+          전체 보기
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <nav class="md:hidden flex items-center justify-around gap-1 px-3 py-2 bg-white border-b border-slate-200 sticky top-16 z-30 overflow-x-auto" aria-label="모바일 단계 선택">
+    <button type="button" id="m-btn-stage1" onclick="switchStage('stage1')" class="m-step-btn px-3 py-1.5 rounded-lg text-sm font-bold bg-indigo-600 text-white shrink-0">1. 미션</button>
+    <button type="button" id="m-btn-stage2" onclick="switchStage('stage2')" class="m-step-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 bg-slate-100 shrink-0">2. 실습</button>
+    <button type="button" id="m-btn-stage3" onclick="switchStage('stage3')" class="m-step-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 bg-slate-100 shrink-0">3. 퀘스트</button>
+    <button type="button" id="m-btn-stage4" onclick="switchStage('stage4')" class="m-step-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 bg-slate-100 shrink-0">4. 점검</button>
+    <button type="button" id="m-btn-all" onclick="switchStage('all')" class="m-step-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 bg-slate-100 shrink-0">전체</button>
+  </nav>
+
+  <main class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 space-y-10 flex-1">
+
+    <!-- STAGE 1 -->
+    <section id="stage-content-1" class="space-y-8">
+      <div class="rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-slate-950 via-amber-950 to-slate-900 text-white shadow-xl border border-amber-500/30 space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-200 text-sm font-semibold">
+          <i data-lucide="presentation" class="w-4 h-4 text-amber-400"></i>
+          <span>LESSON 05 · PowerPoint MCP 발표자료 자동화</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold leading-snug">
+          글자 폭탄 PPT는 이제 그만: 차트와 핵심 메시지로 설득하기
+        </h1>
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+          AI에게 그냥 “PPT 만들어줘”라고 하면 글자가 빽빽한 슬라이드를 쏟아냅니다.
+          실무에서는 먼저 <strong>스토리라인(목차)</strong>을 잡고, <strong>PowerPoint MCP</strong>로 차트와 표를 조립한 뒤,
+          글자를 과감히 줄이는 <strong>심폐소생술(수정 지시)</strong>을 거쳐 완성도를 끌어올립니다.
+        </p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="target" class="w-5 h-5 text-indigo-600"></i>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">오늘의 3가지 실무 미션</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="rounded-xl bg-indigo-50/70 border border-indigo-200 p-4 space-y-1.5">
+            <span class="text-sm font-bold text-indigo-700">미션 1</span>
+            <h3 class="text-base font-bold text-slate-900">5장 스토리라인 설계</h3>
+            <p class="text-sm text-slate-600">표지 → 핵심요약 → 부스순위 → 시간추이 → 내년제안 5장을 기획합니다.</p>
+          </div>
+          <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-4 space-y-1.5">
+            <span class="text-sm font-bold text-emerald-700">미션 2</span>
+            <h3 class="text-base font-bold text-slate-900">차트·표 자동 조립</h3>
+            <p class="text-sm text-slate-600">PowerPoint MCP로 3강의 PNG 차트와 4강의 수치를 슬라이드에 넣습니다.</p>
+          </div>
+          <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-4 space-y-1.5">
+            <span class="text-sm font-bold text-amber-700">미션 3</span>
+            <h3 class="text-base font-bold text-slate-900">텍스트 다이어트 수정</h3>
+            <p class="text-sm text-slate-600">긴 문장을 3줄 키워드로 줄이고, 발표자 노트에 대본을 분리 저장합니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="lightbulb" class="w-5 h-5 text-amber-500"></i>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">어린이 눈높이 핵심 원리: 잘 읽히는 PPT의 3법칙</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-xl border border-slate-200 p-4 space-y-2">
+            <div class="flex items-center gap-2 text-indigo-600 font-bold text-base">
+              <i data-lucide="zap" class="w-4 h-4"></i>
+              <span>1. 두괄식 (스포일러 먼저)</span>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              영화 결말을 숨기듯 마지막까지 기다리게 하지 말고, 첫 장 요약에 <strong>“총매출 110만 원, 1위는 1반 떡볶이방!”</strong>을 먼저 보여주세요.
+            </p>
+          </div>
+          <div class="rounded-xl border border-slate-200 p-4 space-y-2">
+            <div class="flex items-center gap-2 text-emerald-600 font-bold text-base">
+              <i data-lucide="layout" class="w-4 h-4"></i>
+              <span>2. 1슬라이드 1메시지</span>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              한 장에 표 2개, 그래프 2개, 글자 10줄을 다 넣으면 아무도 안 읽습니다. 한 장엔 딱 하나의 핵심 이야기만 담습니다.
+            </p>
+          </div>
+          <div class="rounded-xl border border-slate-200 p-4 space-y-2">
+            <div class="flex items-center gap-2 text-amber-600 font-bold text-base">
+              <i data-lucide="message-square" class="w-4 h-4"></i>
+              <span>3. 대본은 발표자 노트로</span>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              내가 입으로 말할 긴 설명은 화면에 적지 말고 PPT 아래 <strong>발표자 노트(Speaker Notes)</strong>에 숨겨두면 화면이 훨씬 깔끔해집니다.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <button type="button" onclick="switchStage('stage2')" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm inline-flex items-center gap-2 shadow-sm cursor-pointer">
+          <span>2단계: PPT 다이어트랩으로 이동</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 2 -->
+    <section id="stage-content-2" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">PPT 슬라이드 심폐소생술 (Before vs After)</h2>
+            <p class="text-sm text-slate-600">버튼을 눌러 빽빽한 AI 초안 슬라이드가 어떻게 설득력 있는 실무 슬라이드로 바뀌는지 비교해 보세요.</p>
+          </div>
+          <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0">
+            <button type="button" id="btn-ppt-before" onclick="togglePptDemo('before')" class="px-3 py-1.5 rounded-lg text-sm font-bold bg-white text-rose-700 shadow-sm cursor-pointer">수정 전 (글자 폭탄)</button>
+            <button type="button" id="btn-ppt-after" onclick="togglePptDemo('after')" class="px-3 py-1.5 rounded-lg text-sm font-bold text-slate-600 cursor-pointer">수정 후 (다이어트)</button>
+          </div>
+        </div>
+
+        <div id="ppt-slide-preview" class="rounded-2xl border-2 border-slate-200 bg-slate-50 p-6 min-h-[240px] flex flex-col justify-center"></div>
+      </div>
+
+      <div class="flex justify-between">
+        <button type="button" onclick="switchStage('stage1')" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-sm inline-flex items-center gap-2 cursor-pointer">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전 단계</span>
+        </button>
+        <button type="button" onclick="switchStage('stage3')" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm inline-flex items-center gap-2 shadow-sm cursor-pointer">
+          <span>3단계: 실전 5대 퀘스트로 이동</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 3 -->
+    <section id="stage-content-3" class="hidden space-y-6">
+      <div class="rounded-2xl bg-indigo-50 border border-indigo-200 p-5 space-y-2">
+        <h2 class="text-base sm:text-lg font-bold text-indigo-950">실전 PowerPoint MCP 5대 퀘스트</h2>
+        <p class="text-sm text-indigo-900 leading-relaxed">
+          3강 차트 이미지와 4강 엑셀 수치를 엮어 <code>output/festival_presentation.pptx</code>를 생성하고 수정합니다.
+        </p>
+      </div>
+
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-mono text-sm font-bold">QUEST 01</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700 text-sm font-bold">Architect 모드</span>
+          </div>
+          <button type="button" onclick="copyPromptText(this, 'prompt-text-1')" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-sm font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>프롬프트 복사</span>
+          </button>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">5장짜리 발표자료 스토리라인 먼저 기획하기</h3>
+        <pre id="prompt-text-1" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Architect]
+@output/festival_report.xlsx 의 수치와 `output/` 의 차트 이미지 2장을 활용해서 학생회 제출용 5장짜리 PPT 목차를 짜줘.
+
+- 1장: 표지 (제목, 발표자)
+- 2장: 한눈에 보는 축제 매출 3대 핵심 요약 (두괄식)
+- 3장: 부스별 매출 순위 분석 (`chart_booth_sales.png` 배치)
+- 4장: 시간대별 손님 추이 분석 (`chart_hourly_trend.png` 배치)
+- 5장: 내년 축제를 위한 데이터 기반 개선 제안 2가지
+
+아직 PPT를 만들지 말고, 각 슬라이드의 제목과 들어갈 핵심 문장(15자 이내)만 표로 보여줘.</pre>
+        <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3.5 text-sm text-amber-950">
+          <strong>💡 컴퓨터 과학 비밀:</strong> 슬라이드 구조를 먼저 설계하고 생성하면, 앞뒤 맥락이 꼬이거나 불필요한 슬라이드가 생기는 것을 막을 수 있습니다.
+        </div>
+      </article>
+
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-mono text-sm font-bold">QUEST 02</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-700 text-sm font-bold">Code 모드</span>
+          </div>
+          <button type="button" onclick="copyPromptText(this, 'prompt-text-2')" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-sm font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>프롬프트 복사</span>
+          </button>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">PowerPoint MCP로 5장짜리 PPT 초안 생성하기</h3>
+        <pre id="prompt-text-2" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+방금 확정한 5장 설계대로 PowerPoint MCP를 사용해서 `output/festival_presentation.pptx` 를 만들어 줘.
+
+- 3번, 4번 슬라이드에는 `output/chart_booth_sales.png` 와 `output/chart_hourly_trend.png` 이미지를 실제로 삽입해 줘.
+- 슬라이드 본문에는 긴 문장 대신 핵심 키워드 3줄씩만 넣어줘.</pre>
+        <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3.5 text-sm text-amber-950">
+          <strong>💡 컴퓨터 과학 비밀:</strong> PowerPoint MCP가 이미지 경로를 직접 읽어 슬라이드 도형 좌표에 삽입하므로, 수작업으로 차트를 복붙할 필요가 없습니다.
+        </div>
+      </article>
+
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-mono text-sm font-bold">QUEST 03</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-700 text-sm font-bold">Code 모드</span>
+          </div>
+          <button type="button" onclick="copyPromptText(this, 'prompt-text-3')" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-sm font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>프롬프트 복사</span>
+          </button>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">특정 슬라이드만 콕 집어서 수정하기 (텍스트 다이어트)</h3>
+        <pre id="prompt-text-3" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+`output/festival_presentation.pptx` 의 2번 슬라이드를 수정해 줘.
+
+- 제목을 "축제 매출 요약"에서 "총 매출 110만 원 돌파, 음식·체험 부스 동반 흥행!" 으로 구체화하고
+- 본문은 [총 매출 / 1위 부스 / 피크 시간대] 3가지 핵심 숫자 카드 형태로 깔끔하게 정리해 줘.</pre>
+        <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3.5 text-sm text-amber-950">
+          <strong>💡 컴퓨터 과학 비밀:</strong> AI가 만든 결과물을 통째로 버리고 다시 시키기보다, <em>슬라이드 번호를 지정해 부분 수정(Iterative Editing)</em>하는 것이 훨씬 빠르고 정확합니다.
+        </div>
+      </article>
+
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-mono text-sm font-bold">QUEST 04</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-700 text-sm font-bold">Code 모드</span>
+          </div>
+          <button type="button" onclick="copyPromptText(this, 'prompt-text-4')" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-sm font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>프롬프트 복사</span>
+          </button>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">슬라이드마다 3분 발표용 대본(발표자 노트) 채우기</h3>
+        <pre id="prompt-text-4" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+`output/festival_presentation.pptx` 의 1~5번 슬라이드 각각에 발표자 노트(Speaker Notes)를 추가해 줘.
+
+- 중·고등학생 발표자가 자연스럽게 읽을 수 있는 구어체("안녕하세요, ...")로 작성하고
+- 전체 발표 시간이 약 3분이 되도록 슬라이드당 3~4문장 분량으로 맞춰줘.</pre>
+        <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3.5 text-sm text-amber-950">
+          <strong>💡 컴퓨터 과학 비밀:</strong> 슬라이드 본문과 발표자 노트를 분리하면 화면은 그림·숫자 위주로 깔끔해지고, 발표자는 대본 걱정 없이 설명할 수 있습니다.
+        </div>
+      </article>
+
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-mono text-sm font-bold">QUEST 05</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-sm font-bold">Debug 모드</span>
+          </div>
+          <button type="button" onclick="copyPromptText(this, 'prompt-text-5')" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-sm font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>프롬프트 복사</span>
+          </button>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">글자 겹침 &amp; 이미지 비율 찌그러짐 점검하기</h3>
+        <pre id="prompt-text-5" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Debug]
+`output/festival_presentation.pptx` 를 열어서 확인해 보니 3번 슬라이드 차트 이미지가 텍스트 상자와 살짝 겹쳐 보이거나 비율이 찌그러졌어.
+차트 이미지의 가로·세로 원본 비율을 유지하면서 텍스트와 겹치지 않도록 위치와 크기를 조정해 줘.</pre>
+        <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3.5 text-sm text-amber-950">
+          <strong>💡 컴퓨터 과학 비밀:</strong> 코드로 PPT를 조립할 때는 이미지의 가로·세로 중 한쪽만 지정해야 <em>종횡비(Aspect Ratio)</em>가 깨지지 않습니다.
+        </div>
+      </article>
+
+      <div class="flex justify-between">
+        <button type="button" onclick="switchStage('stage2')" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-sm inline-flex items-center gap-2 cursor-pointer">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전 단계</span>
+        </button>
+        <button type="button" onclick="switchStage('stage4')" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm inline-flex items-center gap-2 shadow-sm cursor-pointer">
+          <span>4단계: 용어 돋보기 &amp; 자가 점검</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 4 -->
+    <section id="stage-content-4" class="hidden space-y-8">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="search" class="w-5 h-5 text-indigo-600"></i>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">주니어 개발자를 위한 전문 용어 돋보기</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-xl border border-slate-200 p-4 space-y-2">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">두괄식 보고</h3>
+              <span class="text-sm font-mono text-slate-400 block">BLUF (Bottom Line Up Front)</span>
+            </div>
+            <p class="text-sm text-slate-700">🧸 <strong>어린이 비유:</strong> 긴 사연을 구구절절 말하기 전에 “결론부터 말하면 1등은 떡볶이방입니다!”라고 먼저 말하는 것</p>
+            <p class="text-sm text-slate-600">🎓 <strong>공식 정의:</strong> 의사결정자가 핵심 결론을 즉시 파악할 수 있도록 가장 중요한 결과와 제안을 문서 앞부분에 배치하는 비즈니스 커뮤니케이션 원칙입니다.</p>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 p-4 space-y-2">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">발표자 노트</h3>
+              <span class="text-sm font-mono text-slate-400 block">Speaker Notes</span>
+            </div>
+            <p class="text-sm text-slate-700">🧸 <strong>어린이 비유:</strong> 무대 위 화면에는 안 보이고 발표자 노트북 화면에만 살짝 보이는 대본 메모장</p>
+            <p class="text-sm text-slate-600">🎓 <strong>공식 정의:</strong> 슬라이드 본문의 시각적 간결함을 유지하면서 발표자가 전달할 세부 설명과 구어체 대본을 별도로 기록하는 영역입니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+              <i data-lucide="check-square" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">5강 완료 자가 점검 체크리스트</h3>
+              <p class="text-sm text-slate-500">모든 항목을 체크하면 마지막 6강이 자동으로 열립니다.</p>
+            </div>
+          </div>
+          <span id="checklist-counter" class="px-3.5 py-1.5 rounded-full text-sm font-bold bg-emerald-100 text-emerald-700 border border-emerald-200 shrink-0">0 / 6 (0%)</span>
+        </div>
+
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="checklist-progress-bar" class="h-full w-0 bg-gradient-to-r from-emerald-500 to-indigo-600 transition-all duration-300"></div>
+        </div>
+
+        <div class="space-y-2.5">
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 cursor-pointer transition-colors">
+            <input type="checkbox" class="office-checklist-item mt-1 w-4 h-4 accent-indigo-600 rounded">
+            <span class="text-sm text-slate-700">PPT를 만들기 전에 5장짜리 스토리라인과 핵심 메시지를 먼저 설계했다.</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 cursor-pointer transition-colors">
+            <input type="checkbox" class="office-checklist-item mt-1 w-4 h-4 accent-indigo-600 rounded">
+            <span class="text-sm text-slate-700">PowerPoint MCP로 차트 이미지가 삽입된 <code>output/festival_presentation.pptx</code>를 생성했다.</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 cursor-pointer transition-colors">
+            <input type="checkbox" class="office-checklist-item mt-1 w-4 h-4 accent-indigo-600 rounded">
+            <span class="text-sm text-slate-700">슬라이드 번호를 지정해 긴 문장을 핵심 키워드로 줄이는 부분 수정을 해 보았다.</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 cursor-pointer transition-colors">
+            <input type="checkbox" class="office-checklist-item mt-1 w-4 h-4 accent-indigo-600 rounded">
+            <span class="text-sm text-slate-700">슬라이드마다 3분 발표용 대본을 발표자 노트(Speaker Notes)에 추가했다.</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 cursor-pointer transition-colors">
+            <input type="checkbox" class="office-checklist-item mt-1 w-4 h-4 accent-indigo-600 rounded">
+            <span class="text-sm text-slate-700">차트 이미지 비율이 찌그러지거나 글자가 겹치지 않는지 직접 열어 확인했다.</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 cursor-pointer transition-colors">
+            <input type="checkbox" class="office-checklist-item mt-1 w-4 h-4 accent-indigo-600 rounded">
+            <span class="text-sm text-slate-700">PPT에 적힌 모든 숫자가 4강 엑셀 보고서 수치와 100% 일치함을 확인했다.</span>
+          </label>
+        </div>
+
+        <div id="completion-card" class="hidden rounded-2xl p-6 bg-gradient-to-br from-emerald-900 via-slate-900 to-indigo-950 text-white animate-pulse space-y-4">
+          <div class="flex items-center gap-3">
+            <i data-lucide="party-popper" class="w-7 h-7 text-emerald-400"></i>
+            <div>
+              <h4 class="text-lg font-extrabold">5강 완주! 발표자료 제작까지 마스터 🎉</h4>
+              <p class="text-sm text-emerald-200">이제 마지막 6강에서 나만의 새로운 데이터로 원클릭 실무 파이프라인을 완주합시다!</p>
+            </div>
+          </div>
+          <a href="../06-report-showcase/index.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition-colors">
+            <span>6강: 원클릭 실무 보고서 쇼케이스 열기</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="flex justify-between">
+        <button type="button" onclick="switchStage('stage3')" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-sm inline-flex items-center gap-2 cursor-pointer">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전 단계</span>
+        </button>
+        <a href="../../index.html" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm inline-flex items-center gap-2">
+          <span>트랙 홈으로</span>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="../../assets/js/office-app.js"></script>
+  <script>
+    function togglePptDemo(mode) {
+      const box = document.getElementById('ppt-slide-preview');
+      const beforeBtn = document.getElementById('btn-ppt-before');
+      const afterBtn = document.getElementById('btn-ppt-after');
+      if (!box) return;
+
+      if (mode === 'before') {
+        box.className = 'rounded-2xl border-2 border-rose-200 bg-rose-50/40 p-6 min-h-[240px] flex flex-col justify-center space-y-3';
+        box.innerHTML = `<h3 class="text-lg font-bold text-slate-900">축제 매출 결과 보고</h3>
+          <p class="text-sm text-slate-700 leading-relaxed">이번 학교 축제에서는 총 5개의 반이 부스를 운영하였고, 오전 10시부터 오후 4시까지 다양한 음식과 체험 상품을 판매하였습니다. 전체 매출을 합산해 보니 1,103,500원이 나왔으며, 그중에서 1반 떡볶이방이 가장 높은 297,500원을 기록하였고 3반 에이드샵이 280,000원으로 그 뒤를 이었습니다. 특히 점심시간인 12시와 1시에 손님이 매우 많이 몰렸기 때문에 내년에는 줄을 서는 대기 동선을 개선하고 계좌이체 안내판을 추가로 배치하면 더욱 좋을 것으로 판단됩니다.</p>
+          <span class="text-sm font-bold text-rose-600">❌ 문제점: 줄글이 너무 길어서 발표자가 읽는 동안 청중이 지루해함!</span>`;
+        if (beforeBtn) beforeBtn.className = 'px-3 py-1.5 rounded-lg text-sm font-bold bg-white text-rose-700 shadow-sm cursor-pointer';
+        if (afterBtn) afterBtn.className = 'px-3 py-1.5 rounded-lg text-sm font-bold text-slate-600 cursor-pointer';
+      } else {
+        box.className = 'rounded-2xl border-2 border-emerald-300 bg-white p-6 min-h-[240px] flex flex-col justify-center space-y-4 shadow-sm';
+        box.innerHTML = `<div class="border-l-4 border-indigo-600 pl-3">
+            <h3 class="text-lg font-extrabold text-slate-900">총 매출 110만 원 돌파, 점심 피크타임 집중 공략 성공</h3>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="rounded-xl bg-indigo-50 p-3.5 text-center">
+              <p class="text-sm font-bold text-indigo-700">총 매출</p>
+              <p class="text-xl font-extrabold text-slate-900">1,103,500원</p>
+            </div>
+            <div class="rounded-xl bg-emerald-50 p-3.5 text-center">
+              <p class="text-sm font-bold text-emerald-700">1위 부스</p>
+              <p class="text-xl font-extrabold text-slate-900">1반 떡볶이방</p>
+            </div>
+            <div class="rounded-xl bg-amber-50 p-3.5 text-center">
+              <p class="text-sm font-bold text-amber-700">내년 제안</p>
+              <p class="text-xl font-extrabold text-slate-900">QR 안내판 추가</p>
+            </div>
+          </div>
+          <span class="text-sm font-bold text-emerald-600">✅ 장점: 3초 만에 핵심 수치가 눈에 들어오고, 긴 설명은 발표자 노트로 분리!</span>`;
+        if (afterBtn) afterBtn.className = 'px-3 py-1.5 rounded-lg text-sm font-bold bg-white text-emerald-700 shadow-sm cursor-pointer';
+        if (beforeBtn) beforeBtn.className = 'px-3 py-1.5 rounded-lg text-sm font-bold text-slate-600 cursor-pointer';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      togglePptDemo('before');
+      if (window.initOfficeChecklist) window.initOfficeChecklist(5);
+    });
+  </script>
+</body>
+</html>

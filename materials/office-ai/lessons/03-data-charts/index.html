@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3강: 숫자로 말하기: 분석 &amp; 차트 뽑기 | 주니어 AI 오피스 실무</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-slate-50 flex flex-col font-sans text-slate-800 antialiased selection:bg-indigo-500 selection:text-white">
+
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 h-16 flex-none">
+    <div class="w-full px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="../../index.html" class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-emerald-500 text-white flex items-center justify-center shrink-0 shadow-sm hover:opacity-90 transition-opacity" title="트랙 홈으로 이동">
+          <i data-lucide="briefcase" class="w-5 h-5"></i>
+        </a>
+        <div class="min-w-0 flex items-center gap-2">
+          <span class="text-sm text-slate-500 font-medium truncate hidden sm:inline">AI 오피스 실무 6강</span>
+          <span class="text-slate-300 hidden sm:inline">/</span>
+          <span class="text-sm font-bold text-slate-900 truncate">3강: 숫자로 말하기: 분석 &amp; 차트 뽑기</span>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" role="tablist">
+        <button type="button" id="btn-stage1" onclick="switchStage('stage1')" role="tab" aria-selected="true" class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all bg-white text-indigo-700 shadow-sm cursor-pointer">
+          <span class="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold">1</span>
+          <span>미션 &amp; 원리</span>
+        </button>
+        <button type="button" id="btn-stage2" onclick="switchStage('stage2')" role="tab" aria-selected="false" class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer">
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">2</span>
+          <span>팩트체크 차트랩</span>
+        </button>
+        <button type="button" id="btn-stage3" onclick="switchStage('stage3')" role="tab" aria-selected="false" class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer">
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">3</span>
+          <span>실전 Kilo 퀘스트</span>
+        </button>
+        <button type="button" id="btn-stage4" onclick="switchStage('stage4')" role="tab" aria-selected="false" class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer">
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">4</span>
+          <span>자가 점검</span>
+        </button>
+        <button type="button" id="btn-all" onclick="switchStage('all')" role="tab" aria-selected="false" class="px-3 py-1.5 rounded-lg text-sm font-bold text-slate-500 hover:text-slate-800 transition-all cursor-pointer ml-1">
+          전체 보기
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <nav class="md:hidden flex items-center justify-around gap-1 px-3 py-2 bg-white border-b border-slate-200 sticky top-16 z-30 overflow-x-auto" aria-label="모바일 단계 선택">
+    <button type="button" id="m-btn-stage1" onclick="switchStage('stage1')" class="m-step-btn px-3 py-1.5 rounded-lg text-sm font-bold bg-indigo-600 text-white shrink-0">1. 미션</button>
+    <button type="button" id="m-btn-stage2" onclick="switchStage('stage2')" class="m-step-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 bg-slate-100 shrink-0">2. 실습</button>
+    <button type="button" id="m-btn-stage3" onclick="switchStage('stage3')" class="m-step-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 bg-slate-100 shrink-0">3. 퀘스트</button>
+    <button type="button" id="m-btn-stage4" onclick="switchStage('stage4')" class="m-step-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 bg-slate-100 shrink-0">4. 점검</button>
+    <button type="button" id="m-btn-all" onclick="switchStage('all')" class="m-step-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 bg-slate-100 shrink-0">전체</button>
+  </nav>
+
+  <main class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 space-y-10 flex-1">
+
+    <!-- STAGE 1 -->
+    <section id="stage-content-1" class="space-y-8">
+      <div class="rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-slate-950 via-emerald-950 to-slate-900 text-white shadow-xl border border-emerald-500/30 space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-sm font-semibold">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 text-emerald-400"></i>
+          <span>LESSON 03 · 데이터 분석 &amp; 시각화</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold leading-snug">
+          AI에게 암산시키지 마라: 코드로 계산하고 차트 뽑기
+        </h1>
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+          AI에게 표를 던져주고 “총 매출이 얼마야?”라고 물으면 그럴듯하게 틀린 숫자를 말할 때가 있습니다.
+          실무에서는 <strong>AI가 계산 코드를 짜서 실행하게 만들고</strong>, 그 정확한 결과로 그래프와 핵심 결론(인사이트)을 뽑아냅니다.
+        </p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="target" class="w-5 h-5 text-indigo-600"></i>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">오늘의 3가지 실무 미션</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="rounded-xl bg-indigo-50/70 border border-indigo-200 p-4 space-y-1.5">
+            <span class="text-sm font-bold text-indigo-700">미션 1</span>
+            <h3 class="text-base font-bold text-slate-900">부스·시간대별 집계</h3>
+            <p class="text-sm text-slate-600">파이썬 코드로 부스별 총 매출 순위와 피크 시간대를 계산합니다.</p>
+          </div>
+          <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-4 space-y-1.5">
+            <span class="text-sm font-bold text-emerald-700">미션 2</span>
+            <h3 class="text-base font-bold text-slate-900">보고서용 차트 저장</h3>
+            <p class="text-sm text-slate-600">PPT에 바로 넣을 수 있는 막대·선 그래프(<code>.png</code>)를 생성합니다.</p>
+          </div>
+          <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-4 space-y-1.5">
+            <span class="text-sm font-bold text-amber-700">미션 3</span>
+            <h3 class="text-base font-bold text-slate-900">결론 3줄 요약</h3>
+            <p class="text-sm text-slate-600">숫자를 근거로 “그래서 다음에 뭘 해야 하는지” 제안서를 씁니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="lightbulb" class="w-5 h-5 text-amber-500"></i>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">어린이 눈높이 핵심 원리: 목적에 맞는 그래프 고르기</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-xl border border-slate-200 p-4 space-y-2">
+            <div class="flex items-center gap-2 text-indigo-600 font-bold text-base">
+              <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+              <span>1. 크기 비교 = 막대 그래프</span>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              “어느 반 부스가 돈을 제일 많이 벌었지?”처럼 <strong>항목끼리 키 재기</strong>를 할 때는 막대 그래프가 최고입니다.
+            </p>
+          </div>
+          <div class="rounded-xl border border-slate-200 p-4 space-y-2">
+            <div class="flex items-center gap-2 text-emerald-600 font-bold text-base">
+              <i data-lucide="trending-up" class="w-4 h-4"></i>
+              <span>2. 시간 흐름 = 꺾은선 그래프</span>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              “10시부터 16시까지 손님이 언제 가장 많았지?”처럼 <strong>시간에 따른 변화</strong>를 볼 때는 꺾은선 그래프를 씁니다.
+            </p>
+          </div>
+          <div class="rounded-xl border border-slate-200 p-4 space-y-2">
+            <div class="flex items-center gap-2 text-amber-600 font-bold text-base">
+              <i data-lucide="pie-chart" class="w-4 h-4"></i>
+              <span>3. 제목에 결론 쓰기</span>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              그래프 제목을 그냥 “부스별 매출”이라고 쓰지 말고, <strong>“1반 떡볶이방이 전체 매출의 35% 차지!”</strong>처럼 결론을 적으세요.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <button type="button" onclick="switchStage('stage2')" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm inline-flex items-center gap-2 shadow-sm cursor-pointer">
+          <span>2단계: 팩트체크 차트랩으로 이동</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 2 -->
+    <section id="stage-content-2" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">AI 암산 vs 파이썬 코드 실행 비교 실험실</h2>
+            <p class="text-sm text-slate-600">같은 데이터를 주고 두 가지 방식으로 계산을 시켰을 때 어떤 차이가 나는지 비교해 보세요.</p>
+          </div>
+          <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0">
+            <button type="button" id="btn-calc-guess" onclick="showCalcMode('guess')" class="px-3 py-1.5 rounded-lg text-sm font-bold bg-white text-rose-700 shadow-sm cursor-pointer">AI 암산 시키기</button>
+            <button type="button" id="btn-calc-code" onclick="showCalcMode('code')" class="px-3 py-1.5 rounded-lg text-sm font-bold text-slate-600 cursor-pointer">Python 코드 실행</button>
+          </div>
+        </div>
+
+        <div id="calc-result-box" class="rounded-xl border border-rose-200 bg-rose-50/60 p-4 text-sm text-rose-950 space-y-2"></div>
+
+        <!-- 인터랙티브 막대 차트 미리보기 -->
+        <div class="border-t border-slate-200 pt-4 space-y-3">
+          <h3 class="text-base font-bold text-slate-900">부스별 매출 순위 차트 (정제 데이터 기준)</h3>
+          <div class="space-y-3">
+            <div class="space-y-1">
+              <div class="flex justify-between text-sm font-bold">
+                <span>1반 떡볶이방</span>
+                <span class="font-mono text-indigo-700">297,500원</span>
+              </div>
+              <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full w-full bg-indigo-600 rounded-full"></div>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-sm font-bold">
+                <span>3반 에이드샵</span>
+                <span class="font-mono text-emerald-700">280,000원</span>
+              </div>
+              <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full w-[94%] bg-emerald-500 rounded-full"></div>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-sm font-bold">
+                <span>5반 귀신의집</span>
+                <span class="font-mono text-amber-700">238,000원</span>
+              </div>
+              <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full w-[80%] bg-amber-500 rounded-full"></div>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-sm font-bold">
+                <span>2반 타로카페</span>
+                <span class="font-mono text-sky-700">164,000원</span>
+              </div>
+              <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full w-[55%] bg-sky-500 rounded-full"></div>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-sm font-bold">
+                <span>4반 폴라로이드</span>
+                <span class="font-mono text-slate-700">124,000원</span>
+              </div>
+              <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full w-[42%] bg-slate-500 rounded-full"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-between">
+        <button type="button" onclick="switchStage('stage1')" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-sm inline-flex items-center gap-2 cursor-pointer">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전 단계</span>
+        </button>
+        <button type="button" onclick="switchStage('stage3')" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm inline-flex items-center gap-2 shadow-sm cursor-pointer">
+          <span>3단계: 실전 5대 퀘스트로 이동</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 3 -->
+    <section id="stage-content-3" class="hidden space-y-6">
+      <div class="rounded-2xl bg-indigo-50 border border-indigo-200 p-5 space-y-2">
+        <h2 class="text-base sm:text-lg font-bold text-indigo-950">실전 데이터 분석 &amp; 시각화 5대 퀘스트</h2>
+        <p class="text-sm text-indigo-900 leading-relaxed">
+          2강에서 만든 <code>output/cleaned_sales.csv</code>를 분석해 통계 요약과 PPT용 고화질 차트를 뽑아냅니다.
+        </p>
+      </div>
+
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-mono text-sm font-bold">QUEST 01</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700 text-sm font-bold">Architect 모드</span>
+          </div>
+          <button type="button" onclick="copyPromptText(this, 'prompt-text-1')" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-sm font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>프롬프트 복사</span>
+          </button>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">데이터로 답할 핵심 질문 3가지 정하기</h3>
+        <pre id="prompt-text-1" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Architect]
+@output/cleaned_sales.csv 데이터를 분석해서 학생회 보고서에 넣을 핵심 질문 3가지를 설계하고 싶어.
+
+1. 어떤 부스가 가장 높은 매출을 올렸는가?
+2. 어느 시간대에 손님과 매출이 가장 몰렸는가?
+3. 현금 vs 계좌이체 결제 비율은 어떻게 되는가?
+
+각 질문마다 어떤 그래프(막대/꺾은선/원형)가 가장 잘 어울릴지 표로 정리해 줘.</pre>
+        <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3.5 text-sm text-amber-950">
+          <strong>💡 컴퓨터 과학 비밀:</strong> 좋은 데이터 분석가는 코드를 치기 전에 먼저 <em>“내가 찾고 싶은 질문(가설)”</em>을 명확히 정의합니다.
+        </div>
+      </article>
+
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-mono text-sm font-bold">QUEST 02</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-700 text-sm font-bold">Code 모드</span>
+          </div>
+          <button type="button" onclick="copyPromptText(this, 'prompt-text-2')" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-sm font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>프롬프트 복사</span>
+          </button>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">파이썬으로 정확한 통계 수치 계산하기</h3>
+        <pre id="prompt-text-2" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+암산하지 말고 `analyze_sales.py` 파이썬 스크립트를 만들어 실행한 뒤 정확한 숫자를 알려줘.
+
+- 전체 총 매출액과 총 판매 건수
+- 부스별 매출액 합계 및 내림차순 순위
+- 시간대별 매출액 합계
+- 결제방식(현금 vs 계좌이체)별 매출 비중(%)</pre>
+        <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3.5 text-sm text-amber-950">
+          <strong>💡 컴퓨터 과학 비밀:</strong> LLM에게 계산 코드를 생성·실행하게 하는 방식을 <em>Tool-augmented Reasoning(도구 기반 추론)</em>이라고 하며, 환각을 0%에 가깝게 줄여줍니다.
+        </div>
+      </article>
+
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-mono text-sm font-bold">QUEST 03</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-700 text-sm font-bold">Code 모드</span>
+          </div>
+          <button type="button" onclick="copyPromptText(this, 'prompt-text-3')" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-sm font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>프롬프트 복사</span>
+          </button>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">한글 폰트 깨짐 없는 차트 이미지 2장 저장하기</h3>
+        <pre id="prompt-text-3" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+`make_charts.py` 를 작성해 `output/` 폴더에 차트 이미지 2장을 저장해 줘.
+
+1. `output/chart_booth_sales.png`: 부스별 매출 막대 그래프 (1위 부스만 강조 색 적용, 막대 위에 금액 숫자 표시)
+2. `output/chart_hourly_trend.png`: 시간대별 매출 꺾은선 그래프
+
+중요: 윈도우 환경(Malgun Gothic 등)에 맞게 한글 폰트가 네모(□□)로 깨지지 않도록 설정하고, 해상도는 200 DPI 이상으로 깔끔하게 저장해 줘.</pre>
+        <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3.5 text-sm text-amber-950">
+          <strong>💡 컴퓨터 과학 비밀:</strong> 차트 위에 데이터 레이블(숫자)을 직접 표시하면 발표자가 그래프 눈금을 일일이 읽지 않아도 청중이 한눈에 파악합니다.
+        </div>
+      </article>
+
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-mono text-sm font-bold">QUEST 04</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 text-sm font-bold">Ask 모드</span>
+          </div>
+          <button type="button" onclick="copyPromptText(this, 'prompt-text-4')" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-sm font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>프롬프트 복사</span>
+          </button>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">실무자처럼 인사이트 3줄 요약 &amp; 액션 플랜 뽑기</h3>
+        <pre id="prompt-text-4" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Ask]
+방금 `analyze_sales.py` 로 구한 숫자를 근거로, 내년 학교 축제 기획팀에게 보고할 핵심 인사이트 3줄과 개선 제안 2가지를 작성해 줘.
+
+단, 반드시 실제 계산된 숫자를 문장 안에 포함해서 말해 줘.</pre>
+        <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3.5 text-sm text-amber-950">
+          <strong>💡 컴퓨터 과학 비밀:</strong> “매출이 높다” 같은 모호한 표현 대신 <em>“계좌이체 비중이 60% 이상이므로 내년에 QR 코드 안내판을 추가하자”</em>처럼 수치 기반 제안을 하는 것이 핵심입니다.
+        </div>
+      </article>
+
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-mono text-sm font-bold">QUEST 05</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-sm font-bold">Debug 모드</span>
+          </div>
+          <button type="button" onclick="copyPromptText(this, 'prompt-text-5')" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-sm font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>프롬프트 복사</span>
+          </button>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">차트 이미지 직접 열어보고 여백·글자 겹침 수정하기</h3>
+        <pre id="prompt-text-5" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Debug]
+내가 방금 `output/chart_booth_sales.png` 를 열어봤는데 X축 부스 이름이 잘리거나 겹쳐 보여.
+`make_charts.py` 에 `tight_layout()` 또는 여백 설정을 추가해서 글자가 잘리지 않도록 다시 생성해 줘.</pre>
+        <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3.5 text-sm text-amber-950">
+          <strong>💡 컴퓨터 과학 비밀:</strong> AI가 생성한 차트는 반드시 사람이 눈으로 열어보고 <em>시각적 QA(품질 검사)</em>를 거쳐야 보고서에 쓸 수 있습니다.
+        </div>
+      </article>
+
+      <div class="flex justify-between">
+        <button type="button" onclick="switchStage('stage2')" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-sm inline-flex items-center gap-2 cursor-pointer">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전 단계</span>
+        </button>
+        <button type="button" onclick="switchStage('stage4')" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm inline-flex items-center gap-2 shadow-sm cursor-pointer">
+          <span>4단계: 용어 돋보기 &amp; 자가 점검</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 4 -->
+    <section id="stage-content-4" class="hidden space-y-8">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="search" class="w-5 h-5 text-indigo-600"></i>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">주니어 개발자를 위한 전문 용어 돋보기</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-xl border border-slate-200 p-4 space-y-2">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">집계와 그룹화</h3>
+              <span class="text-sm font-mono text-slate-400 block">Aggregation &amp; GroupBy</span>
+            </div>
+            <p class="text-sm text-slate-700">🧸 <strong>어린이 비유:</strong> 섞여 있는 영수증을 “1반, 2반, 3반” 바구니에 나누어 담은 뒤 바구니마다 합계를 구하는 것</p>
+            <p class="text-sm text-slate-600">🎓 <strong>공식 정의:</strong> 특정 기준 컬럼(예: 부스명, 시간대)별로 데이터를 묶어 합계(sum), 평균(mean), 개수(count) 등 요약 통계를 산출하는 연산입니다.</p>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 p-4 space-y-2">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">데이터 기반 인사이트</h3>
+              <span class="text-sm font-mono text-slate-400 block">Data-Driven Insight</span>
+            </div>
+            <p class="text-sm text-slate-700">🧸 <strong>어린이 비유:</strong> “내 느낌엔 떡볶이가 제일 잘 팔린 것 같아”가 아니라, 숫자를 보고 “오후 1시에 에이드가 폭발했네!”라고 발견하는 것</p>
+            <p class="text-sm text-slate-600">🎓 <strong>공식 정의:</strong> 직관이나 추측이 아닌 정량적 분석 결과로부터 도출된, 다음 행동(Action)으로 이어지는 핵심 결론입니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+              <i data-lucide="check-square" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">3강 완료 자가 점검 체크리스트</h3>
+              <p class="text-sm text-slate-500">모든 항목을 체크하면 4강이 자동으로 열립니다.</p>
+            </div>
+          </div>
+          <span id="checklist-counter" class="px-3.5 py-1.5 rounded-full text-sm font-bold bg-emerald-100 text-emerald-700 border border-emerald-200 shrink-0">0 / 6 (0%)</span>
+        </div>
+
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="checklist-progress-bar" class="h-full w-0 bg-gradient-to-r from-emerald-500 to-indigo-600 transition-all duration-300"></div>
+        </div>
+
+        <div class="space-y-2.5">
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 cursor-pointer transition-colors">
+            <input type="checkbox" class="office-checklist-item mt-1 w-4 h-4 accent-indigo-600 rounded">
+            <span class="text-sm text-slate-700">AI에게 암산시키지 않고 파이썬 코드로 정확한 통계를 계산해야 하는 이유를 안다.</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 cursor-pointer transition-colors">
+            <input type="checkbox" class="office-checklist-item mt-1 w-4 h-4 accent-indigo-600 rounded">
+            <span class="text-sm text-slate-700"><code>analyze_sales.py</code>를 실행해 부스별·시간대별 매출 합계를 확인했다.</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 cursor-pointer transition-colors">
+            <input type="checkbox" class="office-checklist-item mt-1 w-4 h-4 accent-indigo-600 rounded">
+            <span class="text-sm text-slate-700"><code>output/chart_booth_sales.png</code> 막대 그래프를 생성하고 확인했다.</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 cursor-pointer transition-colors">
+            <input type="checkbox" class="office-checklist-item mt-1 w-4 h-4 accent-indigo-600 rounded">
+            <span class="text-sm text-slate-700"><code>output/chart_hourly_trend.png</code> 꺾은선 그래프를 생성하고 확인했다.</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 cursor-pointer transition-colors">
+            <input type="checkbox" class="office-checklist-item mt-1 w-4 h-4 accent-indigo-600 rounded">
+            <span class="text-sm text-slate-700">차트에 한글 폰트 깨짐이나 글자 잘림이 없는지 직접 눈으로 검수했다.</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 cursor-pointer transition-colors">
+            <input type="checkbox" class="office-checklist-item mt-1 w-4 h-4 accent-indigo-600 rounded">
+            <span class="text-sm text-slate-700">숫자를 근거로 한 핵심 인사이트 3줄 요약을 완성했다.</span>
+          </label>
+        </div>
+
+        <div id="completion-card" class="hidden rounded-2xl p-6 bg-gradient-to-br from-emerald-900 via-slate-900 to-indigo-950 text-white animate-pulse space-y-4">
+          <div class="flex items-center gap-3">
+            <i data-lucide="party-popper" class="w-7 h-7 text-emerald-400"></i>
+            <div>
+              <h4 class="text-lg font-extrabold">3강 완주! 데이터 분석 &amp; 시각화 완료 🎉</h4>
+              <p class="text-sm text-emerald-200">이제 4강에서 Excel MCP로 진짜 수식이 살아있는 엑셀 보고서를 만듭시다!</p>
+            </div>
+          </div>
+          <a href="../04-excel-mcp/index.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition-colors">
+            <span>4강: 엑셀(.xlsx) 자동 작성 &amp; 수정 열기</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="flex justify-between">
+        <button type="button" onclick="switchStage('stage3')" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-sm inline-flex items-center gap-2 cursor-pointer">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전 단계</span>
+        </button>
+        <a href="../../index.html" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm inline-flex items-center gap-2">
+          <span>트랙 홈으로</span>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="../../assets/js/office-app.js"></script>
+  <script>
+    function showCalcMode(mode) {
+      const box = document.getElementById('calc-result-box');
+      const guessBtn = document.getElementById('btn-calc-guess');
+      const codeBtn = document.getElementById('btn-calc-code');
+      if (!box) return;
+
+      if (mode === 'guess') {
+        box.className = 'rounded-xl border border-rose-200 bg-rose-50/60 p-4 text-sm text-rose-950 space-y-2';
+        box.innerHTML = `<p class="font-bold">⚠️ AI 암산 결과 (위험!):</p>
+          <p>“음... 대략 더해보니 전체 매출은 약 <strong>1,050,000원</strong> 정도이고 3반 에이드샵이 1위 같네요.”</p>
+          <p class="text-rose-700">→ 이유: 언어 모델은 다음 단어를 추측할 뿐 계산기가 아니기 때문에 행이 10개만 넘어가도 암산 실수를 합니다.</p>`;
+        if (guessBtn) guessBtn.className = 'px-3 py-1.5 rounded-lg text-sm font-bold bg-white text-rose-700 shadow-sm cursor-pointer';
+        if (codeBtn) codeBtn.className = 'px-3 py-1.5 rounded-lg text-sm font-bold text-slate-600 cursor-pointer';
+      } else {
+        box.className = 'rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-sm text-emerald-950 space-y-2';
+        box.innerHTML = `<p class="font-bold">✅ Python(pandas) 실행 결과 (100% 정확!):</p>
+          <p><code class="font-mono">df.groupby('부스명')['매출액'].sum()</code> 실행 결과, 전체 총 매출은 <strong>1,103,500원</strong>이며 <strong>1반 떡볶이방(297,500원)</strong>이 1위입니다.</p>
+          <p class="text-emerald-700">→ 이유: AI가 작성한 코드를 컴퓨터가 직접 계산하므로 오차가 전혀 없습니다.</p>`;
+        if (codeBtn) codeBtn.className = 'px-3 py-1.5 rounded-lg text-sm font-bold bg-white text-emerald-700 shadow-sm cursor-pointer';
+        if (guessBtn) guessBtn.className = 'px-3 py-1.5 rounded-lg text-sm font-bold text-slate-600 cursor-pointer';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      showCalcMode('guess');
+      if (window.initOfficeChecklist) window.initOfficeChecklist(3);
+    });
+  </script>
+</body>
+</html>

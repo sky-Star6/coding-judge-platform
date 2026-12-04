@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>4강: 야근 없애는 엑셀(.xlsx) 자동 작성 &amp; 수정 | 주니어 AI 오피스 실무</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-slate-50 flex flex-col font-sans text-slate-800 antialiased selection:bg-indigo-500 selection:text-white">
+
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 h-16 flex-none">
+    <div class="w-full px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="../../index.html" class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-emerald-500 text-white flex items-center justify-center shrink-0 shadow-sm hover:opacity-90 transition-opacity" title="트랙 홈으로 이동">
+          <i data-lucide="briefcase" class="w-5 h-5"></i>
+        </a>
+        <div class="min-w-0 flex items-center gap-2">
+          <span class="text-sm text-slate-500 font-medium truncate hidden sm:inline">AI 오피스 실무 6강</span>
+          <span class="text-slate-300 hidden sm:inline">/</span>
+          <span class="text-sm font-bold text-slate-900 truncate">4강: 엑셀(.xlsx) 자동 작성 &amp; 수정</span>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" role="tablist">
+        <button type="button" id="btn-stage1" onclick="switchStage('stage1')" role="tab" aria-selected="true" class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all bg-white text-indigo-700 shadow-sm cursor-pointer">
+          <span class="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold">1</span>
+          <span>미션 &amp; 원리</span>
+        </button>
+        <button type="button" id="btn-stage2" onclick="switchStage('stage2')" role="tab" aria-selected="false" class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer">
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">2</span>
+          <span>엑셀 수식 시뮬레이터</span>
+        </button>
+        <button type="button" id="btn-stage3" onclick="switchStage('stage3')" role="tab" aria-selected="false" class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer">
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">3</span>
+          <span>실전 Kilo 퀘스트</span>
+        </button>
+        <button type="button" id="btn-stage4" onclick="switchStage('stage4')" role="tab" aria-selected="false" class="px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-2 transition-all text-slate-600 hover:text-slate-900 hover:bg-white/50 cursor-pointer">
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">4</span>
+          <span>자가 점검</span>
+        </button>
+        <button type="button" id="btn-all" onclick="switchStage('all')" role="tab" aria-selected="false" class="px-3 py-1.5 rounded-lg text-sm font-bold text-slate-500 hover:text-slate-800 transition-all cursor-pointer ml-1">
+          전체 보기
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <nav class="md:hidden flex items-center justify-around gap-1 px-3 py-2 bg-white border-b border-slate-200 sticky top-16 z-30 overflow-x-auto" aria-label="모바일 단계 선택">
+    <button type="button" id="m-btn-stage1" onclick="switchStage('stage1')" class="m-step-btn px-3 py-1.5 rounded-lg text-sm font-bold bg-indigo-600 text-white shrink-0">1. 미션</button>
+    <button type="button" id="m-btn-stage2" onclick="switchStage('stage2')" class="m-step-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 bg-slate-100 shrink-0">2. 실습</button>
+    <button type="button" id="m-btn-stage3" onclick="switchStage('stage3')" class="m-step-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 bg-slate-100 shrink-0">3. 퀘스트</button>
+    <button type="button" id="m-btn-stage4" onclick="switchStage('stage4')" class="m-step-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 bg-slate-100 shrink-0">4. 점검</button>
+    <button type="button" id="m-btn-all" onclick="switchStage('all')" class="m-step-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 bg-slate-100 shrink-0">전체</button>
+  </nav>
+
+  <main class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 space-y-10 flex-1">
+
+    <!-- STAGE 1 -->
+    <section id="stage-content-1" class="space-y-8">
+      <div class="rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-slate-950 via-emerald-950 to-slate-900 text-white shadow-xl border border-emerald-500/30 space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-sm font-semibold">
+          <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-400"></i>
+          <span>LESSON 04 · Excel MCP 실무 자동화</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold leading-snug">
+          손으로 계산하지 마라: 수식이 살아있는 엑셀 보고서 만들기
+        </h1>
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+          숫자만 적어 넣은 엑셀은 데이터가 하나만 바뀌어도 전부 다시 고쳐야 합니다.
+          오늘 우리는 <strong>Excel MCP</strong>를 연결해 <code>RawData</code> 시트와 <code>요약보고서</code> 시트를 분리하고,
+          값이 바뀌면 자동으로 다시 계산되는 <strong>동적 수식과 서식</strong>을 한 번에 적용·수정합니다.
+        </p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="target" class="w-5 h-5 text-indigo-600"></i>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">오늘의 3가지 실무 미션</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="rounded-xl bg-indigo-50/70 border border-indigo-200 p-4 space-y-1.5">
+            <span class="text-sm font-bold text-indigo-700">미션 1</span>
+            <h3 class="text-base font-bold text-slate-900">시트 2단 분리</h3>
+            <p class="text-sm text-slate-600">정제 데이터(<code>RawData</code>)와 임원/선생님용 <code>요약보고서</code> 시트를 분리합니다.</p>
+          </div>
+          <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-4 space-y-1.5">
+            <span class="text-sm font-bold text-emerald-700">미션 2</span>
+            <h3 class="text-base font-bold text-slate-900">동적 수식 삽입</h3>
+            <p class="text-sm text-slate-600"><code>=SUMIFS(...)</code>, <code>=SUM(...)</code> 수식을 Excel MCP로 정확히 입력합니다.</p>
+          </div>
+          <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-4 space-y-1.5">
+            <span class="text-sm font-bold text-amber-700">미션 3</span>
+            <h3 class="text-base font-bold text-slate-900">서식 &amp; 기존 파일 수정</h3>
+            <p class="text-sm text-slate-600">머리글 배경색, 천 단위 콤마 서식을 입히고 특정 셀을 안전하게 수정합니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="lightbulb" class="w-5 h-5 text-amber-500"></i>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">어린이 눈높이 핵심 원리: 살아있는 엑셀의 비밀</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-xl border border-slate-200 p-4 space-y-2">
+            <div class="flex items-center gap-2 text-emerald-600 font-bold text-base">
+              <i data-lucide="calculator" class="w-4 h-4"></i>
+              <span>1. 하드코딩 금지!</span>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              합계 칸에 <code>297500</code>이라고 숫자만 적으면 죽은 표입니다. <code>=SUMIFS(...)</code> 공식을 넣어야 원본이 바뀔 때 합계도 자동으로 따라 바뀝니다.
+            </p>
+          </div>
+          <div class="rounded-xl border border-slate-200 p-4 space-y-2">
+            <div class="flex items-center gap-2 text-indigo-600 font-bold text-base">
+              <i data-lucide="folder-kanban" class="w-4 h-4"></i>
+              <span>2. 주방과 홀 분리</span>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              수백 줄짜리 원본 데이터는 <code>RawData</code>(주방)에 두고, 발표용 <code>요약보고서</code>(홀)에는 깔끔한 요약표만 보여주는 것이 직장인의 정석입니다.
+            </p>
+          </div>
+          <div class="rounded-xl border border-slate-200 p-4 space-y-2">
+            <div class="flex items-center gap-2 text-amber-600 font-bold text-base">
+              <i data-lucide="palette" class="w-4 h-4"></i>
+              <span>3. 읽기 쉬운 서식</span>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              숫자에 쉼표(<code>1,103,500</code>)를 넣고, 제목 줄에 진한 색을 입히며, 열 너비를 맞춰야 한눈에 읽히는 보고서가 됩니다.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <button type="button" onclick="switchStage('stage2')" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm inline-flex items-center gap-2 shadow-sm cursor-pointer">
+          <span>2단계: 엑셀 수식 시뮬레이터로 이동</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 2 -->
+    <section id="stage-content-2" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">고정 숫자 vs 동적 수식(SUMIFS) 실시간 체험</h2>
+          <p class="text-sm text-slate-600">아래 ‘떡볶이 추가 판매 수량’을 바꿔보세요. 동적 수식 시트는 즉시 합계가 갱신되지만, 고정 숫자 시트는 틀린 값으로 남습니다!</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <label for="sim-qty-input" class="text-sm font-bold text-slate-800">1반 떡볶이방 판매 수량 변경 (단가 2,000원):</label>
+          <input type="number" id="sim-qty-input" value="42" min="1" max="500" oninput="updateExcelSim()" class="w-28 px-3 py-1.5 rounded-lg border border-slate-300 font-mono text-sm font-bold text-indigo-700 bg-white">
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-xl border border-rose-200 bg-rose-50/40 p-4 space-y-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-sm font-bold">❌ 하드코딩 시트 (고정 숫자)</span>
+            <p class="text-sm text-slate-600">수식 없이 숫자만 적어둔 상태:</p>
+            <div class="font-mono text-sm bg-white p-3 rounded-lg border border-rose-200">
+              셀 값: <strong>84000</strong> (변하지 않음! 오답 발생)
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">✅ 동적 수식 시트 (Excel MCP)</span>
+            <p class="text-sm text-slate-600">수식: <code class="font-mono">=B2*C2</code> / <code class="font-mono">=SUMIFS(...)</code></p>
+            <div id="sim-dynamic-cell" class="font-mono text-sm bg-white p-3 rounded-lg border border-emerald-200 text-emerald-800 font-bold">
+              계산 결과: 84,000원
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-between">
+        <button type="button" onclick="switchStage('stage1')" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-sm inline-flex items-center gap-2 cursor-pointer">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전 단계</span>
+        </button>
+        <button type="button" onclick="switchStage('stage3')" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm inline-flex items-center gap-2 shadow-sm cursor-pointer">
+          <span>3단계: 실전 5대 퀘스트로 이동</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 3 -->
+    <section id="stage-content-3" class="hidden space-y-6">
+      <div class="rounded-2xl bg-indigo-50 border border-indigo-200 p-5 space-y-2">
+        <h2 class="text-base sm:text-lg font-bold text-indigo-950">실전 Excel MCP 5대 퀘스트</h2>
+        <p class="text-sm text-indigo-900 leading-relaxed">
+          <code>output/cleaned_sales.xlsx</code>를 바탕으로 수식·서식·시트 분리가 완벽히 갖춰진 실무용 엑셀 보고서 <code>output/festival_report.xlsx</code>를 만듭니다.
+        </p>
+      </div>
+
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-mono text-sm font-bold">QUEST 01</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700 text-sm font-bold">Architect 모드</span>
+          </div>
+          <button type="button" onclick="copyPromptText(this, 'prompt-text-1')" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-sm font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>프롬프트 복사</span>
+          </button>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">엑셀 보고서 시트 구조 &amp; 수식 설계하기</h3>
+        <pre id="prompt-text-1" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Architect]
+@output/cleaned_sales.xlsx 를 읽고, `output/festival_report.xlsx` 보고서 구조를 설계해 줘.
+
+1. `RawData` 시트: 정제된 전체 거래 내역 (A~I열)
+2. `요약보고서` 시트: 부스명별 판매건수, 총판매수량, 총매출액, 매출비중(%) 표
+3. `요약보고서`의 모든 숫자는 고정 숫자가 아니라 `RawData`를 참조하는 `COUNTIF`, `SUMIFS`, `SUM` 엑셀 수식으로 설계해 줘.</pre>
+        <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3.5 text-sm text-amber-950">
+          <strong>💡 컴퓨터 과학 비밀:</strong> <code>SUMIFS(합계범위, 조건범위, 조건)</code>는 조건에 맞는 행만 골라 더해주는 엑셀 실무 1순위 함수입니다.
+        </div>
+      </article>
+
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-mono text-sm font-bold">QUEST 02</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-700 text-sm font-bold">Code 모드</span>
+          </div>
+          <button type="button" onclick="copyPromptText(this, 'prompt-text-2')" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-sm font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>프롬프트 복사</span>
+          </button>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">Excel MCP로 보고서 파일 생성 &amp; 수식 입력하기</h3>
+        <pre id="prompt-text-2" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+방금 설계한 대로 Excel MCP를 사용해서 `output/festival_report.xlsx` 를 생성해 줘.
+
+- `RawData` 시트에 `cleaned_sales.xlsx` 데이터를 복사하고
+- `요약보고서` 시트에 부스별 `SUMIFS` 수식과 맨 아래 `총합계(=SUM(...))` 행을 정확히 넣어줘.</pre>
+        <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3.5 text-sm text-amber-950">
+          <strong>💡 컴퓨터 과학 비밀:</strong> Excel MCP의 수식 입력 도구를 쓰면 <code>=SUMIFS(...)</code> 문자열이 일반 텍스트가 아닌 실제 계산 수식으로 셀에 기록됩니다.
+        </div>
+      </article>
+
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-mono text-sm font-bold">QUEST 03</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-700 text-sm font-bold">Code 모드</span>
+          </div>
+          <button type="button" onclick="copyPromptText(this, 'prompt-text-3')" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-sm font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>프롬프트 복사</span>
+          </button>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">프로 직장인처럼 표 서식 &amp; 숫자 포맷 입히기</h3>
+        <pre id="prompt-text-3" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+`output/festival_report.xlsx` 의 `요약보고서` 시트 디자인을 보기 좋게 다듬어 줘.
+
+1. 제목 행은 남색 배경 + 흰색 굵은 글씨
+2. 금액 열에는 천 단위 콤마(`#,##0`) 서식 적용, 비중 열에는 퍼센트(`0.0%`) 서식 적용
+3. 글자가 `###`으로 잘리지 않도록 모든 열 너비를 여유 있게 자동 조정</pre>
+        <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3.5 text-sm text-amber-950">
+          <strong>💡 컴퓨터 과학 비밀:</strong> 엑셀에서 숫자가 <code>###</code>으로 보이는 이유는 데이터가 깨진 게 아니라 <em>열 너비(Column Width)</em>가 숫자보다 좁기 때문입니다.
+        </div>
+      </article>
+
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-mono text-sm font-bold">QUEST 04</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-700 text-sm font-bold">Code 모드</span>
+          </div>
+          <button type="button" onclick="copyPromptText(this, 'prompt-text-4')" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-sm font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>프롬프트 복사</span>
+          </button>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">기존 엑셀 파일에 새로운 행/열 수정 추가하기</h3>
+        <pre id="prompt-text-4" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Code]
+`output/festival_report.xlsx` 의 `요약보고서` 시트 오른쪽에 `비고` 열을 하나 더 추가하고,
+매출액이 250,000원 이상인 부스에는 "우수 부스 ⭐", 나머지는 "-" 가 자동으로 뜨도록 `IF` 수식을 넣어줘.</pre>
+        <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3.5 text-sm text-amber-950">
+          <strong>💡 컴퓨터 과학 비밀:</strong> 파일을 처음부터 다시 만들지 않고 <em>기존 파일의 특정 범위만 수정</em>할 수 있는 것이 MCP의 강력한 장점입니다.
+        </div>
+      </article>
+
+      <article class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-mono text-sm font-bold">QUEST 05</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-sm font-bold">Debug 모드</span>
+          </div>
+          <button type="button" onclick="copyPromptText(this, 'prompt-text-5')" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-sm font-bold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>프롬프트 복사</span>
+          </button>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">엑셀 수식 범위와 합계 일치 여부 검증하기</h3>
+        <pre id="prompt-text-5" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed select-all whitespace-pre-wrap">[Mode: Debug]
+`output/festival_report.xlsx` 의 `요약보고서` 시트에 들어간 수식 문자열들을 모두 읽어서,
+`RawData` 시트의 실제 마지막 행 번호와 수식의 끝 범위(`$A$2:$A$N`)가 정확히 일치하는지 검사해 줘.</pre>
+        <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3.5 text-sm text-amber-950">
+          <strong>💡 컴퓨터 과학 비밀:</strong> 실무에서 수식 범위가 한 줄 밀려 합계가 누락되는 실수는 매우 흔합니다. 항상 <em>시작 행~끝 행 범위</em>를 교차 검증해야 합니다.
+        </div>
+      </article>
+
+      <div class="flex justify-between">
+        <button type="button" onclick="switchStage('stage2')" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-sm inline-flex items-center gap-2 cursor-pointer">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전 단계</span>
+        </button>
+        <button type="button" onclick="switchStage('stage4')" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm inline-flex items-center gap-2 shadow-sm cursor-pointer">
+          <span>4단계: 용어 돋보기 &amp; 자가 점검</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 4 -->
+    <section id="stage-content-4" class="hidden space-y-8">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="search" class="w-5 h-5 text-indigo-600"></i>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">주니어 개발자를 위한 전문 용어 돋보기</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-xl border border-slate-200 p-4 space-y-2">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">절대 참조</h3>
+              <span class="text-sm font-mono text-slate-400 block">Absolute Reference ($A$2)</span>
+            </div>
+            <p class="text-sm text-slate-700">🧸 <strong>어린이 비유:</strong> 수식을 복사해서 아래 칸으로 붙여넣어도 “이 주소는 절대 움직이지 마!”라고 자물쇠(`$`)를 채워두는 것</p>
+            <p class="text-sm text-slate-600">🎓 <strong>공식 정의:</strong> 엑셀 수식을 다른 셀로 복사할 때 행·열 번호가 자동으로 변하지 않도록 `$` 기호로 좌표를 고정하는 참조 방식입니다.</p>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 p-4 space-y-2">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">조건부 합계 함수</h3>
+              <span class="text-sm font-mono text-slate-400 block">SUMIFS Function</span>
+            </div>
+            <p class="text-sm text-slate-700">🧸 <strong>어린이 비유:</strong> “1반 떡볶이방 영수증만 골라서 다 더해줘!”라고 시키는 마법 계산기</p>
+            <p class="text-sm text-slate-600">🎓 <strong>공식 정의:</strong> 지정한 하나 이상의 조건을 모두 만족하는 셀들의 값만 선별하여 합산하는 스프레드시트 핵심 집계 함수입니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+              <i data-lucide="check-square" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">4강 완료 자가 점검 체크리스트</h3>
+              <p class="text-sm text-slate-500">모든 항목을 체크하면 5강이 자동으로 열립니다.</p>
+            </div>
+          </div>
+          <span id="checklist-counter" class="px-3.5 py-1.5 rounded-full text-sm font-bold bg-emerald-100 text-emerald-700 border border-emerald-200 shrink-0">0 / 6 (0%)</span>
+        </div>
+
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="checklist-progress-bar" class="h-full w-0 bg-gradient-to-r from-emerald-500 to-indigo-600 transition-all duration-300"></div>
+        </div>
+
+        <div class="space-y-2.5">
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 cursor-pointer transition-colors">
+            <input type="checkbox" class="office-checklist-item mt-1 w-4 h-4 accent-indigo-600 rounded">
+            <span class="text-sm text-slate-700">하드코딩 숫자 대신 <code>SUMIFS</code>, <code>IF</code> 같은 동적 수식을 써야 하는 이유를 안다.</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 cursor-pointer transition-colors">
+            <input type="checkbox" class="office-checklist-item mt-1 w-4 h-4 accent-indigo-600 rounded">
+            <span class="text-sm text-slate-700"><code>RawData</code> 시트와 <code>요약보고서</code> 시트가 분리된 <code>festival_report.xlsx</code>를 생성했다.</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 cursor-pointer transition-colors">
+            <input type="checkbox" class="office-checklist-item mt-1 w-4 h-4 accent-indigo-600 rounded">
+            <span class="text-sm text-slate-700">Excel MCP를 통해 천 단위 콤마와 제목 행 스타일 서식을 적용했다.</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 cursor-pointer transition-colors">
+            <input type="checkbox" class="office-checklist-item mt-1 w-4 h-4 accent-indigo-600 rounded">
+            <span class="text-sm text-slate-700">기존 파일에 <code>비고</code> 열과 <code>IF</code> 수식을 추가로 수정 반영해 보았다.</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 cursor-pointer transition-colors">
+            <input type="checkbox" class="office-checklist-item mt-1 w-4 h-4 accent-indigo-600 rounded">
+            <span class="text-sm text-slate-700">수식의 셀 범위가 원본 마지막 행까지 빠짐없이 포함되었는지 검증했다.</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/20 cursor-pointer transition-colors">
+            <input type="checkbox" class="office-checklist-item mt-1 w-4 h-4 accent-indigo-600 rounded">
+            <span class="text-sm text-slate-700">총합계 금액이 3강 파이썬 분석 결과(1,103,500원)와 일치하는지 확인했다.</span>
+          </label>
+        </div>
+
+        <div id="completion-card" class="hidden rounded-2xl p-6 bg-gradient-to-br from-emerald-900 via-slate-900 to-indigo-950 text-white animate-pulse space-y-4">
+          <div class="flex items-center gap-3">
+            <i data-lucide="party-popper" class="w-7 h-7 text-emerald-400"></i>
+            <div>
+              <h4 class="text-lg font-extrabold">4강 완주! 엑셀 보고서 자동화 성공 🎉</h4>
+              <p class="text-sm text-emerald-200">이제 5강에서 PowerPoint MCP로 멋진 발표용 PPT를 만들어 봅시다!</p>
+            </div>
+          </div>
+          <a href="../05-ppt-mcp/index.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition-colors">
+            <span>5강: PPT(.pptx) 생성 &amp; 심폐소생술 열기</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="flex justify-between">
+        <button type="button" onclick="switchStage('stage3')" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-sm inline-flex items-center gap-2 cursor-pointer">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전 단계</span>
+        </button>
+        <a href="../../index.html" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm inline-flex items-center gap-2">
+          <span>트랙 홈으로</span>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="../../assets/js/office-app.js"></script>
+  <script>
+    function updateExcelSim() {
+      const input = document.getElementById('sim-qty-input');
+      const out = document.getElementById('sim-dynamic-cell');
+      if (!input || !out) return;
+      const qty = Math.max(0, parseInt(input.value || '0', 10));
+      const total = qty * 2000;
+      out.textContent = `계산 결과: ${total.toLocaleString()}원 (자동 갱신됨!)`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateExcelSim();
+      if (window.initOfficeChecklist) window.initOfficeChecklist(4);
+    });
+  </script>
+</body>
+</html>
