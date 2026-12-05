@@ -204,6 +204,25 @@
                     }
                 }
             });
+
+            // 과학상자 '%1 포트를 켜기/끄기' (smartBoard_set_number_eight_pin) 블록의
+            // On/Off 출력값 반전 버그 수정 (기존: 켜기='0', 끄기='255' → 수정: 켜기='255', 끄기='0')
+            var pinBlock = Entry.block.smartBoard_set_number_eight_pin;
+            if (pinBlock && Array.isArray(pinBlock.params) && pinBlock.params[1] && Array.isArray(pinBlock.params[1].options)) {
+                pinBlock.params[1].options = [
+                    [(window.Lang && Lang.Blocks && Lang.Blocks.On) || '켜기', '255'],
+                    [(window.Lang && Lang.Blocks && Lang.Blocks.Off) || '끄기', '0']
+                ];
+                pinBlock.params[1].value = '255';
+                try {
+                    var ws = Entry.getMainWS && Entry.getMainWS();
+                    if (ws && ws.blockMenu && typeof ws.blockMenu.changeTypeThreadByBlockKey === 'function') {
+                        ws.blockMenu.changeTypeThreadByBlockKey('smartBoard_set_number_eight_pin');
+                    }
+                } catch (e) {
+                    console.warn('smartBoard_set_number_eight_pin 블록 메뉴 갱신 생략:', e);
+                }
+            }
         }
 
         // Entry.hw 포트 입출력 브릿지: 과학상자 라이트 연결 시 Entry.SmartBoard 블록이 WebSerial로 동작하도록 연결
