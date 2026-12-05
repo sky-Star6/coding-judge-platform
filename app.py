@@ -81,6 +81,10 @@ def restrict_beginner_access():
         '/projects.html',
         '/api/projects',
         '/api/ai/',
+        '/block_coding',
+        '/block_coding.html',
+        '/block-coding',
+        '/block-coding.html',
         '/entry/',
         '/api/entry/',
         '/lib/entryjs/'
