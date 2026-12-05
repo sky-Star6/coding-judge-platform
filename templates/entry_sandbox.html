@@ -66,6 +66,15 @@
             line-height: normal !important;
             box-sizing: content-box !important;
         }
+
+        /* '시작' 카테고리 비선택 시에도 아이콘이 항상 표시되도록 보정 (entry.css 누락 보완) */
+        #entryCategorystart {
+            background-image: url('/lib/entryjs/images/start.svg');
+            background-repeat: no-repeat;
+        }
+        #entryCategorystart.entrySelectedCategory {
+            background-image: url('/lib/entryjs/images/start_on.svg');
+        }
     </style>
 </head>
 <body class="entry-page-body">
@@ -159,7 +168,7 @@
     <!-- 4. 엔트리 엔진 코어 라이브러리 로드 -->
     <script src="/lib/entryjs/dist/entry.js"></script>
     <script src="{{ url_for('static', filename='js/entry_resource_manager.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/entry_hw_lite_manager.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/entry_hw_lite_manager.js') }}?v=20261205"></script>
 
     <!-- 엔트리 엔진 초기화 및 API 제어 자바스크립트 -->
     <script>
