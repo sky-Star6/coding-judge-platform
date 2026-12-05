@@ -72,6 +72,32 @@ def migrate(db_path=DB_PATH):
             updated += 1
             print("[Fixed ID=6] change_effect_amount -> add_effect_amount")
 
+    # 0-2. ID=64 (1급 1회 1번 수산화나트륨 분자 결합): '방향' -> '이동방향' 및 rotate_relative -> direction_relative
+    cur.execute("SELECT description, grading_rules FROM entry_problems WHERE id = 64")
+    row64 = cur.fetchone()
+    if row64:
+        desc64, rules64_str = row64
+        new_desc64 = (desc64 or "").replace(
+            "오브젝트의 방향을 <span class=\"cos-val\">'-30'</span>",
+            "오브젝트의 이동방향을 <span class=\"cos-val\">'-30'</span>",
+        )
+        rules64 = json.loads(rules64_str) if rules64_str else []
+        changed64_rules = False
+        for r in rules64:
+            if r.get("type") == "sequence" and "rotate_relative" in r.get("sequence", []):
+                r["sequence"] = [
+                    "direction_relative" if b == "rotate_relative" else b
+                    for b in r["sequence"]
+                ]
+                changed64_rules = True
+        if new_desc64 != desc64 or changed64_rules:
+            cur.execute(
+                "UPDATE entry_problems SET description = ?, grading_rules = ? WHERE id = 64",
+                (new_desc64, json.dumps(rules64, ensure_ascii=False)),
+            )
+            updated += 1
+            print("[Fixed ID=64] 방향 -> 이동방향, rotate_relative -> direction_relative")
+
     # 1. 함수 편집 문제 (25개)
     for pid in FN_SKELETON_ONLY_IDS:
         cur.execute("SELECT grading_rules FROM entry_problems WHERE id = ?", (pid,))
