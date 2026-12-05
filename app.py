@@ -2757,21 +2757,21 @@ def judge_entry_practice():
         return jsonify({"success": False, "message": "채점에 필요한 데이터가 부족합니다."}), 400
 
     conn = get_db_connection()
-    problem = conn.execute("SELECT grading_rules FROM entry_problems WHERE id = ?", (problem_id,)).fetchone()
+    problem = conn.execute("SELECT initial_data, grading_rules FROM entry_problems WHERE id = ?", (problem_id,)).fetchone()
     conn.close()
 
     if not problem:
         return jsonify({"success": False, "message": "해당 문제를 찾을 수 없습니다."}), 404
 
     try:
-        judge = EntryJudge(student_code)
+        judge = EntryJudge(student_code, initial_data_str=problem['initial_data'])
         score, max_score, details = judge.judge_by_rules(problem['grading_rules'])
         return jsonify({
             "success": True,
             "score": score,
             "max_score": max_score,
             "details": details,
-            "is_passed": (score == max_score)
+            "is_passed": (max_score > 0 and score == max_score)
         })
     except Exception as e:
         return jsonify({"success": False, "message": f"채점 실행 중 에러 발생: {e}"}), 500
@@ -2797,10 +2797,11 @@ def submit_entry_exam():
             
         prob_ids = [int(pid.strip()) for pid in exam['problem_ids'].split(',') if pid.strip()]
         
-        # 각 문제별 채점 룰 수집
+        # 각 문제별 초기 데이터 및 채점 룰 수집
         phs = ','.join(['?'] * len(prob_ids))
-        problems = conn.execute(f'SELECT id, grading_rules FROM entry_problems WHERE id IN ({phs})', prob_ids).fetchall()
+        problems = conn.execute(f'SELECT id, initial_data, grading_rules FROM entry_problems WHERE id IN ({phs})', prob_ids).fetchall()
         rules_map = {p['id']: p['grading_rules'] for p in problems}
+        init_map = {p['id']: p['initial_data'] for p in problems}
 
         # 2. 문제별 채점 실행
         total_earned_score = 0
@@ -2810,9 +2811,10 @@ def submit_entry_exam():
         for p_id in prob_ids:
             student_code = submissions.get(str(p_id), "")
             rules_json = rules_map.get(p_id, "[]")
+            init_json = init_map.get(p_id, None)
             
             # 채점 엔진 구동
-            judge = EntryJudge(student_code)
+            judge = EntryJudge(student_code, initial_data_str=init_json)
             score, max_score, details = judge.judge_by_rules(rules_json)
             
             total_earned_score += score
@@ -2823,8 +2825,8 @@ def submit_entry_exam():
                 "details": details
             }
 
-        # 3. 합격 여부 산출 (60점 이상 합격)
-        is_passed = total_earned_score >= 60
+        # 3. 합격 여부 산출 (총점의 60% 이상 합격, 1000점 만점 기준 600점)
+        is_passed = (total_max_score > 0 and total_earned_score >= total_max_score * 0.6)
         
         # 4. 제출 성적 테이블에 저장
         conn.execute('''

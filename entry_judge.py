@@ -13,33 +13,52 @@ class EntryJudge:
     엔트리 프로젝트 코드를 파싱하고 채점 규칙에 맞춰 검증을 수행하는 채점 클래스입니다.
     """
 
-    def __init__(self, project_data_str):
+    # 캔버스 좌표·UI 메타데이터 등 실행 로직과 무관한 키 (초기 코드 대비 변경 여부 비교 시 제외)
+    _VOLATILE_BLOCK_KEYS = {
+        'id', 'x', 'y', 'movable', 'deletable', 'emphasized',
+        'readOnly', 'copyable', 'extensions', 'assemble', 'isComment',
+    }
+
+    def __init__(self, project_data_str, initial_data_str=None):
         """
         초기화 메서드입니다.
         :param project_data_str: 사용자가 제출한 엔트리 프로젝트 JSON 문자열 또는 dict
+        :param initial_data_str: (선택) 문제의 초기 프로젝트 JSON 문자열 또는 dict
         """
         self.raw_data = project_data_str
         self.project = {}
         self.parse_success = False
+        self.initial_project = None
 
-        if not project_data_str:
-            return
+        if project_data_str:
+            parsed = self._safe_parse_dict(project_data_str)
+            if parsed is not None:
+                self.project = parsed
+                self.parse_success = True
 
+        if initial_data_str:
+            self.initial_project = self._safe_parse_dict(initial_data_str)
+
+    def _safe_parse_dict(self, data):
         try:
-            val = project_data_str
+            val = data
             if isinstance(val, str):
                 val = json.loads(val)
             if isinstance(val, str):
                 val = json.loads(val)
             if isinstance(val, dict):
-                self.project = val
-                self.parse_success = True
-            else:
-                self.project = {}
-                self.parse_success = False
+                return val
         except Exception as e:
             print(f"[채점 에러] JSON 파싱 실패: {e}")
-            self.parse_success = False
+        return None
+
+    def _get_object_by_name_from(self, project, object_name):
+        if not isinstance(project, dict) or 'objects' not in project:
+            return None
+        for obj in project.get('objects', []):
+            if isinstance(obj, dict) and obj.get('name') == object_name:
+                return obj
+        return None
 
     def get_object_by_name(self, object_name):
         """
@@ -47,13 +66,9 @@ class EntryJudge:
         :param object_name: 찾고자 하는 오브젝트 이름 (예: "구름")
         :return: 오브젝트 딕셔너리 또는 None
         """
-        if not self.parse_success or not isinstance(self.project, dict) or 'objects' not in self.project:
+        if not self.parse_success:
             return None
-
-        for obj in self.project.get('objects', []):
-            if isinstance(obj, dict) and obj.get('name') == object_name:
-                return obj
-        return None
+        return self._get_object_by_name_from(self.project, object_name)
 
     def _get_script_data(self, obj):
         """오브젝트에서 script 데이터를 안전하게 파싱하여 리스트/딕셔너리로 반환합니다."""
@@ -68,6 +83,149 @@ class EntryJudge:
         elif isinstance(script, (list, dict)):
             return script
         return []
+
+    def _get_function_scripts_from(self, project):
+        if not isinstance(project, dict):
+            return []
+        scripts = []
+        for fn in project.get('functions', []):
+            if not isinstance(fn, dict):
+                continue
+            content = fn.get('content', [])
+            if isinstance(content, str):
+                try:
+                    content = json.loads(content)
+                except Exception:
+                    content = []
+            if isinstance(content, list):
+                scripts.extend(content)
+        return scripts
+
+    def _get_function_scripts(self):
+        """프로젝트 내 functions 배열에서 모든 함수의 content 스크립트를 파싱하여 반환합니다."""
+        if not self.parse_success:
+            return []
+        return self._get_function_scripts_from(self.project)
+
+    def _get_target_script(self, project, object_name):
+        if object_name == "__functions__":
+            return self._get_function_scripts_from(project)
+        obj = self._get_object_by_name_from(project, object_name)
+        if not obj:
+            return []
+        return self._get_script_data(obj)
+
+    def _canonicalize_node(self, node):
+        """
+        블록 트리를 실행 로직 관점으로 정규화합니다.
+        캔버스 좌표(x, y), 내부 id, 빈 statements, null 플레이스홀더 등을 제거하여
+        EntryJS 로드/내보내기 전후의 무의미한 차이를 무시하고 실제 코드 변경만 감지합니다.
+        """
+        if isinstance(node, list):
+            return [self._canonicalize_node(item) for item in node if item is not None]
+        if isinstance(node, dict):
+            out = {}
+            if 'type' in node:
+                out['type'] = node['type']
+            if 'params' in node and node['params']:
+                c_params = [self._canonicalize_node(p) for p in node['params'] if p is not None]
+                if c_params:
+                    out['params'] = c_params
+            if 'statements' in node and node['statements']:
+                c_stmts = [self._canonicalize_node(s) for s in node['statements']]
+                if any(c_stmts):
+                    out['statements'] = c_stmts
+            if 'next' in node and node['next']:
+                out['next'] = self._canonicalize_node(node['next'])
+            return out
+        if isinstance(node, (int, float)) and not isinstance(node, bool):
+            # 100.0 -> "100", 0.3 -> "0.3"
+            if float(node).is_integer():
+                return str(int(node))
+            return str(node)
+        if isinstance(node, str):
+            return node.strip()
+        return node
+
+    def _canonical_script_signature(self, script_data):
+        if not isinstance(script_data, list):
+            return json.dumps(self._canonicalize_node(script_data), sort_keys=True, ensure_ascii=False)
+        threads = script_data if (script_data and isinstance(script_data[0], list)) else [script_data]
+        thread_sigs = []
+        for th in threads:
+            c_th = self._canonicalize_node(th)
+            if c_th:
+                thread_sigs.append(json.dumps(c_th, sort_keys=True, ensure_ascii=False))
+        thread_sigs.sort()
+        return json.dumps(thread_sigs, ensure_ascii=False)
+
+    def is_target_changed(self, object_name):
+        """특정 오브젝트(또는 '__functions__')의 코드가 초기 프로젝트 대비 실제로 변경되었는지 확인합니다."""
+        if not self.parse_success or not self.initial_project:
+            return True
+        cur_sig = self._canonical_script_signature(self._get_target_script(self.project, object_name))
+        init_sig = self._canonical_script_signature(self._get_target_script(self.initial_project, object_name))
+        return cur_sig != init_sig
+
+    def is_project_unchanged(self):
+        """프로젝트 전체(모든 오브젝트 스크립트 및 모든 함수)가 초기 상태와 동일한지 확인합니다."""
+        if not self.parse_success or not self.initial_project:
+            return False
+        # 1. 모든 오브젝트 비교
+        init_objs = {
+            o.get('name'): self._canonical_script_signature(self._get_script_data(o))
+            for o in self.initial_project.get('objects', [])
+            if isinstance(o, dict) and o.get('name')
+        }
+        cur_objs = {
+            o.get('name'): self._canonical_script_signature(self._get_script_data(o))
+            for o in self.project.get('objects', [])
+            if isinstance(o, dict) and o.get('name')
+        }
+        if init_objs != cur_objs:
+            return False
+        # 2. 모든 함수 비교
+        init_fn_sig = self._canonical_script_signature(self._get_function_scripts_from(self.initial_project))
+        cur_fn_sig = self._canonical_script_signature(self._get_function_scripts_from(self.project))
+        return init_fn_sig == cur_fn_sig
+
+    def _build_id_name_map(self):
+        """메시지/변수/오브젝트 ID를 사람이 읽을 수 있는 이름으로 매핑하는 테이블을 생성합니다."""
+        id_map = {}
+        if not isinstance(self.project, dict):
+            return id_map
+        for msg in self.project.get('messages', []):
+            if isinstance(msg, dict) and msg.get('id') and msg.get('name'):
+                id_map[str(msg['id'])] = str(msg['name']).strip()
+        for var in self.project.get('variables', []):
+            if isinstance(var, dict) and var.get('id') and var.get('name'):
+                id_map[str(var['id'])] = str(var['name']).strip()
+        for obj in self.project.get('objects', []):
+            if isinstance(obj, dict) and obj.get('id') and obj.get('name'):
+                id_map[str(obj['id'])] = str(obj['name']).strip()
+        return id_map
+
+    def _extract_param_tokens(self, node, id_map, tokens):
+        """블록의 params 트리에서 리터럴 값, 블록 타입, 해석된 메시지/변수/오브젝트 이름을 모두 수집합니다."""
+        if node is None:
+            return
+        if isinstance(node, list):
+            for item in node:
+                self._extract_param_tokens(item, id_map, tokens)
+        elif isinstance(node, dict):
+            if 'type' in node:
+                tokens.add(str(node['type']))
+            if 'params' in node and node['params']:
+                self._extract_param_tokens(node['params'], id_map, tokens)
+        elif isinstance(node, (int, float)) and not isinstance(node, bool):
+            s = str(int(node)) if float(node).is_integer() else str(node)
+            tokens.add(s)
+        elif isinstance(node, str):
+            s = node.strip()
+            if s:
+                tokens.add(s)
+                if s in id_map:
+                    tokens.add(id_map[s])
 
     def _traverse_blocks(self, block_data, callback):
         """
@@ -95,55 +253,81 @@ class EntryJudge:
             if 'params' in block_data and block_data['params']:
                 self._traverse_blocks(block_data['params'], callback)
 
-    def _get_function_scripts(self):
-        """프로젝트 내 functions 배열에서 모든 함수의 content 스크립트를 파싱하여 반환합니다."""
-        if not self.parse_success or not isinstance(self.project, dict):
-            return []
-        scripts = []
-        for fn in self.project.get('functions', []):
-            if not isinstance(fn, dict):
-                continue
-            content = fn.get('content', [])
-            if isinstance(content, str):
-                try:
-                    content = json.loads(content)
-                except Exception:
-                    content = []
-            if isinstance(content, list):
-                scripts.extend(content)
-        return scripts
-
-    def has_block_type(self, object_name, target_block_type):
+    def _flatten_thread_types(self, node):
         """
-        특정 오브젝트에 특정 타입의 블록이 하나라도 존재하는지 확인합니다.
+        단일 스레드 내의 블록들을 실행 순서(DFS 전위 순회)대로 펼쳐 블록 타입 리스트를 반환합니다.
+        반복문(repeat_inf, repeat_basic, repeat_while_true) 및 조건문(_if, if_else) 내부의
+        statements 블록들도 부모 블록 바로 뒤에 이어지도록 펼칩니다.
+        """
+        types = []
+        if isinstance(node, list):
+            for item in node:
+                types.extend(self._flatten_thread_types(item))
+        elif isinstance(node, dict):
+            if 'type' in node:
+                types.append(node['type'])
+            if node.get('statements'):
+                types.extend(self._flatten_thread_types(node['statements']))
+            if node.get('next'):
+                types.extend(self._flatten_thread_types(node['next']))
+        return types
+
+    def count_block_type(self, object_name, target_block_type):
+        """특정 오브젝트(또는 '__functions__')에 특정 타입의 블록이 몇 개 존재하는지 반환합니다."""
+        script_data = self._get_target_script(self.project, object_name)
+        if not script_data:
+            return 0
+        count = 0
+
+        def counter(block):
+            nonlocal count
+            if isinstance(block, dict) and block.get('type') == target_block_type:
+                count += 1
+
+        self._traverse_blocks(script_data, counter)
+        return count
+
+    def has_block_type(self, object_name, target_block_type, min_count=1):
+        """
+        특정 오브젝트에 특정 타입의 블록이 min_count개 이상 존재하는지 확인합니다.
         :param object_name: 대상 오브젝트 이름 (또는 "__functions__")
         :param target_block_type: 찾을 블록 타입 (예: "send_signal")
+        :param min_count: 최소 개수 (기본 1)
         :return: 존재 여부 (Boolean)
         """
-        if object_name == "__functions__":
-            script_data = self._get_function_scripts()
-            if not script_data:
-                return False
-        else:
-            obj = self.get_object_by_name(object_name)
-            if not obj:
-                return False
-            script_data = self._get_script_data(obj)
+        return self.count_block_type(object_name, target_block_type) >= min_count
 
+    def has_block_with_params(self, object_name, target_block_type, expected_values):
+        """
+        특정 오브젝트(또는 '__functions__')에 target_block_type 블록이 존재하고,
+        그 파라미터(중첩 수식·변수명·신호명·숫자/문자 리터럴 포함)에 expected_values가 모두 포함되어 있는지 확인합니다.
+        """
+        script_data = self._get_target_script(self.project, object_name)
+        if not script_data:
+            return False
+        id_map = self._build_id_name_map()
+        expected = [str(v).strip() for v in (expected_values or []) if str(v).strip()]
         found = False
 
-        def check_type(block):
+        def check_block(block):
             nonlocal found
-            if isinstance(block, dict) and block.get('type') == target_block_type:
+            if found or not isinstance(block, dict):
+                return
+            if block.get('type') != target_block_type:
+                return
+            tokens = set()
+            self._extract_param_tokens(block.get('params'), id_map, tokens)
+            if all(val in tokens for val in expected):
                 found = True
 
-        self._traverse_blocks(script_data, check_type)
+        self._traverse_blocks(script_data, check_block)
         return found
 
     def check_sequence(self, object_name, required_sequence):
         """
-        특정 오브젝트 내의 특정 블록 체인이 지정된 순서대로 조립되어 있는지 확인합니다.
-        엔트리 고유의 리스트 순서형 블록 체인 및 next 프로퍼티 체인을 모두 지원합니다.
+        특정 오브젝트 내의 단일 스레드에 지정된 블록들이 순서대로 조립되어 있는지 확인합니다.
+        반복문/조건문(C-블록)의 statements 내부 블록과 next 체인을 모두 DFS 전위 순회로 펼쳐서
+        같은 스레드 내 순서 부분 수열(ordered subsequence)로 검증합니다.
         :param object_name: 대상 오브젝트 이름 (또는 "__functions__")
         :param required_sequence: 반드시 지켜야 하는 블록 타입 순서 리스트
         :return: 순서 준수 여부 (Boolean)
@@ -151,55 +335,22 @@ class EntryJudge:
         if not required_sequence:
             return False
 
-        if object_name == "__functions__":
-            script_data = self._get_function_scripts()
-            if not script_data:
-                return False
+        script_data = self._get_target_script(self.project, object_name)
+        if not script_data:
+            return False
+
+        if isinstance(script_data, list):
+            threads = script_data if (script_data and isinstance(script_data[0], list)) else [script_data]
         else:
-            obj = self.get_object_by_name(object_name)
-            if not obj:
-                return False
-            script_data = self._get_script_data(obj)
-        match_found = False
+            threads = [script_data]
 
-        # 1. 엔트리 리스트 체인 방식 검사 (한 스레드 내의 [block1, block2, ...])
-        def check_list_sequence(node):
-            nonlocal match_found
-            if match_found:
-                return
+        for thread in threads:
+            flat_types = self._flatten_thread_types(thread)
+            it = iter(flat_types)
+            if all(req_type in it for req_type in required_sequence):
+                return True
 
-            if isinstance(node, list):
-                # node 안에 연속된 dict들이 존재할 때
-                block_types = [item.get('type') for item in node if isinstance(item, dict) and 'type' in item]
-                # required_sequence가 block_types의 연속된 부분 리스트인지 확인
-                req_len = len(required_sequence)
-                for i in range(len(block_types) - req_len + 1):
-                    if block_types[i:i + req_len] == required_sequence:
-                        match_found = True
-                        return
-
-                # 재귀 탐색
-                for item in node:
-                    check_list_sequence(item)
-            elif isinstance(node, dict):
-                if 'statements' in node and node['statements']:
-                    check_list_sequence(node['statements'])
-                if 'next' in node and node['next']:
-                    # 2. next 체인 방식도 지원
-                    current = node
-                    seq_index = 0
-                    while current and isinstance(current, dict) and seq_index < len(required_sequence):
-                        if current.get('type') == required_sequence[seq_index]:
-                            seq_index += 1
-                            current = current.get('next')
-                        else:
-                            break
-                    if seq_index == len(required_sequence):
-                        match_found = True
-                        return
-
-        check_list_sequence(script_data)
-        return match_found
+        return False
 
     def judge_by_rules(self, grading_rules_str):
         """
@@ -232,24 +383,52 @@ class EntryJudge:
                 })
             return 0, total_points, details
 
+        # 초기 프로젝트와 완전히 동일한 경우(아무것도 수정하지 않고 제출) 0점 처리
+        if self.initial_project and self.is_project_unchanged():
+            for rule in rules:
+                points = rule.get('points', 10)
+                total_points += points
+                details.append({
+                    "rule_name": rule.get("name", "미지정 규칙"),
+                    "passed": False,
+                    "score": 0,
+                    "max_score": points,
+                    "reason": "초기 코드에서 수정된 내용이 없습니다. 지시사항에 맞게 블록을 작성하거나 수정해 주세요."
+                })
+            return 0, total_points, details
+
         # 각 규칙 항목을 채점
         for rule in rules:
             rule_name = rule.get('name', '블록 검증')
-            rule_type = rule.get('type')  # 'has_block' or 'sequence'
+            rule_type = rule.get('type')  # 'has_block', 'sequence', 'block_param', 'target_changed'
             object_name = rule.get('object_name')
             points = rule.get('points', 10)
+            require_changed = rule.get('require_changed', False)
             total_points += points
 
             passed = False
             reason = ""
 
-            if rule_type == 'has_block':
+            if require_changed and self.initial_project and not self.is_target_changed(object_name):
+                passed = False
+                target_label = "함수" if object_name == "__functions__" else f"오브젝트 '{object_name}'"
+                reason = f"{target_label}의 코드가 초기 상태에서 수정되지 않았습니다."
+            elif rule_type == 'has_block':
                 target_block = rule.get('target_block')
-                passed = self.has_block_type(object_name, target_block)
-                if passed:
-                    reason = f"오브젝트 '{object_name}'에 '{target_block}' 블록이 존재합니다."
+                min_count = int(rule.get('min_count', 1))
+                expected_params = rule.get('expected_params')
+                if expected_params:
+                    passed = self.has_block_with_params(object_name, target_block, expected_params)
+                    if passed:
+                        reason = f"'{object_name}'에 '{target_block}' 블록(값: {expected_params})이 올바르게 구성되었습니다."
+                    else:
+                        reason = f"'{object_name}'에 '{target_block}' 블록 또는 지정된 값({expected_params})이 누락되었습니다."
                 else:
-                    reason = f"오브젝트 '{object_name}'에 '{target_block}' 블록이 누락되었습니다."
+                    passed = self.has_block_type(object_name, target_block, min_count=min_count)
+                    if passed:
+                        reason = f"오브젝트 '{object_name}'에 '{target_block}' 블록이 존재합니다."
+                    else:
+                        reason = f"오브젝트 '{object_name}'에 '{target_block}' 블록이 누락되었습니다."
 
             elif rule_type == 'sequence':
                 sequence = rule.get('sequence', [])
@@ -258,6 +437,30 @@ class EntryJudge:
                     reason = f"오브젝트 '{object_name}'에 지정된 블록 순서 {sequence}가 올바르게 구성되었습니다."
                 else:
                     reason = f"오브젝트 '{object_name}'에 지정된 블록 순서 {sequence}가 유실되었거나 올바르지 않습니다."
+
+            elif rule_type == 'block_param':
+                target_block = rule.get('target_block')
+                expected_values = rule.get('expected_values', [])
+                passed = self.has_block_with_params(object_name, target_block, expected_values)
+                if passed:
+                    reason = f"'{object_name}'의 '{target_block}' 블록에 필요한 값({expected_values})이 올바르게 설정되었습니다."
+                else:
+                    reason = f"'{object_name}'의 '{target_block}' 블록에 필요한 값({expected_values})이 올바르게 설정되지 않았습니다."
+
+            elif rule_type == 'target_changed':
+                target_label = "함수" if object_name == "__functions__" else f"오브젝트 '{object_name}'"
+                changed = self.is_target_changed(object_name)
+                required_blocks = rule.get('required_blocks', [])
+                missing_blocks = [b for b in required_blocks if not self.has_block_type(object_name, b)]
+                if not changed:
+                    passed = False
+                    reason = f"{target_label}의 코드가 초기 상태에서 수정되지 않았습니다."
+                elif missing_blocks:
+                    passed = False
+                    reason = f"{target_label}에 필수 블록({missing_blocks})이 누락되었습니다."
+                else:
+                    passed = True
+                    reason = f"{target_label}의 코드가 지시사항에 맞게 수정되었습니다."
             else:
                 reason = "알 수 없는 채점 규칙 형식입니다."
 
