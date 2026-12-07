@@ -77,6 +77,9 @@ def restrict_beginner_access():
         '/home.html',
         '/roadmap',
         '/roadmap.html',
+        '/ai_board',
+        '/ai_board.html',
+        '/api/ai-board',
         '/projects',
         '/projects.html',
         '/api/projects',
@@ -2308,7 +2311,354 @@ def serve_home():
 @app.route("/roadmap")
 @app.route("/roadmap.html")
 def serve_roadmap():
-    return send_file('roadmap.html')
+    return redirect('/home.html#roadmap')
+
+@app.route("/ai_board")
+@app.route("/ai_board.html")
+def serve_ai_board():
+    return send_file('ai_board.html')
+
+
+# ============================================================
+# AI 게시판 (AI Board) DB 테이블 및 API
+# ============================================================
+AI_BOARD_CATEGORIES = ['AI 소식', '프롬프트·팁', 'AI 작품공유', '질문·토론']
+
+
+def ensure_ai_board_tables(conn):
+    """AI 게시판 관련 테이블(게시글, 댓글, 좋아요)이 없으면 자동 생성합니다."""
+    conn.execute('''
+        CREATE TABLE IF NOT EXISTS ai_board_posts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            category TEXT NOT NULL DEFAULT 'AI 소식',
+            title TEXT NOT NULL,
+            content TEXT NOT NULL,
+            link_url TEXT DEFAULT '',
+            author_id INTEGER NOT NULL,
+            author_name TEXT NOT NULL,
+            is_pinned INTEGER NOT NULL DEFAULT 0,
+            view_count INTEGER NOT NULL DEFAULT 0,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+    conn.execute('''
+        CREATE TABLE IF NOT EXISTS ai_board_comments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            post_id INTEGER NOT NULL,
+            user_id INTEGER NOT NULL,
+            author_name TEXT NOT NULL,
+            author_role TEXT DEFAULT '',
+            content TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+    conn.execute('''
+        CREATE TABLE IF NOT EXISTS ai_board_likes (
+            post_id INTEGER NOT NULL,
+            user_id INTEGER NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (post_id, user_id)
+        )
+    ''')
+    conn.commit()
+
+
+@app.route("/api/ai-board/posts", methods=["GET"])
+def get_ai_board_posts():
+    """AI 게시판 목록 조회 (카테고리 필터, 키워드 검색, 공지 상단 고정, 좋아요/댓글 수 포함)"""
+    category = (request.args.get('category') or '').strip()
+    keyword = (request.args.get('q') or '').strip()
+    current_user_id = session.get('user_id')
+
+    conn = get_db_connection()
+    try:
+        ensure_ai_board_tables(conn)
+        where_clauses = []
+        params = []
+
+        if category and category != '전체':
+            where_clauses.append("p.category = ?")
+            params.append(category)
+
+        if keyword:
+            where_clauses.append("(p.title LIKE ? OR p.content LIKE ? OR p.author_name LIKE ?)")
+            like_kw = f"%{keyword}%"
+            params.extend([like_kw, like_kw, like_kw])
+
+        where_sql = f"WHERE {' AND '.join(where_clauses)}" if where_clauses else ""
+
+        query = f'''
+            SELECT
+                p.id, p.category, p.title, p.content, p.link_url,
+                p.author_id, p.author_name, p.is_pinned, p.view_count,
+                p.created_at, p.updated_at,
+                (SELECT COUNT(*) FROM ai_board_likes l WHERE l.post_id = p.id) AS like_count,
+                (SELECT COUNT(*) FROM ai_board_comments c WHERE c.post_id = p.id) AS comment_count
+            FROM ai_board_posts p
+            {where_sql}
+            ORDER BY p.is_pinned DESC, p.id DESC
+        '''
+        rows = conn.execute(query, params).fetchall()
+
+        liked_ids = set()
+        if current_user_id:
+            liked_rows = conn.execute(
+                "SELECT post_id FROM ai_board_likes WHERE user_id = ?",
+                (current_user_id,)
+            ).fetchall()
+            liked_ids = {r['post_id'] for r in liked_rows}
+
+        posts = []
+        for r in rows:
+            item = dict(r)
+            item['liked_by_me'] = item['id'] in liked_ids
+            posts.append(item)
+
+        return jsonify({"posts": posts, "categories": AI_BOARD_CATEGORIES})
+    finally:
+        conn.close()
+
+
+@app.route("/api/ai-board/posts/<int:post_id>", methods=["GET"])
+def get_ai_board_post_detail(post_id):
+    """AI 게시판 상세 조회 (조회수 +1, 댓글 목록, 좋아요 여부 포함)"""
+    current_user_id = session.get('user_id')
+    conn = get_db_connection()
+    try:
+        ensure_ai_board_tables(conn)
+        post = conn.execute("SELECT * FROM ai_board_posts WHERE id = ?", (post_id,)).fetchone()
+        if not post:
+            return jsonify({"detail": "게시글을 찾을 수 없습니다."}), 404
+
+        conn.execute("UPDATE ai_board_posts SET view_count = view_count + 1 WHERE id = ?", (post_id,))
+        conn.commit()
+
+        post_dict = dict(post)
+        post_dict['view_count'] = (post_dict.get('view_count') or 0) + 1
+        post_dict['like_count'] = conn.execute(
+            "SELECT COUNT(*) FROM ai_board_likes WHERE post_id = ?", (post_id,)
+        ).fetchone()[0]
+        post_dict['liked_by_me'] = False
+        if current_user_id:
+            liked = conn.execute(
+                "SELECT 1 FROM ai_board_likes WHERE post_id = ? AND user_id = ?",
+                (post_id, current_user_id)
+            ).fetchone()
+            post_dict['liked_by_me'] = liked is not None
+
+        comments = conn.execute(
+            '''
+            SELECT id, post_id, user_id, author_name, author_role, content, created_at
+            FROM ai_board_comments
+            WHERE post_id = ?
+            ORDER BY id ASC
+            ''',
+            (post_id,)
+        ).fetchall()
+
+        return jsonify({
+            "post": post_dict,
+            "comments": [dict(c) for c in comments]
+        })
+    finally:
+        conn.close()
+
+
+@app.route("/api/ai-board/posts", methods=["POST"])
+@require_admin
+def create_ai_board_post():
+    """관리자(선생님) 전용 AI 게시판 글 작성"""
+    data = request.json or {}
+    category = (data.get('category') or 'AI 소식').strip()
+    if category not in AI_BOARD_CATEGORIES:
+        category = 'AI 소식'
+    title = (data.get('title') or '').strip()
+    content = (data.get('content') or '').strip()
+    link_url = (data.get('link_url') or '').strip()
+    is_pinned = 1 if data.get('is_pinned') else 0
+
+    if not title or not content:
+        return jsonify({"detail": "제목과 본문을 모두 입력해주세요."}), 400
+
+    author_id = session.get('user_id')
+    conn = get_db_connection()
+    try:
+        ensure_ai_board_tables(conn)
+        user_row = conn.execute("SELECT nickname FROM users WHERE id = ?", (author_id,)).fetchone()
+        author_name = user_row['nickname'] if user_row else '관리자'
+
+        cur = conn.execute(
+            '''
+            INSERT INTO ai_board_posts (category, title, content, link_url, author_id, author_name, is_pinned)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            ''',
+            (category, title, content, link_url, author_id, author_name, is_pinned)
+        )
+        conn.commit()
+        return jsonify({"message": "게시글이 등록되었습니다.", "id": cur.lastrowid}), 201
+    finally:
+        conn.close()
+
+
+@app.route("/api/ai-board/posts/<int:post_id>", methods=["PUT"])
+@require_admin
+def update_ai_board_post(post_id):
+    """관리자(선생님) 전용 AI 게시판 글 수정"""
+    data = request.json or {}
+    category = (data.get('category') or 'AI 소식').strip()
+    if category not in AI_BOARD_CATEGORIES:
+        category = 'AI 소식'
+    title = (data.get('title') or '').strip()
+    content = (data.get('content') or '').strip()
+    link_url = (data.get('link_url') or '').strip()
+    is_pinned = 1 if data.get('is_pinned') else 0
+
+    if not title or not content:
+        return jsonify({"detail": "제목과 본문을 모두 입력해주세요."}), 400
+
+    conn = get_db_connection()
+    try:
+        ensure_ai_board_tables(conn)
+        exists = conn.execute("SELECT id FROM ai_board_posts WHERE id = ?", (post_id,)).fetchone()
+        if not exists:
+            return jsonify({"detail": "게시글을 찾을 수 없습니다."}), 404
+
+        conn.execute(
+            '''
+            UPDATE ai_board_posts
+            SET category = ?, title = ?, content = ?, link_url = ?, is_pinned = ?, updated_at = CURRENT_TIMESTAMP
+            WHERE id = ?
+            ''',
+            (category, title, content, link_url, is_pinned, post_id)
+        )
+        conn.commit()
+        return jsonify({"message": "게시글이 수정되었습니다."})
+    finally:
+        conn.close()
+
+
+@app.route("/api/ai-board/posts/<int:post_id>", methods=["DELETE"])
+@require_admin
+def delete_ai_board_post(post_id):
+    """관리자(선생님) 전용 AI 게시판 글 삭제"""
+    conn = get_db_connection()
+    try:
+        ensure_ai_board_tables(conn)
+        conn.execute("DELETE FROM ai_board_comments WHERE post_id = ?", (post_id,))
+        conn.execute("DELETE FROM ai_board_likes WHERE post_id = ?", (post_id,))
+        cur = conn.execute("DELETE FROM ai_board_posts WHERE id = ?", (post_id,))
+        conn.commit()
+        if cur.rowcount == 0:
+            return jsonify({"detail": "게시글을 찾을 수 없습니다."}), 404
+        return jsonify({"message": "게시글이 삭제되었습니다."})
+    finally:
+        conn.close()
+
+
+@app.route("/api/ai-board/posts/<int:post_id>/like", methods=["POST"])
+def toggle_ai_board_like(post_id):
+    """로그인 사용자 좋아요(추천) 토글"""
+    user_id = session.get('user_id')
+    if not user_id:
+        return jsonify({"detail": "로그인이 필요합니다."}), 401
+
+    conn = get_db_connection()
+    try:
+        ensure_ai_board_tables(conn)
+        exists = conn.execute("SELECT id FROM ai_board_posts WHERE id = ?", (post_id,)).fetchone()
+        if not exists:
+            return jsonify({"detail": "게시글을 찾을 수 없습니다."}), 404
+
+        existing = conn.execute(
+            "SELECT 1 FROM ai_board_likes WHERE post_id = ? AND user_id = ?",
+            (post_id, user_id)
+        ).fetchone()
+        if existing:
+            conn.execute("DELETE FROM ai_board_likes WHERE post_id = ? AND user_id = ?", (post_id, user_id))
+            liked = False
+        else:
+            conn.execute("INSERT INTO ai_board_likes (post_id, user_id) VALUES (?, ?)", (post_id, user_id))
+            liked = True
+        conn.commit()
+
+        like_count = conn.execute(
+            "SELECT COUNT(*) FROM ai_board_likes WHERE post_id = ?", (post_id,)
+        ).fetchone()[0]
+        return jsonify({"liked": liked, "like_count": like_count})
+    finally:
+        conn.close()
+
+
+@app.route("/api/ai-board/posts/<int:post_id>/comments", methods=["POST"])
+def create_ai_board_comment(post_id):
+    """로그인 사용자(학생/관리자) 댓글 작성"""
+    user_id = session.get('user_id')
+    if not user_id:
+        return jsonify({"detail": "로그인이 필요합니다."}), 401
+
+    data = request.json or {}
+    content = (data.get('content') or '').strip()
+    if not content:
+        return jsonify({"detail": "댓글 내용을 입력해주세요."}), 400
+
+    conn = get_db_connection()
+    try:
+        ensure_ai_board_tables(conn)
+        exists = conn.execute("SELECT id FROM ai_board_posts WHERE id = ?", (post_id,)).fetchone()
+        if not exists:
+            return jsonify({"detail": "게시글을 찾을 수 없습니다."}), 404
+
+        user_row = conn.execute("SELECT nickname, role FROM users WHERE id = ?", (user_id,)).fetchone()
+        if not user_row:
+            return jsonify({"detail": "사용자 정보를 찾을 수 없습니다."}), 404
+
+        cur = conn.execute(
+            '''
+            INSERT INTO ai_board_comments (post_id, user_id, author_name, author_role, content)
+            VALUES (?, ?, ?, ?, ?)
+            ''',
+            (post_id, user_id, user_row['nickname'], user_row['role'], content)
+        )
+        conn.commit()
+        return jsonify({
+            "message": "댓글이 등록되었습니다.",
+            "comment": {
+                "id": cur.lastrowid,
+                "post_id": post_id,
+                "user_id": user_id,
+                "author_name": user_row['nickname'],
+                "author_role": user_row['role'],
+                "content": content
+            }
+        }), 201
+    finally:
+        conn.close()
+
+
+@app.route("/api/ai-board/comments/<int:comment_id>", methods=["DELETE"])
+def delete_ai_board_comment(comment_id):
+    """댓글 삭제 (본인 또는 관리자만 가능)"""
+    user_id = session.get('user_id')
+    role = session.get('role')
+    if not user_id:
+        return jsonify({"detail": "로그인이 필요합니다."}), 401
+
+    conn = get_db_connection()
+    try:
+        ensure_ai_board_tables(conn)
+        comment = conn.execute("SELECT id, user_id FROM ai_board_comments WHERE id = ?", (comment_id,)).fetchone()
+        if not comment:
+            return jsonify({"detail": "댓글을 찾을 수 없습니다."}), 404
+
+        if role != 'admin' and str(comment['user_id']) != str(user_id):
+            return jsonify({"detail": "본인이 작성한 댓글만 삭제할 수 있습니다."}), 403
+
+        conn.execute("DELETE FROM ai_board_comments WHERE id = ?", (comment_id,))
+        conn.commit()
+        return jsonify({"message": "댓글이 삭제되었습니다."})
+    finally:
+        conn.close()
 
 @app.route("/projects")
 @app.route("/projects.html")

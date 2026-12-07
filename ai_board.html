@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 게시판 | 구미마이AI코딩학원</title>
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <link rel="stylesheet" href="/static/css/platform-shell.css">
+    <script src="/static/js/theme-init.js"></script>
+    <style>
+        .board-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 24px;
+            background: var(--color-bg-surface);
+            border: 1px solid var(--color-border-subtle);
+            border-radius: 16px;
+            padding: 16px 20px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+
+        .board-cat-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .board-cat-btn {
+            border: 1px solid var(--color-border-subtle);
+            background: var(--color-bg-subtle);
+            color: var(--color-text-secondary);
+            padding: 8px 14px;
+            border-radius: 9999px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .board-cat-btn:hover {
+            border-color: var(--color-accent);
+            color: var(--color-accent);
+        }
+
+        .board-cat-btn.active {
+            background: var(--color-accent);
+            border-color: var(--color-accent);
+            color: #0f172a;
+        }
+
+        .board-search-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .board-search-input {
+            padding: 9px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--color-border-subtle);
+            background: var(--color-bg-base);
+            color: var(--color-text-primary);
+            font-size: 0.92rem;
+            min-width: 220px;
+            outline: none;
+        }
+
+        .board-search-input:focus {
+            border-color: var(--color-accent);
+        }
+
+        .board-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 48px;
+        }
+
+        .board-post-card {
+            background: var(--color-bg-surface);
+            border: 1px solid var(--color-border-subtle);
+            border-radius: 16px;
+            padding: 20px 24px;
+            cursor: pointer;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+        }
+
+        .board-post-card:hover {
+            border-color: var(--color-accent);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+            transform: translateY(-2px);
+        }
+
+        .board-post-card.pinned {
+            border-left: 4px solid #f59e0b;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.05) 0%, var(--color-bg-surface) 35%);
+        }
+
+        .board-post-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .board-badges {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .badge-pin {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 10px;
+            border-radius: 9999px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            background: rgba(245, 158, 11, 0.16);
+            color: #d97706;
+        }
+
+        .badge-cat {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 9999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .cat-news { background: rgba(14, 165, 233, 0.14); color: #0284c7; }
+        .cat-tip { background: rgba(16, 185, 129, 0.14); color: #059669; }
+        .cat-share { background: rgba(139, 92, 246, 0.14); color: #7c3aed; }
+        .cat-qna { background: rgba(249, 115, 22, 0.14); color: #ea580c; }
+
+        .board-post-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--color-text-primary);
+            margin: 0 0 8px 0;
+            line-height: 1.4;
+        }
+
+        .board-post-preview {
+            font-size: 0.92rem;
+            color: var(--color-text-muted);
+            margin: 0 0 14px 0;
+            line-height: 1.55;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .board-post-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 0.85rem;
+            color: var(--color-text-muted);
+            padding-top: 12px;
+            border-top: 1px solid var(--color-border-subtle);
+        }
+
+        .board-stats {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-weight: 600;
+        }
+
+        .board-empty {
+            text-align: center;
+            padding: 64px 24px;
+            background: var(--color-bg-surface);
+            border: 1px dashed var(--color-border-subtle);
+            border-radius: 16px;
+            color: var(--color-text-muted);
+        }
+
+        /* 모달 공통 */
+        .board-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .board-modal-backdrop.open {
+            display: flex;
+        }
+
+        .board-modal {
+            background: var(--color-bg-surface);
+            border: 1px solid var(--color-border-subtle);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 780px;
+            max-height: 88vh;
+            overflow-y: auto;
+            padding: 28px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+        }
+
+        .board-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--color-border-subtle);
+            margin-bottom: 20px;
+        }
+
+        .board-modal-close {
+            background: var(--color-bg-subtle);
+            border: 1px solid var(--color-border-subtle);
+            color: var(--color-text-secondary);
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            font-size: 1.15rem;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .detail-content {
+            white-space: pre-wrap;
+            line-height: 1.75;
+            font-size: 0.98rem;
+            color: var(--color-text-primary);
+            margin-bottom: 20px;
+            word-break: break-word;
+        }
+
+        .detail-link-box {
+            margin-bottom: 20px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            background: var(--color-bg-subtle);
+            border: 1px solid var(--color-border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .detail-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 16px 0;
+            border-top: 1px solid var(--color-border-subtle);
+            border-bottom: 1px solid var(--color-border-subtle);
+            margin-bottom: 20px;
+        }
+
+        .btn-like {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 9999px;
+            border: 1px solid var(--color-border-subtle);
+            background: var(--color-bg-subtle);
+            color: var(--color-text-primary);
+            font-weight: 700;
+            font-size: 0.92rem;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .btn-like.liked {
+            background: rgba(244, 63, 94, 0.14);
+            border-color: #f43f5e;
+            color: #e11d48;
+        }
+
+        .comments-section h4 {
+            margin: 0 0 12px 0;
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--color-text-primary);
+        }
+
+        .comment-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .comment-item {
+            background: var(--color-bg-subtle);
+            border: 1px solid var(--color-border-subtle);
+            border-radius: 12px;
+            padding: 12px 14px;
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+        }
+
+        .comment-body {
+            white-space: pre-wrap;
+            font-size: 0.93rem;
+            color: var(--color-text-primary);
+            line-height: 1.55;
+            margin: 0;
+        }
+
+        .comment-form {
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+        }
+
+        .comment-textarea {
+            flex: 1;
+            min-height: 46px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--color-border-subtle);
+            background: var(--color-bg-base);
+            color: var(--color-text-primary);
+            font-size: 0.92rem;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        .form-field {
+            margin-bottom: 16px;
+        }
+
+        .form-field label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--color-text-primary);
+            margin-bottom: 6px;
+        }
+
+        .form-field input[type="text"],
+        .form-field input[type="url"],
+        .form-field select,
+        .form-field textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--color-border-subtle);
+            background: var(--color-bg-base);
+            color: var(--color-text-primary);
+            font-size: 0.95rem;
+            font-family: inherit;
+        }
+
+        .form-field textarea {
+            min-height: 200px;
+            resize: vertical;
+            line-height: 1.65;
+        }
+    </style>
+
+    <link rel="icon" href="/static/favicon.ico">
+    <link rel="apple-touch-icon" href="/static/images/apple-touch-icon.png">
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="apple-mobile-web-app-title" content="마이AI코딩">
+    <meta name="application-name" content="마이AI코딩">
+</head>
+
+<body>
+
+    <!-- 시맨틱 헤더 (Site Header) -->
+    <header class="site-header">
+        <div class="site-header-inner">
+            <a href="home.html" class="site-brand">
+                <span>마이AI코딩</span>
+            </a>
+            <nav class="site-nav" aria-label="주요 서비스 탐색">
+                <a href="ai_board.html" class="site-nav-link active" aria-current="page">AI 게시판</a>
+                <a href="materials.html" class="site-nav-link">학습 자료실</a>
+                <a href="block_coding.html" class="site-nav-link">블록 코딩</a>
+                <a href="index.html" class="site-nav-link">알고리즘 훈련장</a>
+                <a href="user_assignments.html" class="site-nav-link">과제함</a>
+                <a href="projects.html" class="site-nav-link">프로젝트</a>
+            </nav>
+            <div class="site-user-meta">
+                <a href="admin_users.html" id="nav-admin-link" class="btn btn-secondary btn-sm" style="display:none; text-decoration:none; align-items:center;">관리자 통제소</a>
+                <span id="nav-nickname" style="font-weight:600; color:var(--color-text-primary);"></span>
+                <a href="settings.html" id="nav-settings-btn" class="btn btn-secondary btn-sm" style="text-decoration:none; display:inline-flex; align-items:center;">설정</a>
+                <button onclick="logout()" class="btn btn-secondary btn-sm" aria-label="로그아웃">로그아웃</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 히어로 섹션 -->
+    <header class="roadmap-hero">
+        <div class="roadmap-hero-badge">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--color-accent);"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+            <span>구미마이AI코딩학원 공식 AI 라운지</span>
+        </div>
+        <h1 class="roadmap-hero-title">
+            함께 배우는 <span>AI 게시판</span>
+        </h1>
+        <p class="roadmap-hero-desc">
+            선생님이 엄선한 최신 <strong>AI 소식</strong>, 실전 <strong>프롬프트·팁</strong>, <strong>AI 작품공유</strong>와 <strong>질문·토론</strong> 글을 확인하고,<br>
+            댓글과 좋아요로 함께 소통해 보세요!
+        </p>
+    </header>
+
+    <!-- 메인 컨테이너 -->
+    <main class="app-container">
+        <div class="board-toolbar">
+            <div class="board-cat-tabs" id="cat-tabs">
+                <button class="board-cat-btn active" data-cat="전체" onclick="selectCategory('전체')">전체</button>
+                <button class="board-cat-btn" data-cat="AI 소식" onclick="selectCategory('AI 소식')">AI 소식</button>
+                <button class="board-cat-btn" data-cat="프롬프트·팁" onclick="selectCategory('프롬프트·팁')">프롬프트·팁</button>
+                <button class="board-cat-btn" data-cat="AI 작품공유" onclick="selectCategory('AI 작품공유')">AI 작품공유</button>
+                <button class="board-cat-btn" data-cat="질문·토론" onclick="selectCategory('질문·토론')">질문·토론</button>
+            </div>
+            <div class="board-search-wrap">
+                <input type="text" id="board-search-input" class="board-search-input" placeholder="제목·내용 검색..." onkeydown="if(event.key==='Enter') loadPosts()">
+                <button class="btn btn-secondary btn-sm" onclick="loadPosts()">검색</button>
+                <button id="btn-new-post" class="btn btn-primary btn-sm" style="display:none;" onclick="openEditorModal()">+ 새 글 작성</button>
+            </div>
+        </div>
+
+        <div id="board-list" class="board-list">
+            <div class="board-empty">게시글을 불러오는 중입니다...</div>
+        </div>
+    </main>
+
+    <!-- 상세 보기 모달 -->
+    <div id="detail-modal" class="board-modal-backdrop" onclick="if(event.target===this) closeDetailModal()">
+        <div class="board-modal">
+            <div class="board-modal-header">
+                <div>
+                    <div class="board-badges" id="detail-badges" style="margin-bottom:8px;"></div>
+                    <h2 id="detail-title" style="margin:0 0 8px 0; font-size:1.35rem; font-weight:800; color:var(--color-text-primary);"></h2>
+                    <div id="detail-meta" style="font-size:0.86rem; color:var(--color-text-muted);"></div>
+                </div>
+                <button class="board-modal-close" onclick="closeDetailModal()" aria-label="닫기">&times;</button>
+            </div>
+
+            <div id="detail-content" class="detail-content"></div>
+
+            <div id="detail-link-box" class="detail-link-box" style="display:none;">
+                <span style="font-size:0.9rem; font-weight:700; color:var(--color-text-secondary);">참고 링크</span>
+                <a id="detail-link-anchor" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="text-decoration:none;">새 탭에서 열기 &rarr;</a>
+            </div>
+
+            <div class="detail-actions">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <button id="btn-like-toggle" class="btn-like" onclick="toggleLike()">
+                        <span id="like-icon">🤍</span>
+                        <span>좋아요</span>
+                        <span id="detail-like-count">0</span>
+                    </button>
+                    <span id="detail-view-count" style="font-size:0.88rem; color:var(--color-text-muted); font-weight:600;">조회 0</span>
+                </div>
+                <div id="detail-admin-actions" style="display:none; gap:8px;">
+                    <button class="btn btn-secondary btn-sm" onclick="editCurrentPost()">수정</button>
+                    <button class="btn btn-secondary btn-sm" style="color:#ef4444; border-color:rgba(239,68,68,0.4);" onclick="deleteCurrentPost()">삭제</button>
+                </div>
+            </div>
+
+            <div class="comments-section">
+                <h4 id="detail-comment-title">댓글 0</h4>
+                <div id="comment-list" class="comment-list"></div>
+                <div class="comment-form">
+                    <textarea id="comment-input" class="comment-textarea" placeholder="궁금한 점이나 소감을 댓글로 남겨보세요..."></textarea>
+                    <button class="btn btn-primary btn-sm" style="height:46px; padding:0 18px;" onclick="submitComment()">등록</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 관리자 글 작성/수정 모달 -->
+    <div id="editor-modal" class="board-modal-backdrop" onclick="if(event.target===this) closeEditorModal()">
+        <div class="board-modal">
+            <div class="board-modal-header">
+                <h2 id="editor-modal-title" style="margin:0; font-size:1.25rem; font-weight:800; color:var(--color-text-primary);">새 AI 게시글 작성</h2>
+                <button class="board-modal-close" onclick="closeEditorModal()" aria-label="닫기">&times;</button>
+            </div>
+            <form id="editor-form" onsubmit="savePost(event)">
+                <input type="hidden" id="editor-post-id" value="">
+                <div class="form-field">
+                    <label for="editor-category">카테고리</label>
+                    <select id="editor-category">
+                        <option value="AI 소식">AI 소식</option>
+                        <option value="프롬프트·팁">프롬프트·팁</option>
+                        <option value="AI 작품공유">AI 작품공유</option>
+                        <option value="질문·토론">질문·토론</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="editor-title">제목</label>
+                    <input type="text" id="editor-title" required placeholder="게시글 제목을 입력하세요">
+                </div>
+                <div class="form-field">
+                    <label for="editor-link">참고 링크 URL (선택)</label>
+                    <input type="url" id="editor-link" placeholder="https://...">
+                </div>
+                <div class="form-field">
+                    <label for="editor-content">본문</label>
+                    <textarea id="editor-content" required placeholder="학생들에게 공유할 AI 소식, 프롬프트 팁, 안내 내용을 입력하세요"></textarea>
+                </div>
+                <div class="form-field" style="display:flex; align-items:center; gap:8px;">
+                    <input type="checkbox" id="editor-pinned" style="width:18px; height:18px; cursor:pointer;">
+                    <label for="editor-pinned" style="margin:0; cursor:pointer;">상단 공지 고정</label>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeEditorModal()">취소</button>
+                    <button type="submit" class="btn btn-primary">저장하기</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer style="padding: 36px 16px; text-align: center; border-top: 1px solid var(--color-border-subtle); color: var(--color-text-muted); font-size: 0.95rem; font-weight: 600;">
+        구미마이AI코딩학원
+    </footer>
+
+    <script>
+        const userId = localStorage.getItem('user_id');
+        const nickname = localStorage.getItem('nickname');
+        const userRole = localStorage.getItem('role') || 'level_3';
+
+        if (!userId) {
+            window.location.href = 'auth.html';
+        }
+
+        function appendRoleBadge(container, role) {
+            const badge = document.createElement('span');
+            badge.className = 'badge';
+            badge.style.padding = '2px 6px';
+            badge.style.fontSize = '0.78rem';
+            badge.style.borderRadius = '4px';
+            badge.style.marginLeft = '6px';
+            badge.style.color = '#fff';
+
+            if (role === 'admin') {
+                badge.textContent = '관리자';
+                badge.style.background = '#f43f5e';
+            } else if (role === 'level_1') {
+                badge.textContent = '1급';
+                badge.style.background = '#8b5cf6';
+            } else if (role === 'level_2') {
+                badge.textContent = '2급';
+                badge.style.background = '#10b981';
+            } else if (role === 'beginner') {
+                badge.textContent = '기초반';
+                badge.style.background = '#0284c7';
+            } else {
+                badge.textContent = '3급';
+                badge.style.background = '#3b82f6';
+            }
+            container.appendChild(badge);
+        }
+
+        const navNickname = document.getElementById('nav-nickname');
+        if (navNickname && nickname) {
+            navNickname.textContent = nickname + '님';
+            appendRoleBadge(navNickname, userRole);
+        }
+
+        if (userRole === 'admin') {
+            const adminLink = document.getElementById('nav-admin-link');
+            if (adminLink) adminLink.style.display = 'inline-flex';
+            const newPostBtn = document.getElementById('btn-new-post');
+            if (newPostBtn) newPostBtn.style.display = 'inline-flex';
+        }
+
+        if (userRole === 'beginner') {
+            document.querySelectorAll('.site-nav a').forEach(link => {
+                const href = link.getAttribute('href');
+                if (href === 'index.html' || href === 'user_assignments.html') {
+                    link.style.display = 'none';
+                }
+            });
+        }
+
+        function logout() {
+            if (confirm('로그아웃 하시겠습니까?')) {
+                fetch('/api/logout', { method: 'POST' }).finally(() => {
+                    localStorage.removeItem('user_id');
+                    localStorage.removeItem('nickname');
+                    localStorage.removeItem('role');
+                    window.location.href = 'auth.html';
+                });
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function catBadgeClass(cat) {
+            if (cat === 'AI 소식') return 'cat-news';
+            if (cat === '프롬프트·팁') return 'cat-tip';
+            if (cat === 'AI 작품공유') return 'cat-share';
+            return 'cat-qna';
+        }
+
+        function formatDate(dt) {
+            if (!dt) return '';
+            return String(dt).slice(0, 16);
+        }
+
+        let currentCategory = '전체';
+        let currentPost = null;
+
+        function selectCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.board-cat-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.cat === cat);
+            });
+            loadPosts();
+        }
+
+        async function loadPosts() {
+            const listEl = document.getElementById('board-list');
+            const q = document.getElementById('board-search-input').value.trim();
+            const params = new URLSearchParams();
+            if (currentCategory && currentCategory !== '전체') params.set('category', currentCategory);
+            if (q) params.set('q', q);
+
+            try {
+                const res = await fetch(`/api/ai-board/posts?${params.toString()}`);
+                const data = await res.json();
+                const posts = data.posts || [];
+
+                if (posts.length === 0) {
+                    listEl.innerHTML = `
+                        <div class="board-empty">
+                            <p style="font-size:1.05rem; font-weight:700; margin:0 0 6px 0;">등록된 게시글이 없습니다.</p>
+                            <p style="font-size:0.9rem; margin:0;">새로운 AI 소식과 팁이 곧 올라올 예정입니다!</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                listEl.innerHTML = posts.map(p => `
+                    <article class="board-post-card ${p.is_pinned ? 'pinned' : ''}" onclick="openDetailModal(${p.id})">
+                        <div class="board-post-top">
+                            <div class="board-badges">
+                                ${p.is_pinned ? '<span class="badge-pin">공지</span>' : ''}
+                                <span class="badge-cat ${catBadgeClass(p.category)}">${escapeHtml(p.category)}</span>
+                            </div>
+                            <span style="font-size:0.82rem; color:var(--color-text-muted);">${formatDate(p.created_at)}</span>
+                        </div>
+                        <h3 class="board-post-title">${escapeHtml(p.title)}</h3>
+                        <p class="board-post-preview">${escapeHtml(p.content)}</p>
+                        <div class="board-post-meta">
+                            <span>작성자: <strong style="color:var(--color-text-secondary);">${escapeHtml(p.author_name)}</strong></span>
+                            <div class="board-stats">
+                                <span>조회 ${p.view_count || 0}</span>
+                                <span>${p.liked_by_me ? '❤️' : '🤍'} ${p.like_count || 0}</span>
+                                <span>💬 ${p.comment_count || 0}</span>
+                            </div>
+                        </div>
+                    </article>
+                `).join('');
+            } catch (err) {
+                listEl.innerHTML = '<div class="board-empty">게시글을 불러오는 중 오류가 발생했습니다.</div>';
+            }
+        }
+
+        async function openDetailModal(postId) {
+            try {
+                const res = await fetch(`/api/ai-board/posts/${postId}`);
+                if (!res.ok) {
+                    alert('게시글을 불러올 수 없습니다.');
+                    return;
+                }
+                const data = await res.json();
+                currentPost = data.post;
+                renderDetail(data.post, data.comments || []);
+                document.getElementById('detail-modal').classList.add('open');
+                loadPosts();
+            } catch (err) {
+                alert('게시글 조회 중 오류가 발생했습니다.');
+            }
+        }
+
+        function renderDetail(post, comments) {
+            const badgesEl = document.getElementById('detail-badges');
+            badgesEl.innerHTML = `
+                ${post.is_pinned ? '<span class="badge-pin">공지</span>' : ''}
+                <span class="badge-cat ${catBadgeClass(post.category)}">${escapeHtml(post.category)}</span>
+            `;
+            document.getElementById('detail-title').textContent = post.title;
+            document.getElementById('detail-meta').textContent = `작성자: ${post.author_name} · ${formatDate(post.created_at)}`;
+            document.getElementById('detail-content').textContent = post.content;
+
+            const linkBox = document.getElementById('detail-link-box');
+            if (post.link_url) {
+                document.getElementById('detail-link-anchor').href = post.link_url;
+                linkBox.style.display = 'flex';
+            } else {
+                linkBox.style.display = 'none';
+            }
+
+            const likeBtn = document.getElementById('btn-like-toggle');
+            likeBtn.classList.toggle('liked', !!post.liked_by_me);
+            document.getElementById('like-icon').textContent = post.liked_by_me ? '❤️' : '🤍';
+            document.getElementById('detail-like-count').textContent = post.like_count || 0;
+            document.getElementById('detail-view-count').textContent = `조회 ${post.view_count || 0}`;
+
+            const adminActions = document.getElementById('detail-admin-actions');
+            adminActions.style.display = userRole === 'admin' ? 'flex' : 'none';
+
+            renderComments(comments);
+        }
+
+        function renderComments(comments) {
+            document.getElementById('detail-comment-title').textContent = `댓글 ${comments.length}`;
+            const listEl = document.getElementById('comment-list');
+            if (comments.length === 0) {
+                listEl.innerHTML = '<div style="font-size:0.88rem; color:var(--color-text-muted); padding:8px 0;">첫 번째 댓글을 남겨보세요!</div>';
+                return;
+            }
+            listEl.innerHTML = comments.map(c => {
+                const canDelete = userRole === 'admin' || String(c.user_id) === String(userId);
+                const roleTag = c.author_role === 'admin' ? ' <span style="font-size:0.74rem; padding:1px 6px; border-radius:4px; background:#f43f5e; color:#fff; font-weight:700;">선생님</span>' : '';
+                return `
+                    <div class="comment-item">
+                        <div class="comment-header">
+                            <span><strong>${escapeHtml(c.author_name)}</strong>${roleTag} <span style="color:var(--color-text-muted); margin-left:6px;">${formatDate(c.created_at)}</span></span>
+                            ${canDelete ? `<button onclick="deleteComment(${c.id})" style="background:none; border:none; color:#ef4444; cursor:pointer; font-size:0.8rem; font-weight:700;">삭제</button>` : ''}
+                        </div>
+                        <p class="comment-body">${escapeHtml(c.content)}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detail-modal').classList.remove('open');
+            document.getElementById('comment-input').value = '';
+        }
+
+        async function toggleLike() {
+            if (!currentPost) return;
+            const res = await fetch(`/api/ai-board/posts/${currentPost.id}/like`, { method: 'POST' });
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                alert(err.detail || '좋아요 처리 중 오류가 발생했습니다.');
+                return;
+            }
+            const data = await res.json();
+            currentPost.liked_by_me = data.liked;
+            currentPost.like_count = data.like_count;
+            const likeBtn = document.getElementById('btn-like-toggle');
+            likeBtn.classList.toggle('liked', data.liked);
+            document.getElementById('like-icon').textContent = data.liked ? '❤️' : '🤍';
+            document.getElementById('detail-like-count').textContent = data.like_count;
+            loadPosts();
+        }
+
+        async function submitComment() {
+            if (!currentPost) return;
+            const input = document.getElementById('comment-input');
+            const content = input.value.trim();
+            if (!content) {
+                alert('댓글 내용을 입력해주세요.');
+                return;
+            }
+            const res = await fetch(`/api/ai-board/posts/${currentPost.id}/comments`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ content })
+            });
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                alert(err.detail || '댓글 등록에 실패했습니다.');
+                return;
+            }
+            input.value = '';
+            openDetailModal(currentPost.id);
+        }
+
+        async function deleteComment(commentId) {
+            if (!confirm('이 댓글을 삭제하시겠습니까?')) return;
+            const res = await fetch(`/api/ai-board/comments/${commentId}`, { method: 'DELETE' });
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                alert(err.detail || '댓글 삭제에 실패했습니다.');
+                return;
+            }
+            if (currentPost) openDetailModal(currentPost.id);
+        }
+
+        function openEditorModal(post = null) {
+            document.getElementById('editor-modal-title').textContent = post ? 'AI 게시글 수정' : '새 AI 게시글 작성';
+            document.getElementById('editor-post-id').value = post ? post.id : '';
+            document.getElementById('editor-category').value = post ? post.category : 'AI 소식';
+            document.getElementById('editor-title').value = post ? post.title : '';
+            document.getElementById('editor-link').value = post ? (post.link_url || '') : '';
+            document.getElementById('editor-content').value = post ? post.content : '';
+            document.getElementById('editor-pinned').checked = post ? !!post.is_pinned : false;
+            document.getElementById('editor-modal').classList.add('open');
+        }
+
+        function closeEditorModal() {
+            document.getElementById('editor-modal').classList.remove('open');
+        }
+
+        function editCurrentPost() {
+            if (!currentPost) return;
+            closeDetailModal();
+            openEditorModal(currentPost);
+        }
+
+        async function savePost(e) {
+            e.preventDefault();
+            const postId = document.getElementById('editor-post-id').value;
+            const payload = {
+                category: document.getElementById('editor-category').value,
+                title: document.getElementById('editor-title').value.trim(),
+                link_url: document.getElementById('editor-link').value.trim(),
+                content: document.getElementById('editor-content').value.trim(),
+                is_pinned: document.getElementById('editor-pinned').checked
+            };
+            const url = postId ? `/api/ai-board/posts/${postId}` : '/api/ai-board/posts';
+            const method = postId ? 'PUT' : 'POST';
+
+            const res = await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                alert(err.detail || '저장에 실패했습니다.');
+                return;
+            }
+            closeEditorModal();
+            loadPosts();
+        }
+
+        async function deleteCurrentPost() {
+            if (!currentPost) return;
+            if (!confirm('이 게시글을 정말 삭제하시겠습니까? 댓글과 좋아요도 함께 삭제됩니다.')) return;
+            const res = await fetch(`/api/ai-board/posts/${currentPost.id}`, { method: 'DELETE' });
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                alert(err.detail || '삭제에 실패했습니다.');
+                return;
+            }
+            closeDetailModal();
+            loadPosts();
+        }
+
+        document.addEventListener('DOMContentLoaded', loadPosts);
+    </script>
+</body>
+
+</html>
