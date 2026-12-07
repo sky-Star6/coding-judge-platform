@@ -3125,6 +3125,102 @@ def delete_entry_project(project_id):
     finally:
         conn.close()
 
+def _resolve_entry_account_user(conn, fallback_user_id=None):
+    """Flask 세션(session['user_id']) 우선, 만료 시 클라이언트의 유효한 user_id로 실제 계정 조회."""
+    uid = session.get('user_id') or fallback_user_id
+    if not uid:
+        return None
+    try:
+        uid_int = int(uid)
+    except (TypeError, ValueError):
+        return None
+    return conn.execute("SELECT id, username, nickname FROM users WHERE id = ?", (uid_int,)).fetchone()
+
+@app.route("/api/entry/material-practice/save", methods=["POST"])
+def save_entry_material_practice():
+    """엔트리 실습 페이지(materials/entry/practice*.html) 작업물을 로그인 계정 DB에 저장합니다."""
+    data = request.json or {}
+    practice_key = (data.get('practice_key') or '').strip()
+    project_data = data.get('project_data')
+
+    if not practice_key or project_data is None:
+        return jsonify({"success": False, "message": "저장할 실습 키 또는 프로젝트 데이터가 누락되었습니다."}), 400
+
+    if not isinstance(project_data, str):
+        project_data = json.dumps(project_data, ensure_ascii=False)
+
+    conn = get_db_connection()
+    try:
+        user = _resolve_entry_account_user(conn, data.get('user_id'))
+        if not user:
+            return jsonify({"success": False, "need_login": True, "message": "로그인한 계정이 확인되지 않습니다."}), 401
+
+        existing = conn.execute(
+            "SELECT id FROM entry_projects WHERE user_id = ? AND project_type = 'material_practice' AND project_name = ?",
+            (user['id'], practice_key)
+        ).fetchone()
+
+        if existing:
+            conn.execute(
+                "UPDATE entry_projects SET project_data = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                (project_data, existing['id'])
+            )
+            project_id = existing['id']
+        else:
+            cur = conn.execute(
+                "INSERT INTO entry_projects (user_id, project_name, project_type, problem_id, project_data) VALUES (?, ?, 'material_practice', NULL, ?)",
+                (user['id'], practice_key, project_data)
+            )
+            project_id = cur.lastrowid
+
+        conn.commit()
+        row = conn.execute("SELECT updated_at FROM entry_projects WHERE id = ?", (project_id,)).fetchone()
+        return jsonify({
+            "success": True,
+            "project_id": project_id,
+            "user_id": user['id'],
+            "nickname": user['nickname'] or user['username'],
+            "updated_at": row['updated_at'] if row else None
+        })
+    except sqlite3.Error as e:
+        return jsonify({"success": False, "message": f"DB 저장 오류: {e}"}), 500
+    finally:
+        conn.close()
+
+@app.route("/api/entry/material-practice/load", methods=["GET"])
+def load_entry_material_practice():
+    """엔트리 실습 페이지(materials/entry/practice*.html) 작업물을 로그인 계정 DB에서 불러옵니다."""
+    practice_key = (request.args.get('key') or '').strip()
+    if not practice_key:
+        return jsonify({"success": False, "message": "실습 키가 필요합니다."}), 400
+
+    conn = get_db_connection()
+    try:
+        user = _resolve_entry_account_user(conn, request.args.get('user_id'))
+        if not user:
+            return jsonify({"success": False, "need_login": True, "found": False, "message": "로그인한 계정이 확인되지 않습니다."}), 401
+
+        row = conn.execute(
+            "SELECT id, project_data, updated_at FROM entry_projects WHERE user_id = ? AND project_type = 'material_practice' AND project_name = ? ORDER BY updated_at DESC LIMIT 1",
+            (user['id'], practice_key)
+        ).fetchone()
+
+        if not row:
+            return jsonify({"success": True, "found": False, "nickname": user['nickname'] or user['username']})
+
+        return jsonify({
+            "success": True,
+            "found": True,
+            "project_id": row['id'],
+            "project_data": row['project_data'],
+            "updated_at": row['updated_at'],
+            "nickname": user['nickname'] or user['username']
+        })
+    except sqlite3.Error as e:
+        return jsonify({"success": False, "message": f"DB 조회 오류: {e}"}), 500
+    finally:
+        conn.close()
+
 @app.route("/api/entry/practice/judge", methods=["POST"])
 def judge_entry_practice():
     """연습 문제 단일 건에 대해 즉시 자동 채점을 수행하고 결과를 반환합니다."""

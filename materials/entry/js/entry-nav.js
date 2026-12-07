@@ -282,6 +282,158 @@
         }, true);
     }
 
+    /**
+     * 5. 엔트리 실습(practice*.html) 계정 기반 서버 DB 저장/불러오기 통합 업그레이드
+     *    - 기존 localStorage 전용 saveWorkToStorage / loadWorkFromStorage를 서버 계정 DB 연동으로 확장
+     *    - 다른 PC/브라우저에서도 로그인 후 [불러오기]로 이어서 작업 가능 + 기존 localStorage 백업 호환 유지
+     */
+    function initAccountPracticeStorage() {
+        if (typeof window.saveWorkToStorage !== 'function' && typeof window.loadWorkFromStorage !== 'function') {
+            return;
+        }
+        if (window.__entryAccountPracticeStorageBound) return;
+        window.__entryAccountPracticeStorageBound = true;
+
+        function getPracticeStorageKey() {
+            if (typeof window.STORAGE_KEY_PRACTICE === 'string' && window.STORAGE_KEY_PRACTICE) {
+                return window.STORAGE_KEY_PRACTICE;
+            }
+            var m = (window.location.pathname || '').match(/practice(\d+)\.html/i);
+            if (m) return 'entry_practice_' + m[1] + '_saved_work';
+            var slug = (window.location.pathname || 'entry').replace(/[^a-zA-Z0-9_]/g, '_');
+            return 'entry_material_' + slug + '_saved_work';
+        }
+
+        function notifyBox(ok, html) {
+            if (typeof window.showResult === 'function') {
+                window.showResult(ok, html);
+            } else {
+                alert(html.replace(/<[^>]+>/g, ' '));
+            }
+        }
+
+        function formatKstTime(utcStr) {
+            try {
+                if (!utcStr) return new Date().toLocaleString('ko-KR');
+                // SQLite CURRENT_TIMESTAMP는 UTC ('YYYY-MM-DD HH:MM:SS')
+                var iso = utcStr.indexOf('T') === -1 ? (utcStr.replace(' ', 'T') + 'Z') : utcStr;
+                var d = new Date(iso);
+                if (!isNaN(d.getTime())) return d.toLocaleString('ko-KR');
+            } catch (_) {}
+            return utcStr;
+        }
+
+        window.saveWorkToStorage = function() {
+            try {
+                if (typeof Entry === 'undefined' || !Entry.exportProject) {
+                    alert('엔트리 워크스페이스가 아직 준비되지 않았습니다.');
+                    return;
+                }
+                if (Entry.engine && Entry.engine.isState && Entry.engine.isState('run')) {
+                    Entry.engine.toggleStop();
+                }
+                var exported = Entry.exportProject();
+                if (!exported) {
+                    alert('현재 작업 중인 프로젝트 데이터를 내보낼 수 없습니다.');
+                    return;
+                }
+                var key = getPracticeStorageKey();
+                var nowStr = new Date().toLocaleString('ko-KR');
+
+                // 1) 로컬 브라우저 백업 (보조)
+                try {
+                    localStorage.setItem(key, JSON.stringify({ savedAt: nowStr, project: exported }));
+                } catch (_) {}
+
+                // 2) 로그인 계정 서버 DB 저장
+                var uid = localStorage.getItem('user_id');
+                notifyBox(true, '⏳ <strong>계정 서버에 저장하는 중...</strong>');
+
+                fetch('/api/entry/material-practice/save', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        practice_key: key,
+                        user_id: uid ? Number(uid) : null,
+                        project_data: JSON.stringify(exported)
+                    })
+                })
+                .then(function(res) { return res.json().then(function(d) { return { status: res.status, data: d }; }); })
+                .then(function(resp) {
+                    if (resp.data && resp.data.success) {
+                        var who = resp.data.nickname ? (' (' + resp.data.nickname + ' 계정)') : '';
+                        notifyBox(true, '💾 <strong>계정에 안전하게 저장되었습니다!' + who + '</strong> (저장 시각: ' + nowStr + ')<br>다른 PC에서도 로그인 후 <strong>[불러오기]</strong>를 누르면 이어서 작업할 수 있습니다.');
+                    } else if (resp.status === 401 || (resp.data && resp.data.need_login)) {
+                        notifyBox(false, '⚠️ <strong>현재 로그인되어 있지 않아 이 PC 브라우저에만 임시 저장되었습니다.</strong><br>다른 PC에서도 불러오려면 먼저 <a href="/home.html" style="color:#1d4ed8;text-decoration:underline;">로그인</a> 후 다시 <strong>[저장하기]</strong>를 눌러주세요.');
+                    } else {
+                        notifyBox(false, '⚠️ 서버 저장 중 오류가 발생하여 이 PC에만 임시 저장되었습니다: ' + ((resp.data && resp.data.message) || '알 수 없는 오류'));
+                    }
+                })
+                .catch(function(err) {
+                    console.error('계정 저장 통신 오류:', err);
+                    notifyBox(false, '⚠️ 서버 연결에 실패하여 이 PC 브라우저에만 임시 저장되었습니다. 잠시 후 다시 시도해 주세요.');
+                });
+            } catch (e) {
+                console.error('작업 저장 실패:', e);
+                alert('작업을 저장하는 중 오류가 발생했습니다: ' + e.message);
+            }
+        };
+
+        window.loadWorkFromStorage = function() {
+            var key = getPracticeStorageKey();
+            var uid = localStorage.getItem('user_id');
+            var qs = '?key=' + encodeURIComponent(key) + (uid ? ('&user_id=' + encodeURIComponent(uid)) : '');
+
+            function applyLoadedProject(projectObj, timeLabel, sourceLabel) {
+                if (confirm('이전에 저장한 작업 (' + sourceLabel + timeLabel + ')을 불러오시겠습니까?\n현재 화면의 작업 내용은 저장본으로 교체됩니다.')) {
+                    if (Entry.engine && Entry.engine.isState && Entry.engine.isState('run')) {
+                        Entry.engine.toggleStop();
+                    }
+                    if (Entry.clearProject) {
+                        Entry.clearProject();
+                    }
+                    Entry.loadProject(projectObj);
+                    notifyBox(true, '📂 <strong>' + sourceLabel + ' 저장본을 성공적으로 불러왔습니다!</strong>' + timeLabel + '<br>이어서 자유롭게 코딩을 완성해 보세요!');
+                }
+            }
+
+            function tryLocalFallback(extraHint) {
+                try {
+                    var raw = localStorage.getItem(key);
+                    if (raw) {
+                        var parsed = JSON.parse(raw);
+                        if (parsed && parsed.project) {
+                            var t = parsed.savedAt ? (' / 저장 시각: ' + parsed.savedAt) : '';
+                            applyLoadedProject(parsed.project, t, '이 PC 브라우저');
+                            return;
+                        }
+                    }
+                } catch (_) {}
+                notifyBox(false, 'ℹ️ <strong>저장된 작업 내역이 없습니다.</strong><br>코드를 블록으로 조립한 후 상단의 <strong>[저장하기]</strong> 버튼을 먼저 눌러주세요.' + (extraHint || ''));
+            }
+
+            fetch('/api/entry/material-practice/load' + qs, { credentials: 'same-origin' })
+                .then(function(res) { return res.json().then(function(d) { return { status: res.status, data: d }; }); })
+                .then(function(resp) {
+                    if (resp.data && resp.data.success && resp.data.found && resp.data.project_data) {
+                        var proj = typeof resp.data.project_data === 'string' ? JSON.parse(resp.data.project_data) : resp.data.project_data;
+                        var who = resp.data.nickname ? (resp.data.nickname + ' 계정') : '계정 서버';
+                        var t = resp.data.updated_at ? (' / 저장 시각: ' + formatKstTime(resp.data.updated_at)) : '';
+                        applyLoadedProject(proj, t, who);
+                    } else if (resp.status === 401 || (resp.data && resp.data.need_login)) {
+                        tryLocalFallback('<br><small>(로그인하면 계정에 저장된 작품을 어느 PC에서나 불러올 수 있습니다.)</small>');
+                    } else {
+                        tryLocalFallback('');
+                    }
+                })
+                .catch(function(err) {
+                    console.error('계정 불러오기 통신 오류:', err);
+                    tryLocalFallback('');
+                });
+        };
+    }
+
     // 전역 스코프에 노출하여 각 페이지 함수와 100% 호환 보장
     window.applyEntryStageSplitterPatch = patchEntryStageSplitter;
     window.applyLeftPaneSplitter = initLeftPaneSplitter;
@@ -291,6 +443,7 @@
     // DOM 로드 즉시 초기화
     document.addEventListener('DOMContentLoaded', function() {
         initSelectionClearFix();
+        initAccountPracticeStorage();
         initChapterDropdown();
         initLeftPaneSplitter();
         patchEntryStageSplitter();
@@ -299,6 +452,7 @@
     // 윈도우 완전 로드 시 재확인 (EntryJS 지연 로딩 대비)
     window.addEventListener('load', function() {
         initSelectionClearFix();
+        initAccountPracticeStorage();
         initLeftPaneSplitter();
         patchEntryStageSplitter();
     });
