@@ -2323,6 +2323,7 @@ def serve_ai_board():
 # AI 게시판 (AI Board) DB 테이블 및 API
 # ============================================================
 AI_BOARD_CATEGORIES = ['AI 소식', '프롬프트·팁', 'AI 작품공유', '질문·토론']
+AI_BOARD_STUDENT_CATEGORIES = ['AI 작품공유', '질문·토론']
 
 
 def ensure_ai_board_tables(conn):
@@ -2466,27 +2467,34 @@ def get_ai_board_post_detail(post_id):
 
 
 @app.route("/api/ai-board/posts", methods=["POST"])
-@require_admin
 def create_ai_board_post():
-    """관리자(선생님) 전용 AI 게시판 글 작성"""
+    """AI 게시판 글 작성 (관리자: 전체 카테고리+공지 고정, 일반 회원: AI 작품공유·질문·토론만 가능)"""
+    author_id = session.get('user_id')
+    role = session.get('role')
+    if not author_id:
+        return jsonify({"detail": "로그인이 필요합니다."}), 401
+
     data = request.json or {}
-    category = (data.get('category') or 'AI 소식').strip()
+    category = (data.get('category') or '질문·토론').strip()
     if category not in AI_BOARD_CATEGORIES:
-        category = 'AI 소식'
+        return jsonify({"detail": "올바르지 않은 카테고리입니다."}), 400
+
+    if role != 'admin' and category not in AI_BOARD_STUDENT_CATEGORIES:
+        return jsonify({"detail": "일반 회원은 'AI 작품공유'와 '질문·토론' 카테고리에서만 글을 작성할 수 있습니다."}), 403
+
     title = (data.get('title') or '').strip()
     content = (data.get('content') or '').strip()
     link_url = (data.get('link_url') or '').strip()
-    is_pinned = 1 if data.get('is_pinned') else 0
+    is_pinned = 1 if (role == 'admin' and data.get('is_pinned')) else 0
 
     if not title or not content:
         return jsonify({"detail": "제목과 본문을 모두 입력해주세요."}), 400
 
-    author_id = session.get('user_id')
     conn = get_db_connection()
     try:
         ensure_ai_board_tables(conn)
         user_row = conn.execute("SELECT nickname FROM users WHERE id = ?", (author_id,)).fetchone()
-        author_name = user_row['nickname'] if user_row else '관리자'
+        author_name = user_row['nickname'] if user_row else '회원'
 
         cur = conn.execute(
             '''
@@ -2502,17 +2510,25 @@ def create_ai_board_post():
 
 
 @app.route("/api/ai-board/posts/<int:post_id>", methods=["PUT"])
-@require_admin
 def update_ai_board_post(post_id):
-    """관리자(선생님) 전용 AI 게시판 글 수정"""
+    """AI 게시판 글 수정 (관리자 또는 본인 작성글)"""
+    user_id = session.get('user_id')
+    role = session.get('role')
+    if not user_id:
+        return jsonify({"detail": "로그인이 필요합니다."}), 401
+
     data = request.json or {}
-    category = (data.get('category') or 'AI 소식').strip()
+    category = (data.get('category') or '질문·토론').strip()
     if category not in AI_BOARD_CATEGORIES:
-        category = 'AI 소식'
+        return jsonify({"detail": "올바르지 않은 카테고리입니다."}), 400
+
+    if role != 'admin' and category not in AI_BOARD_STUDENT_CATEGORIES:
+        return jsonify({"detail": "일반 회원은 'AI 작품공유'와 '질문·토론' 카테고리만 선택할 수 있습니다."}), 403
+
     title = (data.get('title') or '').strip()
     content = (data.get('content') or '').strip()
     link_url = (data.get('link_url') or '').strip()
-    is_pinned = 1 if data.get('is_pinned') else 0
+    is_pinned = 1 if (role == 'admin' and data.get('is_pinned')) else 0
 
     if not title or not content:
         return jsonify({"detail": "제목과 본문을 모두 입력해주세요."}), 400
@@ -2520,9 +2536,12 @@ def update_ai_board_post(post_id):
     conn = get_db_connection()
     try:
         ensure_ai_board_tables(conn)
-        exists = conn.execute("SELECT id FROM ai_board_posts WHERE id = ?", (post_id,)).fetchone()
-        if not exists:
+        post = conn.execute("SELECT id, author_id FROM ai_board_posts WHERE id = ?", (post_id,)).fetchone()
+        if not post:
             return jsonify({"detail": "게시글을 찾을 수 없습니다."}), 404
+
+        if role != 'admin' and str(post['author_id']) != str(user_id):
+            return jsonify({"detail": "본인이 작성한 글만 수정할 수 있습니다."}), 403
 
         conn.execute(
             '''
@@ -2539,18 +2558,27 @@ def update_ai_board_post(post_id):
 
 
 @app.route("/api/ai-board/posts/<int:post_id>", methods=["DELETE"])
-@require_admin
 def delete_ai_board_post(post_id):
-    """관리자(선생님) 전용 AI 게시판 글 삭제"""
+    """AI 게시판 글 삭제 (관리자 또는 본인 작성글)"""
+    user_id = session.get('user_id')
+    role = session.get('role')
+    if not user_id:
+        return jsonify({"detail": "로그인이 필요합니다."}), 401
+
     conn = get_db_connection()
     try:
         ensure_ai_board_tables(conn)
+        post = conn.execute("SELECT id, author_id FROM ai_board_posts WHERE id = ?", (post_id,)).fetchone()
+        if not post:
+            return jsonify({"detail": "게시글을 찾을 수 없습니다."}), 404
+
+        if role != 'admin' and str(post['author_id']) != str(user_id):
+            return jsonify({"detail": "본인이 작성한 글만 삭제할 수 있습니다."}), 403
+
         conn.execute("DELETE FROM ai_board_comments WHERE post_id = ?", (post_id,))
         conn.execute("DELETE FROM ai_board_likes WHERE post_id = ?", (post_id,))
-        cur = conn.execute("DELETE FROM ai_board_posts WHERE id = ?", (post_id,))
+        conn.execute("DELETE FROM ai_board_posts WHERE id = ?", (post_id,))
         conn.commit()
-        if cur.rowcount == 0:
-            return jsonify({"detail": "게시글을 찾을 수 없습니다."}), 404
         return jsonify({"message": "게시글이 삭제되었습니다."})
     finally:
         conn.close()
