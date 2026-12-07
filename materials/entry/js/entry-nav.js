@@ -246,6 +246,42 @@
         }
     }
 
+    /**
+     * 4. 텍스트 드래그 선택(파란 하이라이트) 잔류 방지 패치
+     *    - EntryJS의 onMouseDown(preventDefault/stopPropagation) 및 user-select: none 영역 클릭 시
+     *      지문이나 블록 입력칸에서 드래그한 파란 선택 영역이 사라지지 않는 브라우저 현상 해결
+     */
+    function initSelectionClearFix() {
+        if (window.__entrySelectionClearBound) return;
+        window.__entrySelectionClearBound = true;
+
+        // SVG 블록 내부 라벨 텍스트가 실수로 브라우저 텍스트 선택되지 않도록 방지
+        if (!document.getElementById('entry-selection-clear-style')) {
+            var st = document.createElement('style');
+            st.id = 'entry-selection-clear-style';
+            st.textContent = 'svg.entryBoard text, .entryWorkspace svg text, .entryBlockMenu svg text { user-select: none !important; -webkit-user-select: none !important; }';
+            (document.head || document.documentElement).appendChild(st);
+        }
+
+        document.addEventListener('mousedown', function(e) {
+            if (e.button === 2) return; // 우클릭 복사 메뉴는 유지
+            var target = e.target;
+            var active = document.activeElement;
+            if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) {
+                if (target !== active && (!active.contains || !active.contains(target))) {
+                    try { active.blur(); } catch (_) {}
+                }
+            }
+            var sel = window.getSelection ? window.getSelection() : null;
+            if (sel && !sel.isCollapsed) {
+                var isSameInput = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') && target === active;
+                if (!isSameInput) {
+                    try { sel.removeAllRanges(); } catch (_) {}
+                }
+            }
+        }, true);
+    }
+
     // 전역 스코프에 노출하여 각 페이지 함수와 100% 호환 보장
     window.applyEntryStageSplitterPatch = patchEntryStageSplitter;
     window.applyLeftPaneSplitter = initLeftPaneSplitter;
@@ -254,6 +290,7 @@
 
     // DOM 로드 즉시 초기화
     document.addEventListener('DOMContentLoaded', function() {
+        initSelectionClearFix();
         initChapterDropdown();
         initLeftPaneSplitter();
         patchEntryStageSplitter();
@@ -261,6 +298,7 @@
 
     // 윈도우 완전 로드 시 재확인 (EntryJS 지연 로딩 대비)
     window.addEventListener('load', function() {
+        initSelectionClearFix();
         initLeftPaneSplitter();
         patchEntryStageSplitter();
     });

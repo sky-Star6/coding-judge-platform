@@ -1816,4 +1816,32 @@
             return;
         }
     }, false);
+
+    // 텍스트 드래그 선택(파란 하이라이트) 잔류 방지 패치 (COS 연습/모의고사/샌드박스 공통)
+    if (!window.__entrySelectionClearBound) {
+        window.__entrySelectionClearBound = true;
+        if (!document.getElementById('entry-selection-clear-style')) {
+            const st = document.createElement('style');
+            st.id = 'entry-selection-clear-style';
+            st.textContent = 'svg.entryBoard text, .entryWorkspace svg text, .entryBlockMenu svg text { user-select: none !important; -webkit-user-select: none !important; }';
+            (document.head || document.documentElement).appendChild(st);
+        }
+        document.addEventListener('mousedown', function (e) {
+            if (e.button === 2) return;
+            const target = e.target;
+            const active = document.activeElement;
+            if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) {
+                if (target !== active && (!active.contains || !active.contains(target))) {
+                    try { active.blur(); } catch (_) {}
+                }
+            }
+            const sel = window.getSelection ? window.getSelection() : null;
+            if (sel && !sel.isCollapsed) {
+                const isSameInput = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') && target === active;
+                if (!isSameInput) {
+                    try { sel.removeAllRanges(); } catch (_) {}
+                }
+            }
+        }, true);
+    }
 })();
