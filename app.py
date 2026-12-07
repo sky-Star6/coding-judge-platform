@@ -2322,7 +2322,7 @@ def serve_ai_board():
 # ============================================================
 # AI 게시판 (AI Board) DB 테이블 및 API
 # ============================================================
-AI_BOARD_CATEGORIES = ['AI 소식', '프롬프트·팁', 'AI 작품공유', '질문·토론']
+AI_BOARD_CATEGORIES = ['AI 정보', '프롬프트·팁', 'AI 작품공유', '질문·토론']
 AI_BOARD_STUDENT_CATEGORIES = ['AI 작품공유', '질문·토론']
 
 
@@ -2331,7 +2331,7 @@ def ensure_ai_board_tables(conn):
     conn.execute('''
         CREATE TABLE IF NOT EXISTS ai_board_posts (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            category TEXT NOT NULL DEFAULT 'AI 소식',
+            category TEXT NOT NULL DEFAULT 'AI 정보',
             title TEXT NOT NULL,
             content TEXT NOT NULL,
             link_url TEXT DEFAULT '',
@@ -2362,6 +2362,7 @@ def ensure_ai_board_tables(conn):
             PRIMARY KEY (post_id, user_id)
         )
     ''')
+    conn.execute("UPDATE ai_board_posts SET category = 'AI 정보' WHERE category = 'AI 소식'")
     conn.commit()
 
 

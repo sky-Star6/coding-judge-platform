@@ -429,7 +429,7 @@
             함께 배우는 <span>AI 게시판</span>
         </h1>
         <p class="roadmap-hero-desc">
-            선생님이 공유하는 최신 <strong>AI 소식</strong>과 <strong>프롬프트·팁</strong>을 확인하고,<br>
+            선생님이 공유하는 최신 <strong>AI 정보</strong>와 <strong>프롬프트·팁</strong>을 확인하고,<br>
             <strong>AI 작품공유</strong>와 <strong>질문·토론</strong>에 직접 글을 올리며 함께 소통해 보세요!
         </p>
     </header>
@@ -439,7 +439,7 @@
         <div class="board-toolbar">
             <div class="board-cat-tabs" id="cat-tabs">
                 <button class="board-cat-btn active" data-cat="전체" onclick="selectCategory('전체')">전체</button>
-                <button class="board-cat-btn" data-cat="AI 소식" onclick="selectCategory('AI 소식')">AI 소식</button>
+                <button class="board-cat-btn" data-cat="AI 정보" onclick="selectCategory('AI 정보')">AI 정보</button>
                 <button class="board-cat-btn" data-cat="프롬프트·팁" onclick="selectCategory('프롬프트·팁')">프롬프트·팁</button>
                 <button class="board-cat-btn" data-cat="AI 작품공유" onclick="selectCategory('AI 작품공유')">AI 작품공유</button>
                 <button class="board-cat-btn" data-cat="질문·토론" onclick="selectCategory('질문·토론')">질문·토론</button>
@@ -513,7 +513,7 @@
                 <div class="form-field">
                     <label for="editor-category">카테고리</label>
                     <select id="editor-category">
-                        <option value="AI 소식">AI 소식</option>
+                        <option value="AI 정보">AI 정보</option>
                         <option value="프롬프트·팁">프롬프트·팁</option>
                         <option value="AI 작품공유">AI 작품공유</option>
                         <option value="질문·토론">질문·토론</option>
@@ -529,7 +529,7 @@
                 </div>
                 <div class="form-field">
                     <label for="editor-content">본문</label>
-                    <textarea id="editor-content" required placeholder="학생들에게 공유할 AI 소식, 프롬프트 팁, 안내 내용을 입력하세요"></textarea>
+                    <textarea id="editor-content" required placeholder="학생들에게 공유할 AI 정보, 프롬프트 팁, 안내 내용을 입력하세요"></textarea>
                 </div>
                 <div id="editor-pinned-wrap" class="form-field" style="display:flex; align-items:center; gap:8px;">
                     <input type="checkbox" id="editor-pinned" style="width:18px; height:18px; cursor:pointer;">
@@ -625,7 +625,7 @@
         }
 
         function catBadgeClass(cat) {
-            if (cat === 'AI 소식') return 'cat-news';
+            if (cat === 'AI 정보' || cat === 'AI 소식') return 'cat-news';
             if (cat === '프롬프트·팁') return 'cat-tip';
             if (cat === 'AI 작품공유') return 'cat-share';
             return 'cat-qna';
@@ -663,7 +663,7 @@
                     listEl.innerHTML = `
                         <div class="board-empty">
                             <p style="font-size:1.05rem; font-weight:700; margin:0 0 6px 0;">등록된 게시글이 없습니다.</p>
-                            <p style="font-size:0.9rem; margin:0;">새로운 AI 소식과 팁이 곧 올라올 예정입니다!</p>
+                            <p style="font-size:0.9rem; margin:0;">새로운 AI 정보와 팁이 곧 올라올 예정입니다!</p>
                         </div>
                     `;
                     return;
@@ -827,7 +827,7 @@
 
             const catSelect = document.getElementById('editor-category');
             const allowedCats = userRole === 'admin'
-                ? ['AI 소식', '프롬프트·팁', 'AI 작품공유', '질문·토론']
+                ? ['AI 정보', '프롬프트·팁', 'AI 작품공유', '질문·토론']
                 : ['AI 작품공유', '질문·토론'];
             catSelect.innerHTML = allowedCats
                 .map(c => `<option value="${c}">${c}</option>`)
