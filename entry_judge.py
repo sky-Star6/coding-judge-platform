@@ -147,13 +147,38 @@ class EntryJudge:
             return node.strip()
         return node
 
+    def _canonicalize_thread(self, thread):
+        """
+        단일 스레드의 정규화된 블록 리스트를 생성합니다.
+        구버전 .ent의 평면 function_create([function_create, b1, b2, ...])와
+        신버전 EntryJS가 exportProject() 시 감싸는 중첩 형태([function_create(statements=[[b1, b2, ...]])])를
+        동일한 평면 시퀀스로 통일하여, 수정 없이 로드·내보내기만 해도 변경으로 오탐지되는 문제를 방지합니다.
+        """
+        c_th = self._canonicalize_node(thread)
+        if not isinstance(c_th, list):
+            return c_th
+        out = []
+        for blk in c_th:
+            if isinstance(blk, dict) and blk.get('type') in ('function_create', 'function_create_value'):
+                stmts = blk.pop('statements', None)
+                out.append(blk)
+                if stmts:
+                    for st in stmts:
+                        if isinstance(st, list):
+                            out.extend(st)
+                        elif st is not None:
+                            out.append(st)
+            else:
+                out.append(blk)
+        return out
+
     def _canonical_script_signature(self, script_data):
         if not isinstance(script_data, list):
             return json.dumps(self._canonicalize_node(script_data), sort_keys=True, ensure_ascii=False)
         threads = script_data if (script_data and isinstance(script_data[0], list)) else [script_data]
         thread_sigs = []
         for th in threads:
-            c_th = self._canonicalize_node(th)
+            c_th = self._canonicalize_thread(th)
             if c_th:
                 thread_sigs.append(json.dumps(c_th, sort_keys=True, ensure_ascii=False))
         thread_sigs.sort()
