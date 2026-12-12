@@ -124,9 +124,21 @@ class EntryJudge:
         if isinstance(node, list):
             return [self._canonicalize_node(item) for item in node if item is not None]
         if isinstance(node, dict):
+            node_type = node.get('type')
+            # EntryJS 로드/내보내기 시 원시 리터럴("#FFFFFF" 등)이 {"type": "number"|"text", "params": [val]}로
+            # 감싸지거나 text↔number 래퍼가 상호 변환되는 차이를 무시하기 위해 단일 스칼라 리터럴 래퍼는 값으로 언래핑합니다.
+            if (
+                node_type in ('number', 'text')
+                and not node.get('statements')
+                and not node.get('next')
+            ):
+                raw_params = [p for p in (node.get('params') or []) if p is not None]
+                if len(raw_params) == 1 and not isinstance(raw_params[0], (dict, list)):
+                    return self._canonicalize_node(raw_params[0])
+
             out = {}
             if 'type' in node:
-                out['type'] = node['type']
+                out['type'] = node_type
             if 'params' in node and node['params']:
                 c_params = [self._canonicalize_node(p) for p in node['params'] if p is not None]
                 if c_params:
