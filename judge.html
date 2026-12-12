@@ -1941,14 +1941,20 @@ public class Main {
                     is_late: isAnswerRevealed
                 })
             })
-                .then(res => res.json())
+                .then(async res => {
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok) {
+                        throw new Error(data.detail || '제출이 거부되었습니다.');
+                    }
+                    return data;
+                })
                 .then(data => {
                     const subId = data.submission_id;
                     consoleOutput.innerHTML = `제출 완료! (채점 번호: ${subId}, 언어: ${selectedLang})<br>채점을 진행 중입니다...`;
                     pollSubmissionResult(subId); // 채점 확인 함수 호출
                 })
                 .catch(err => {
-                    consoleOutput.innerHTML = `<span class="status-wa">서버 연결 오류: ${err.message}</span>`;
+                    consoleOutput.innerHTML = `<span class="status-wa">${escapeHtml(err.message)}</span>`;
                     // [36단계] 에러 시에도 버튼 복원
                     isSubmitting = false;
                     submitBtn.disabled = false;

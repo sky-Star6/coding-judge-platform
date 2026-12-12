@@ -1642,35 +1642,100 @@ def record_view_answer():
 @app.route("/api/submissions", methods=["POST"])
 def submit_code():
     """
-    ?ъ슜?먭? ?묒꽦??肄붾뱶瑜??쒖텧諛쏆븘 ?ㅽ뻾 ?湲곗뿴(DB)???ｊ퀬 梨꾩젏?⑸땲??
+    사용자가 작성한 코드를 제출받아 보안 검증(세션 인증, 중복/연속 제출 차단) 후 채점합니다.
     """
-    data = request.json
-    
+    session_user_id = session.get('user_id')
+    session_role = session.get('role')
+    if not session_user_id:
+        return jsonify({"detail": "로그인이 필요합니다."}), 401
+
+    data = request.json or {}
+    problem_id = data.get('problem_id')
+    language = (data.get('language') or '').strip()
+    code = data.get('code') or ''
+
+    if not problem_id or not language or not code.strip():
+        return jsonify({"detail": "문제 번호, 언어, 코드를 모두 정확히 입력해주세요."}), 400
+
     conn = get_db_connection()
     cursor = conn.cursor()
-    
-    # 1. ?쒖텧 ?댁뿭??DB??Pending(?湲?以? ?곹깭濡????
+
+    # 일반 학생 계정 대상 서버 측 도배·중복 제출 방어 (관리자 테스트 계정은 예외)
+    if session_role != 'admin':
+        # 1) 현재 채점 중(Pending)인 제출이 있으면 중복 요청 차단
+        pending = cursor.execute(
+            "SELECT id FROM submissions WHERE user_id = ? AND status = 'Pending' LIMIT 1",
+            (session_user_id,)
+        ).fetchone()
+        if pending:
+            conn.close()
+            return jsonify({"detail": "이미 채점이 진행 중입니다. 잠시 후 다시 시도해 주세요."}), 429
+
+        # 2) 서버 쿨다운 (5초 이내 연속 제출 차단)
+        recent = cursor.execute(
+            """
+            SELECT id FROM submissions
+            WHERE user_id = ? AND status != 'VIEW_ANSWER'
+              AND datetime(submitted_at) > datetime('now', '-5 seconds')
+            LIMIT 1
+            """,
+            (session_user_id,)
+        ).fetchone()
+        if recent:
+            conn.close()
+            return jsonify({"detail": "너무 빠르게 연속 제출할 수 없습니다. 5초 후 다시 시도해 주세요."}), 429
+
+        # 3) 1분당 최대 제출 횟수 제한 (10회)
+        minute_cnt = cursor.execute(
+            """
+            SELECT COUNT(*) FROM submissions
+            WHERE user_id = ? AND status != 'VIEW_ANSWER'
+              AND datetime(submitted_at) >= datetime('now', '-1 minute')
+            """,
+            (session_user_id,)
+        ).fetchone()[0]
+        if minute_cnt >= 10:
+            conn.close()
+            return jsonify({"detail": "1분 내 제출 횟수 제한(10회)을 초과했습니다. 잠시 후 다시 시도해 주세요."}), 429
+
+        # 4) 최근 10분 이내 동일 문제에 직전과 동일한 코드 연속 제출 차단
+        last_same_prob = cursor.execute(
+            """
+            SELECT language, code, status
+            FROM submissions
+            WHERE user_id = ? AND problem_id = ? AND status != 'VIEW_ANSWER'
+              AND datetime(submitted_at) >= datetime('now', '-10 minutes')
+            ORDER BY id DESC
+            LIMIT 1
+            """,
+            (session_user_id, problem_id)
+        ).fetchone()
+        if last_same_prob and last_same_prob['language'] == language and (last_same_prob['code'] or '').strip() == code.strip():
+            conn.close()
+            return jsonify({"detail": "직전에 제출한 코드와 동일한 코드는 연속으로 제출할 수 없습니다. 코드를 수정한 뒤 다시 시도해 주세요."}), 400
+
+    # 1. 제출 내역을 DB에 Pending(대기 중) 상태로 저장 (세션 user_id 강제 사용)
     cursor.execute('''
         INSERT INTO submissions (user_id, problem_id, language, code, status)
         VALUES (?, ?, ?, ?, 'Pending')
-    ''', (data.get('user_id'), data.get('problem_id'), data.get('language'), data.get('code')))
+    ''', (session_user_id, problem_id, language, code))
     submission_id = cursor.lastrowid
     conn.commit()
     conn.close()
-    
-    # 2. PythonAnywhere ?ㅻ젅???쒗븳 ?고쉶瑜??꾪빐 bg_tasks ????숆린?곸쑝濡?吏곸젒 梨꾩젏 ?ㅽ뻾
+
+    # 2. 동기적으로 직접 채점 실행
     simple_judge.judge_submission(submission_id)
-    
-    # [?뺣떟 蹂닿린 ?⑤꼸?? 紐⑤쾾 ?듭븞???대엺???곹깭濡??쒖텧?덈떎硫? AC ?듦낵 ???ъ씤?몃? 吏湲됲븯吏 ?딄린 ?꾪빐 AC_LATE濡?媛뺤젣 ?곹깭 蹂寃?
+
+    # [정답 보기 페널티] 모범 답안을 열람한 상태로 제출했다면 AC 통과 시 포인트를 지급하지 않기 위해 AC_LATE로 강제 상태 변경
     is_late_flag = data.get('is_late', False)
-    
+
     conn2 = get_db_connection()
     if not is_late_flag:
         viewed = conn2.execute('''
             SELECT id FROM submissions
             WHERE user_id = ? AND problem_id = ? AND status = 'VIEW_ANSWER'
               AND date(submitted_at, 'localtime') = date('now', 'localtime')
-        ''', (data.get('user_id'), data.get('problem_id'))).fetchone()
+        ''', (session_user_id, problem_id)).fetchone()
         if viewed:
             is_late_flag = True
 
@@ -1680,10 +1745,8 @@ def submit_code():
             conn2.execute("UPDATE submissions SET status = 'AC_LATE' WHERE id = ?", (submission_id,))
             conn2.commit()
     conn2.close()
-    
-    # [9?④퀎] 3. 湲곗〈??議댁옱?덈뜕 ?먮룞 ?밴툒(Auto-Promotion) 泥섎━ 肄붾뱶????젣?섏뿀?듬땲?? (?댁젣 ?섎룞?쇰줈留?
-    
-    return jsonify({"message": "肄붾뱶媛 ?깃났?곸쑝濡??쒖텧?섍퀬 梨꾩젏???꾨즺?섏뿀?듬땲??", "submission_id": submission_id})
+
+    return jsonify({"message": "코드가 성공적으로 제출되고 채점이 완료되었습니다.", "submission_id": submission_id})
 
 @app.route("/api/submissions/<int:submission_id>", methods=["GET"])
 def get_submission_result(submission_id):
