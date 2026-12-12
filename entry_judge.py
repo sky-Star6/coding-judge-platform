@@ -389,6 +389,111 @@ class EntryJudge:
 
         return False
 
+    def _expand_sibling_level(self, node):
+        """
+        같은 중첩 깊이(형제 레벨)의 블록들만 순서대로 펼칩니다.
+        반복문/조건문 내부(statements)로는 내려가지 않고, 리스트 원소와 next 체인만 펼칩니다.
+        """
+        siblings = []
+        if isinstance(node, list):
+            for item in node:
+                siblings.extend(self._expand_sibling_level(item))
+        elif isinstance(node, dict):
+            siblings.append(node)
+            if node.get('next'):
+                siblings.extend(self._expand_sibling_level(node['next']))
+        return siblings
+
+    def _match_block_spec(self, block, spec, id_map):
+        """단일 블록이 구조 패턴 spec(문자열 또는 dict)과 일치하는지 재귀적으로 검증합니다."""
+        if not isinstance(block, dict):
+            return False
+        if isinstance(spec, str):
+            return block.get('type') == spec
+        if not isinstance(spec, dict):
+            return False
+
+        expected_type = spec.get('type')
+        if expected_type:
+            if isinstance(expected_type, list):
+                if block.get('type') not in expected_type:
+                    return False
+            elif block.get('type') != expected_type:
+                return False
+
+        expected_params = spec.get('params')
+        if expected_params:
+            tokens = set()
+            self._extract_param_tokens(block.get('params'), id_map, tokens)
+            if not all(str(v).strip() in tokens for v in expected_params if str(v).strip()):
+                return False
+
+        expected_stmts = spec.get('statements')
+        if expected_stmts:
+            actual_stmts = block.get('statements') or []
+            if not isinstance(actual_stmts, list) or len(actual_stmts) < len(expected_stmts):
+                return False
+            for idx, branch_pattern in enumerate(expected_stmts):
+                if not branch_pattern:
+                    continue
+                if not self._match_level_pattern(actual_stmts[idx], branch_pattern, id_map):
+                    return False
+
+        forbid_types = spec.get('forbid_in_statements')
+        if forbid_types:
+            found_forbidden = False
+
+            def _check_forbid(b):
+                nonlocal found_forbidden
+                if isinstance(b, dict) and b.get('type') in forbid_types:
+                    found_forbidden = True
+
+            self._traverse_blocks(block.get('statements') or [], _check_forbid)
+            if found_forbidden:
+                return False
+
+        return True
+
+    def _match_level_pattern(self, level_node, pattern, id_map):
+        """같은 형제 레벨 블록 시퀀스 내에서 pattern의 각 spec이 순서대로 일치하는지 확인합니다."""
+        siblings = self._expand_sibling_level(level_node)
+        pos = 0
+        for spec in pattern:
+            matched = False
+            while pos < len(siblings):
+                cur_blk = siblings[pos]
+                pos += 1
+                if self._match_block_spec(cur_blk, spec, id_map):
+                    matched = True
+                    break
+            if not matched:
+                return False
+        return True
+
+    def check_structure(self, object_name, pattern):
+        """
+        특정 오브젝트(또는 '__functions__') 내 단일 스레드가 지정된 중첩 구조(pattern)를
+        정확히 준수하는지(반복문/조건문 안쪽 vs 바깥쪽 구분 및 파라미터 포함) 검증합니다.
+        """
+        if not pattern:
+            return False
+
+        script_data = self._get_target_script(self.project, object_name)
+        if not script_data:
+            return False
+
+        if isinstance(script_data, list):
+            threads = script_data if (script_data and isinstance(script_data[0], list)) else [script_data]
+        else:
+            threads = [script_data]
+
+        id_map = self._build_id_name_map()
+        for thread in threads:
+            if self._match_level_pattern(thread, pattern, id_map):
+                return True
+
+        return False
+
     def judge_by_rules(self, grading_rules_str):
         """
         지정된 채점 규칙 문자열(JSON)에 따라 총점을 채점합니다.
@@ -474,6 +579,14 @@ class EntryJudge:
                     reason = f"오브젝트 '{object_name}'에 지정된 블록 순서 {sequence}가 올바르게 구성되었습니다."
                 else:
                     reason = f"오브젝트 '{object_name}'에 지정된 블록 순서 {sequence}가 유실되었거나 올바르지 않습니다."
+
+            elif rule_type == 'structure':
+                pattern = rule.get('pattern', [])
+                passed = self.check_structure(object_name, pattern)
+                if passed:
+                    reason = f"오브젝트 '{object_name}'의 블록 배치(반복/조건 안팎 위치 및 값)가 지시사항과 일치합니다."
+                else:
+                    reason = f"오브젝트 '{object_name}'의 블록 위치(반복문/조건문 안쪽·바깥쪽) 또는 입력값이 지시사항과 다릅니다."
 
             elif rule_type == 'block_param':
                 target_block = rule.get('target_block')
