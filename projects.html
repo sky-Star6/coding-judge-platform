@@ -663,6 +663,11 @@
                     </div>
                 </div>
 
+                <div class="form-group" style="margin-bottom: 14px;">
+                    <label class="form-label" for="project-url-input">프로젝트 URL 링크 (선택)</label>
+                    <input type="url" id="project-url-input" class="form-input" placeholder="예: https://github.com/... 또는 배포 사이트 주소">
+                </div>
+
                 <!-- 템플릿 프리셋 선택 바 -->
                 <div class="template-bar">
                     <span class="template-bar-label">
@@ -739,6 +744,13 @@
             </div>
 
             <div class="modal-body">
+                <div id="view-project-url-box" style="display:none; margin-bottom:14px; padding:10px 14px; border-radius:10px; background:var(--color-bg-subtle); border:1px solid var(--color-border-subtle); align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+                    <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
+                        <span style="font-size:0.84rem; font-weight:700; color:var(--color-text-secondary); white-space:nowrap;">프로젝트 URL</span>
+                        <a id="view-project-url-text" href="#" target="_blank" rel="noopener noreferrer" style="font-size:0.88rem; color:var(--color-accent); text-decoration:underline; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></a>
+                    </div>
+                    <a id="view-project-url-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="text-decoration:none; white-space:nowrap;">새 탭에서 열기 &rarr;</a>
+                </div>
                 <div id="view-rendered-content" class="preview-box" style="height:auto; min-height:360px; max-height:60vh;">
                     <!-- 본문 렌더링 -->
                 </div>
@@ -1061,6 +1073,7 @@
                                 <span>${escapeHtml(proj.author_name || '학생')}</span>
                             </div>
                             <div class="project-card-actions">
+                                ${proj.project_url ? `<a href="${escapeHtml(proj.project_url)}" target="_blank" rel="noopener noreferrer" class="btn-icon-action" onclick="event.stopPropagation()" title="프로젝트 URL 열기" style="text-decoration:none; color:var(--color-accent); border-color:rgba(45,212,191,0.4);"><span>링크</span></a>` : ''}
                                 <button type="button" class="btn-icon-action" onclick="downloadProjectById(${proj.id})" title="마크다운 파일 다운로드">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                                     <span>다운로드</span>
@@ -1118,6 +1131,7 @@
                 document.getElementById('project-title-input').value = project.title;
                 document.getElementById('project-category-select').value = project.category || 'general';
                 document.getElementById('project-tech-input').value = project.tech_stack || '';
+                document.getElementById('project-url-input').value = project.project_url || '';
                 document.getElementById('project-content-textarea').value = project.content || '';
                 document.getElementById('project-public-checkbox').checked = project.is_public;
                 titleEl.innerHTML = `<span>프로젝트 기획서 수정</span>`;
@@ -1126,6 +1140,7 @@
                 document.getElementById('project-title-input').value = '';
                 document.getElementById('project-category-select').value = 'game';
                 document.getElementById('project-tech-input').value = 'Python, Pygame';
+                document.getElementById('project-url-input').value = '';
                 document.getElementById('project-content-textarea').value = TEMPLATES.game;
                 document.getElementById('project-public-checkbox').checked = true;
                 titleEl.innerHTML = `<span>새 프로젝트 기획서 작성</span>`;
@@ -1144,6 +1159,7 @@
             const title = document.getElementById('project-title-input').value.trim();
             const category = document.getElementById('project-category-select').value;
             const tech_stack = document.getElementById('project-tech-input').value.trim();
+            const project_url = document.getElementById('project-url-input').value.trim();
             const content = document.getElementById('project-content-textarea').value.trim();
             const is_public = document.getElementById('project-public-checkbox').checked;
 
@@ -1164,6 +1180,7 @@
                 title,
                 category,
                 tech_stack,
+                project_url,
                 content,
                 is_public
             };
@@ -1217,6 +1234,18 @@
                     ${visBadgeHtml}
                     <span style="font-size:0.8rem; color:var(--color-text-muted); margin-left:6px;">작성자: <strong>${escapeHtml(proj.author_name)}</strong> · ${formatDate(proj.updated_at || proj.created_at)}</span>
                 `;
+
+                const urlBox = document.getElementById('view-project-url-box');
+                if (proj.project_url) {
+                    const urlText = document.getElementById('view-project-url-text');
+                    const urlBtn = document.getElementById('view-project-url-btn');
+                    urlText.href = proj.project_url;
+                    urlText.textContent = proj.project_url;
+                    urlBtn.href = proj.project_url;
+                    urlBox.style.display = 'flex';
+                } else {
+                    urlBox.style.display = 'none';
+                }
 
                 const preview = document.getElementById('view-rendered-content');
                 if (window.marked) {

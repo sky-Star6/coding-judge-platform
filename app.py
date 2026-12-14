@@ -2132,6 +2132,14 @@ def resolve_project_user(conn, user_id=None):
         user = conn.execute("SELECT id, username, nickname, role FROM users WHERE id = ?", (session['user_id'],)).fetchone()
     return user
 
+def ensure_projects_url_column(conn):
+    """projects 테이블에 project_url 컬럼이 없으면 자동 추가합니다."""
+    cols = [r[1] for r in conn.execute("PRAGMA table_info(projects)").fetchall()]
+    if 'project_url' not in cols:
+        conn.execute("ALTER TABLE projects ADD COLUMN project_url TEXT DEFAULT ''")
+        conn.commit()
+
+
 @app.route("/api/projects", methods=["GET"])
 def get_projects():
     """
@@ -2147,10 +2155,11 @@ def get_projects():
 
     conn = get_db_connection()
     try:
+        ensure_projects_url_column(conn)
         user = resolve_project_user(conn, raw_user_id)
         is_admin = (user and user['role'] == 'admin') or (session.get('role') == 'admin')
 
-        query = "SELECT id, user_id, author_name, title, category, tech_stack, is_public, created_at, updated_at FROM projects WHERE 1=1"
+        query = "SELECT id, user_id, author_name, title, category, tech_stack, project_url, is_public, created_at, updated_at FROM projects WHERE 1=1"
         params = []
 
         if mine:
@@ -2190,6 +2199,7 @@ def get_projects():
                 "title": r["title"],
                 "category": r["category"],
                 "tech_stack": r["tech_stack"],
+                "project_url": r["project_url"] or "",
                 "is_public": bool(r["is_public"]),
                 "created_at": r["created_at"],
                 "updated_at": r["updated_at"]
@@ -2207,6 +2217,7 @@ def get_project_detail(project_id):
 
     conn = get_db_connection()
     try:
+        ensure_projects_url_column(conn)
         row = conn.execute("SELECT * FROM projects WHERE id = ?", (project_id,)).fetchone()
         if not row:
             return jsonify({"detail": "프로젝트를 찾을 수 없습니다."}), 404
@@ -2227,6 +2238,7 @@ def get_project_detail(project_id):
             "title": row["title"],
             "category": row["category"],
             "tech_stack": row["tech_stack"],
+            "project_url": row["project_url"] or "",
             "content": row["content"],
             "is_public": bool(row["is_public"]),
             "created_at": row["created_at"],
@@ -2255,6 +2267,9 @@ def create_project():
 
     category = data.get('category', 'general').strip()
     tech_stack = data.get('tech_stack', '').strip()
+    project_url = (data.get('project_url') or '').strip()
+    if project_url and not project_url.startswith(('http://', 'https://')):
+        project_url = 'https://' + project_url
 
     raw_public = data.get('is_public')
     if raw_public is None:
@@ -2275,10 +2290,11 @@ def create_project():
             author_name = "학생"
 
         cursor = conn.cursor()
+        ensure_projects_url_column(conn)
         cursor.execute("""
-            INSERT INTO projects (user_id, author_name, title, category, tech_stack, content, is_public)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-        """, (actual_user_id, author_name, title, category, tech_stack, content, is_public))
+            INSERT INTO projects (user_id, author_name, title, category, tech_stack, project_url, content, is_public)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """, (actual_user_id, author_name, title, category, tech_stack, project_url, content, is_public))
         project_id = cursor.lastrowid
         conn.commit()
         return jsonify({"message": "프로젝트가 성공적으로 등록되었습니다.", "id": project_id}), 201
@@ -2298,6 +2314,7 @@ def update_project(project_id):
 
     conn = get_db_connection()
     try:
+        ensure_projects_url_column(conn)
         row = conn.execute("SELECT * FROM projects WHERE id = ?", (project_id,)).fetchone()
         if not row:
             return jsonify({"detail": "프로젝트를 찾을 수 없습니다."}), 404
@@ -2315,6 +2332,9 @@ def update_project(project_id):
         content = data.get('content', row['content']).strip()
         category = data.get('category', row['category']).strip()
         tech_stack = data.get('tech_stack', row['tech_stack']).strip()
+        project_url = (data.get('project_url', row['project_url'] or '') or '').strip()
+        if project_url and not project_url.startswith(('http://', 'https://')):
+            project_url = 'https://' + project_url
 
         if 'is_public' in data:
             raw_public = data['is_public']
@@ -2327,9 +2347,9 @@ def update_project(project_id):
 
         conn.execute("""
             UPDATE projects
-            SET title = ?, content = ?, category = ?, tech_stack = ?, is_public = ?, updated_at = CURRENT_TIMESTAMP
+            SET title = ?, content = ?, category = ?, tech_stack = ?, project_url = ?, is_public = ?, updated_at = CURRENT_TIMESTAMP
             WHERE id = ?
-        """, (title, content, category, tech_stack, is_public, project_id))
+        """, (title, content, category, tech_stack, project_url, is_public, project_id))
         conn.commit()
         return jsonify({"message": "프로젝트가 성공적으로 수정되었습니다."}), 200
     finally:
