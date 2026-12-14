@@ -2385,8 +2385,8 @@ def serve_ai_board():
 # ============================================================
 # AI 게시판 (AI Board) DB 테이블 및 API
 # ============================================================
-AI_BOARD_CATEGORIES = ['AI 정보', '프롬프트·팁', 'AI 작품공유', '질문·토론']
-AI_BOARD_STUDENT_CATEGORIES = ['AI 작품공유', '질문·토론']
+AI_BOARD_CATEGORIES = ['AI 정보', '프롬프트·팁', '작품공유', '질문·토론']
+AI_BOARD_STUDENT_CATEGORIES = ['질문·토론']
 
 
 def ensure_ai_board_tables(conn):
@@ -2426,6 +2426,7 @@ def ensure_ai_board_tables(conn):
         )
     ''')
     conn.execute("UPDATE ai_board_posts SET category = 'AI 정보' WHERE category = 'AI 소식'")
+    conn.execute("UPDATE ai_board_posts SET category = '작품공유' WHERE category = 'AI 작품공유'")
     conn.commit()
 
 
@@ -2532,7 +2533,7 @@ def get_ai_board_post_detail(post_id):
 
 @app.route("/api/ai-board/posts", methods=["POST"])
 def create_ai_board_post():
-    """AI 게시판 글 작성 (관리자: 전체 카테고리+공지 고정, 일반 회원: AI 작품공유·질문·토론만 가능)"""
+    """AI 게시판 글 작성 (관리자: 전체 카테고리+공지 고정, 일반 회원: 질문·토론만 가능)"""
     author_id = session.get('user_id')
     role = session.get('role')
     if not author_id:
@@ -2544,7 +2545,7 @@ def create_ai_board_post():
         return jsonify({"detail": "올바르지 않은 카테고리입니다."}), 400
 
     if role != 'admin' and category not in AI_BOARD_STUDENT_CATEGORIES:
-        return jsonify({"detail": "일반 회원은 'AI 작품공유'와 '질문·토론' 카테고리에서만 글을 작성할 수 있습니다."}), 403
+        return jsonify({"detail": "일반 회원은 '질문·토론' 카테고리에서만 글을 작성할 수 있습니다."}), 403
 
     title = (data.get('title') or '').strip()
     content = (data.get('content') or '').strip()
@@ -2587,7 +2588,7 @@ def update_ai_board_post(post_id):
         return jsonify({"detail": "올바르지 않은 카테고리입니다."}), 400
 
     if role != 'admin' and category not in AI_BOARD_STUDENT_CATEGORIES:
-        return jsonify({"detail": "일반 회원은 'AI 작품공유'와 '질문·토론' 카테고리만 선택할 수 있습니다."}), 403
+        return jsonify({"detail": "일반 회원은 '질문·토론' 카테고리만 선택할 수 있습니다."}), 403
 
     title = (data.get('title') or '').strip()
     content = (data.get('content') or '').strip()

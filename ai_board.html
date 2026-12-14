@@ -251,6 +251,59 @@
             word-break: break-word;
         }
 
+        .board-table-wrap {
+            white-space: normal;
+            overflow-x: auto;
+            margin: 14px 0 18px 0;
+            border: 1px solid var(--color-border-subtle);
+            border-radius: 12px;
+            background: var(--color-bg-base);
+        }
+
+        .board-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            min-width: 520px;
+        }
+
+        .board-table th,
+        .board-table td {
+            padding: 11px 14px;
+            border-bottom: 1px solid var(--color-border-subtle);
+            border-right: 1px solid var(--color-border-subtle);
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .board-table th:last-child,
+        .board-table td:last-child {
+            border-right: none;
+        }
+
+        .board-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .board-table thead th {
+            background: var(--color-bg-subtle);
+            color: var(--color-text-primary);
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .board-table tbody td:first-child {
+            font-weight: 700;
+            color: var(--color-text-primary);
+            background: rgba(148, 163, 184, 0.06);
+            white-space: nowrap;
+        }
+
+        .board-table tbody tr:hover td {
+            background: rgba(56, 189, 248, 0.06);
+        }
+
         .detail-link-box {
             margin-bottom: 20px;
             padding: 12px 16px;
@@ -429,8 +482,8 @@
             함께 배우는 <span>AI 게시판</span>
         </h1>
         <p class="roadmap-hero-desc">
-            선생님이 공유하는 최신 <strong>AI 정보</strong>와 <strong>프롬프트·팁</strong>을 확인하고,<br>
-            <strong>AI 작품공유</strong>와 <strong>질문·토론</strong>에 직접 글을 올리며 함께 소통해 보세요!
+            선생님이 공유하는 최신 <strong>AI 정보</strong>, <strong>프롬프트·팁</strong>, <strong>작품공유</strong>를 확인하고,<br>
+            <strong>질문·토론</strong>에 직접 글을 올리며 함께 소통해 보세요!
         </p>
     </header>
 
@@ -438,10 +491,9 @@
     <main class="app-container">
         <div class="board-toolbar">
             <div class="board-cat-tabs" id="cat-tabs">
-                <button class="board-cat-btn active" data-cat="전체" onclick="selectCategory('전체')">전체</button>
-                <button class="board-cat-btn" data-cat="AI 정보" onclick="selectCategory('AI 정보')">AI 정보</button>
+                <button class="board-cat-btn active" data-cat="AI 정보" onclick="selectCategory('AI 정보')">AI 정보</button>
                 <button class="board-cat-btn" data-cat="프롬프트·팁" onclick="selectCategory('프롬프트·팁')">프롬프트·팁</button>
-                <button class="board-cat-btn" data-cat="AI 작품공유" onclick="selectCategory('AI 작품공유')">AI 작품공유</button>
+                <button class="board-cat-btn" data-cat="작품공유" onclick="selectCategory('작품공유')">작품공유</button>
                 <button class="board-cat-btn" data-cat="질문·토론" onclick="selectCategory('질문·토론')">질문·토론</button>
             </div>
             <div class="board-search-wrap">
@@ -515,7 +567,7 @@
                     <select id="editor-category">
                         <option value="AI 정보">AI 정보</option>
                         <option value="프롬프트·팁">프롬프트·팁</option>
-                        <option value="AI 작품공유">AI 작품공유</option>
+                        <option value="작품공유">작품공유</option>
                         <option value="질문·토론">질문·토론</option>
                     </select>
                 </div>
@@ -627,7 +679,7 @@
         function catBadgeClass(cat) {
             if (cat === 'AI 정보' || cat === 'AI 소식') return 'cat-news';
             if (cat === '프롬프트·팁') return 'cat-tip';
-            if (cat === 'AI 작품공유') return 'cat-share';
+            if (cat === '작품공유' || cat === 'AI 작품공유') return 'cat-share';
             return 'cat-qna';
         }
 
@@ -636,7 +688,7 @@
             return String(dt).slice(0, 16);
         }
 
-        let currentCategory = '전체';
+        let currentCategory = 'AI 정보';
         let currentPost = null;
 
         function selectCategory(cat) {
@@ -712,6 +764,62 @@
             }
         }
 
+        function renderBoardContent(rawText) {
+            const lines = String(rawText || '').replace(/\r\n/g, '\n').split('\n');
+            const out = [];
+            let textBuf = [];
+
+            const flushText = () => {
+                if (textBuf.length > 0) {
+                    out.push(escapeHtml(textBuf.join('\n')));
+                    textBuf = [];
+                }
+            };
+
+            const splitRow = (line) => {
+                let s = line.trim();
+                if (s.startsWith('|')) s = s.slice(1);
+                if (s.endsWith('|')) s = s.slice(0, -1);
+                return s.split('|').map(c => c.trim());
+            };
+
+            const isSeparatorRow = (line) => {
+                const s = line.trim();
+                if (!s.includes('|')) return false;
+                const cells = splitRow(s);
+                return cells.length > 0 && cells.every(c => /^:?-{3,}:?$/.test(c));
+            };
+
+            let i = 0;
+            while (i < lines.length) {
+                if (
+                    i + 1 < lines.length &&
+                    lines[i].trim().startsWith('|') &&
+                    isSeparatorRow(lines[i + 1])
+                ) {
+                    flushText();
+                    const headers = splitRow(lines[i]);
+                    i += 2;
+                    const bodyRows = [];
+                    while (i < lines.length && lines[i].trim().startsWith('|')) {
+                        bodyRows.push(splitRow(lines[i]));
+                        i += 1;
+                    }
+                    const thead = '<thead><tr>' + headers.map(h => `<th>${escapeHtml(h)}</th>`).join('') + '</tr></thead>';
+                    const tbody = '<tbody>' + bodyRows.map(r => {
+                        const cells = headers.map((_, idx) => `<td>${escapeHtml(r[idx] || '')}</td>`).join('');
+                        return `<tr>${cells}</tr>`;
+                    }).join('') + '</tbody>';
+                    out.push(`<div class="board-table-wrap"><table class="board-table">${thead}${tbody}</table></div>`);
+                } else {
+                    textBuf.push(lines[i]);
+                    i += 1;
+                }
+            }
+            flushText();
+            return out.join('\n');
+        }
+
         function renderDetail(post, comments) {
             const badgesEl = document.getElementById('detail-badges');
             badgesEl.innerHTML = `
@@ -720,7 +828,7 @@
             `;
             document.getElementById('detail-title').textContent = post.title;
             document.getElementById('detail-meta').textContent = `작성자: ${post.author_name} · ${formatDate(post.created_at)}`;
-            document.getElementById('detail-content').textContent = post.content;
+            document.getElementById('detail-content').innerHTML = renderBoardContent(post.content);
 
             const linkBox = document.getElementById('detail-link-box');
             if (post.link_url) {
@@ -827,8 +935,8 @@
 
             const catSelect = document.getElementById('editor-category');
             const allowedCats = userRole === 'admin'
-                ? ['AI 정보', '프롬프트·팁', 'AI 작품공유', '질문·토론']
-                : ['AI 작품공유', '질문·토론'];
+                ? ['AI 정보', '프롬프트·팁', '작품공유', '질문·토론']
+                : ['질문·토론'];
             catSelect.innerHTML = allowedCats
                 .map(c => `<option value="${c}">${c}</option>`)
                 .join('');
