@@ -2268,7 +2268,7 @@ def create_project():
     category = data.get('category', 'general').strip()
     tech_stack = data.get('tech_stack', '').strip()
     project_url = (data.get('project_url') or '').strip()
-    if project_url and not project_url.startswith(('http://', 'https://')):
+    if project_url and not project_url.startswith(('http://', 'https://', '/')):
         project_url = 'https://' + project_url
 
     raw_public = data.get('is_public')
@@ -2333,7 +2333,7 @@ def update_project(project_id):
         category = data.get('category', row['category']).strip()
         tech_stack = data.get('tech_stack', row['tech_stack']).strip()
         project_url = (data.get('project_url', row['project_url'] or '') or '').strip()
-        if project_url and not project_url.startswith(('http://', 'https://')):
+        if project_url and not project_url.startswith(('http://', 'https://', '/')):
             project_url = 'https://' + project_url
 
         if 'is_public' in data:
@@ -3179,20 +3179,33 @@ def get_entry_projects():
 
 @app.route("/api/entry/projects/<int:project_id>", methods=["GET"])
 def get_entry_project_detail(project_id):
-    """지정한 작품의 세부 JSON 코드를 반환합니다."""
+    """지정한 작품의 세부 JSON 코드와 작성자/소유자 정보를 반환합니다."""
+    current_user_id = session.get('user_id')
     conn = get_db_connection()
-    row = conn.execute("SELECT id, project_name, project_data, updated_at FROM entry_projects WHERE id = ?", (project_id,)).fetchone()
+    row = conn.execute(
+        """
+        SELECT ep.id, ep.user_id, ep.project_name, ep.project_data, ep.updated_at, u.nickname AS owner_name
+        FROM entry_projects ep
+        LEFT JOIN users u ON u.id = ep.user_id
+        WHERE ep.id = ?
+        """,
+        (project_id,)
+    ).fetchone()
     conn.close()
     
     if not row:
         return jsonify({"success": False, "message": "작품을 찾을 수 없습니다."}), 404
-        
+
+    is_owner = (current_user_id is not None and str(row['user_id']) == str(current_user_id))
     return jsonify({
         "success": True,
         "project_id": row['id'],
         "project_name": row['project_name'],
         "project_data": row['project_data'],
-        "updated_at": row['updated_at']
+        "updated_at": row['updated_at'],
+        "owner_id": row['user_id'],
+        "owner_name": row['owner_name'] or '작성자',
+        "is_owner": is_owner
     })
 
 @app.route("/api/entry/projects/<int:project_id>", methods=["DELETE"])

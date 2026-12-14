@@ -98,6 +98,15 @@
         </div>
     </header>
 
+    <!-- 공유 작품 열람 / 리메이크 안내 배너 (타인의 공유 작품을 URL로 열었을 때만 표시) -->
+    <div id="remix-banner" style="display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 8px 18px; background: linear-gradient(90deg, #eff6ff 0%, #f0fdf4 100%); border-bottom: 1px solid #bfdbfe; color: #1e3a8a; font-size: 0.88rem; font-weight: 600;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="display: inline-block; padding: 2px 8px; border-radius: 9999px; background: #2563eb; color: #fff; font-size: 0.76rem; font-weight: 800;">공유 작품</span>
+            <span id="remix-banner-text">다른 친구의 공유 작품을 보고 있습니다. 수정 후 내 계정에 리메이크로 저장할 수 있어요!</span>
+        </div>
+        <button class="sandbox-btn" onclick="remixProject()" style="background: #10b981; color: #fff; border: none; font-weight: 700; padding: 6px 14px; border-radius: 6px; cursor: pointer;">🔀 내 작품으로 리메이크 저장</button>
+    </div>
+
     <!-- 숨김 파일 입력 (내 컴퓨터에서 백업 파일 .ent/.json 열기용) -->
     <input type="file" id="pc-backup-file-input" accept=".ent,.json" style="display: none;" onchange="handlePCFileOpen(event)" />
 
@@ -226,7 +235,7 @@
                 };
             }
 
-            // 빈 프로젝트 템플릿 로드 (기본 엔트리봇 캐릭터 1개 배치)
+            // 빈 프로젝트 템플릿 로드 (기본 엔트리봇 캐릭터 1개 배치) 또는 공유 URL(?project_id=) 자동 로드
             setTimeout(function() {
                 window.dispatchEvent(new Event('resize'));
                 Entry.loadProject();
@@ -236,12 +245,80 @@
                 if (window.syncEntryBlockCount) {
                     window.syncEntryBlockCount();
                 }
+                var urlParams = new URLSearchParams(window.location.search);
+                var urlProjectId = urlParams.get('project_id');
+                if (urlProjectId) {
+                    loadSpecificProject(urlProjectId, true);
+                }
             }, 300);
         }
 
         // 전역 작품 상태 변수
         var currentProjectId = null;
         var currentProjectName = "무제 작품";
+        var isSharedRemixMode = false;
+
+        function setRemixBanner(visible, ownerName) {
+            var banner = document.getElementById('remix-banner');
+            var textEl = document.getElementById('remix-banner-text');
+            if (!banner) return;
+            if (visible) {
+                if (textEl) {
+                    textEl.textContent = (ownerName || '작성자') + '님의 공유 작품입니다. 코드를 자유롭게 수정한 뒤 내 계정에 리메이크로 저장할 수 있어요!';
+                }
+                banner.style.display = 'flex';
+            } else {
+                banner.style.display = 'none';
+            }
+        }
+
+        function remixProject() {
+            var titleInput = document.getElementById('project-title-input');
+            var baseName = (titleInput ? titleInput.value.trim() : currentProjectName) || '무제 작품';
+            var defaultRemixName = baseName.indexOf('(리메이크)') !== -1 ? baseName : baseName + ' (리메이크)';
+
+            var remixName = prompt("내 계정에 리메이크로 저장할 작품 이름을 입력하세요:", defaultRemixName);
+            if (remixName === null) return;
+            remixName = remixName.trim() || defaultRemixName;
+
+            var projectData = Entry.exportProject();
+            var payload = {
+                project_id: null,
+                project_name: remixName,
+                project_type: 'sandbox',
+                is_save_as: true,
+                project_data: JSON.stringify(projectData)
+            };
+
+            fetch('/api/entry/projects/save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                if (data.success) {
+                    currentProjectId = data.project_id;
+                    currentProjectName = data.project_name || remixName;
+                    isSharedRemixMode = false;
+                    setRemixBanner(false);
+                    if (titleInput) titleInput.value = currentProjectName;
+                    if (window.history && window.history.replaceState) {
+                        window.history.replaceState(null, '', '/entry/sandbox?project_id=' + currentProjectId);
+                    }
+                    var now = new Date();
+                    var timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+                    updateSaveBadge('saved', '리메이크 저장됨 ' + timeStr);
+                    alert("내 계정에 리메이크 작품으로 저장되었습니다! (" + currentProjectName + ")");
+                } else {
+                    alert("리메이크 저장 실패: " + data.message);
+                }
+            })
+            .catch(function(err) {
+                console.error("리메이크 저장 에러:", err);
+                alert("서버 연결에 실패하여 리메이크를 저장할 수 없습니다.");
+            });
+        }
 
         function updateSaveBadge(status, text) {
             var badge = document.getElementById('save-badge');
@@ -289,6 +366,11 @@
          * 작품 저장 기능 (현재 작품에 덮어쓰기 업데이트 또는 첫 저장)
          */
         function saveProject() {
+            // 타인의 공유 작품을 열람 중인 경우 원본 덮어쓰기 대신 본인 계정에 리메이크 저장
+            if (isSharedRemixMode) {
+                remixProject();
+                return;
+            }
             var titleInput = document.getElementById('project-title-input');
             var projName = titleInput ? titleInput.value.trim() : currentProjectName;
             if (!projName) projName = "무제 작품";
@@ -1212,6 +1294,26 @@
                     btnGroup.style.display = 'flex';
                     btnGroup.style.gap = '6px';
 
+                    var shareBtn = document.createElement('button');
+                    shareBtn.innerText = '🔗 URL 복사';
+                    shareBtn.className = 'cos-btn cos-btn-secondary';
+                    shareBtn.style.padding = '5px 10px';
+                    shareBtn.style.fontSize = '0.82rem';
+                    shareBtn.onclick = function(e) {
+                        e.stopPropagation();
+                        var shareUrl = window.location.origin + '/entry/sandbox?project_id=' + proj.id;
+                        if (navigator.clipboard && navigator.clipboard.writeText) {
+                            navigator.clipboard.writeText(shareUrl).then(function() {
+                                alert('공유 URL이 복사되었습니다!\n프로젝트 페이지 URL 칸에 붙여넣을 수 있습니다.\n' + shareUrl);
+                            }).catch(function() {
+                                prompt('아래 공유 URL을 복사하세요:', shareUrl);
+                            });
+                        } else {
+                            prompt('아래 공유 URL을 복사하세요:', shareUrl);
+                        }
+                    };
+                    btnGroup.appendChild(shareBtn);
+
                     var loadBtn = document.createElement('button');
                     loadBtn.innerText = '열기';
                     loadBtn.className = 'cos-btn cos-btn-primary';
@@ -1256,7 +1358,7 @@
         /**
          * 선택된 작품의 상세 데이터를 받아 엔트리 엔진에 주입합니다.
          */
-        function loadSpecificProject(projectId) {
+        function loadSpecificProject(projectId, isFromUrl) {
             fetch('/api/entry/projects/' + projectId)
             .then(function(res) { return res.json(); })
             .then(function(data) {
@@ -1265,21 +1367,33 @@
                     var parsedData = JSON.parse(data.project_data);
                     hydrateProjectAssets(parsedData, {});
                     Entry.loadProject(parsedData);
-                    
-                    currentProjectId = data.project_id;
+
                     currentProjectName = data.project_name || "작품";
                     var titleInput = document.getElementById('project-title-input');
                     if (titleInput) titleInput.value = currentProjectName;
-                    
-                    var dateObj = new Date(data.updated_at);
-                    var timeStr = String(dateObj.getHours()).padStart(2, '0') + ':' + String(dateObj.getMinutes()).padStart(2, '0');
-                    updateSaveBadge('saved', '불러옴 ' + timeStr);
+
+                    if (data.is_owner === false) {
+                        // 타인의 공유 작품: 본인 계정에 리메이크 저장되도록 소유 ID 분리
+                        currentProjectId = null;
+                        isSharedRemixMode = true;
+                        setRemixBanner(true, data.owner_name);
+                        updateSaveBadge('modified', '공유 작품 (리메이크 가능)');
+                    } else {
+                        currentProjectId = data.project_id;
+                        isSharedRemixMode = false;
+                        setRemixBanner(false);
+                        var dateObj = new Date(data.updated_at);
+                        var timeStr = String(dateObj.getHours()).padStart(2, '0') + ':' + String(dateObj.getMinutes()).padStart(2, '0');
+                        updateSaveBadge('saved', '불러옴 ' + timeStr);
+                    }
 
                     closeLoadModal();
                     if (window.syncEntryBlockCount) {
                         setTimeout(window.syncEntryBlockCount, 100);
                     }
-                    alert("[" + currentProjectName + "] 작품을 성공적으로 불러왔습니다!");
+                    if (!isFromUrl) {
+                        alert("[" + currentProjectName + "] 작품을 성공적으로 불러왔습니다!");
+                    }
                 } else {
                     alert("작품 불러오기 실패: " + data.message);
                 }

@@ -664,8 +664,14 @@
                 </div>
 
                 <div class="form-group" style="margin-bottom: 14px;">
-                    <label class="form-label" for="project-url-input">프로젝트 URL 링크 (선택)</label>
-                    <input type="url" id="project-url-input" class="form-input" placeholder="예: https://github.com/... 또는 배포 사이트 주소">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+                        <label class="form-label" for="project-url-input" style="margin:0;">프로젝트 URL 링크 (선택)</label>
+                        <button type="button" class="btn-preset" onclick="toggleEntryProjectPicker()" style="font-weight:700;">내 엔트리 작품 불러오기</button>
+                    </div>
+                    <input type="text" id="project-url-input" class="form-input" placeholder="예: https://github.com/... 또는 엔트리 샌드박스 작품 선택">
+                    <div id="entry-picker-panel" style="display:none; margin-top:8px; padding:10px 12px; border-radius:10px; background:var(--color-bg-subtle); border:1px solid var(--color-border-subtle); max-height:180px; overflow-y:auto;">
+                        <div id="entry-picker-list" style="display:flex; flex-direction:column; gap:6px; font-size:0.86rem; color:var(--color-text-muted);">불러오는 중...</div>
+                    </div>
                 </div>
 
                 <!-- 템플릿 프리셋 선택 바 -->
@@ -1151,6 +1157,53 @@
 
         function closeEditorModal() {
             document.getElementById('editor-modal').classList.remove('open');
+            const picker = document.getElementById('entry-picker-panel');
+            if (picker) picker.style.display = 'none';
+        }
+
+        async function toggleEntryProjectPicker() {
+            const panel = document.getElementById('entry-picker-panel');
+            const listEl = document.getElementById('entry-picker-list');
+            if (!panel || !listEl) return;
+
+            if (panel.style.display === 'block') {
+                panel.style.display = 'none';
+                return;
+            }
+            panel.style.display = 'block';
+            listEl.innerHTML = '내 엔트리 샌드박스 작품을 불러오는 중...';
+
+            try {
+                const res = await fetch('/api/entry/projects?type=sandbox');
+                const data = await res.json();
+                const items = data.projects || [];
+                if (items.length === 0) {
+                    listEl.innerHTML = '<div>저장된 엔트리 샌드박스 작품이 없습니다. 먼저 자유 코딩 실습실에서 작품을 저장해 주세요.</div>';
+                    return;
+                }
+                listEl.innerHTML = items.map(p => {
+                    const url = `${window.location.origin}/entry/sandbox?project_id=${p.id}`;
+                    return `
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 10px; border-radius:8px; background:var(--color-bg-surface); border:1px solid var(--color-border-subtle);">
+                            <div style="min-width:0; flex:1;">
+                                <strong style="color:var(--color-text-primary);">${escapeHtml(p.project_name)}</strong>
+                                <span style="font-size:0.78rem; color:var(--color-text-muted); margin-left:6px;">${formatDate(p.updated_at)}</span>
+                            </div>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="selectEntryProjectUrl('${url}')" style="white-space:nowrap;">선택</button>
+                        </div>
+                    `;
+                }).join('');
+            } catch (err) {
+                listEl.innerHTML = '<div style="color:#ef4444;">작품 목록을 불러오지 못했습니다.</div>';
+            }
+        }
+
+        function selectEntryProjectUrl(url) {
+            const input = document.getElementById('project-url-input');
+            if (input) input.value = url;
+            const panel = document.getElementById('entry-picker-panel');
+            if (panel) panel.style.display = 'none';
+            showToast('엔트리 작품 URL이 입력되었습니다.');
         }
 
         // 기획서 저장 (POST or PUT)
