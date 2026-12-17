@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>(DIAT) 정보통신AI상식 시험 풀이 - 코딩 저지 플랫폼</title>
-  <meta name="description" content="디지털정보활용능력(DIAT) 정보통신AI상식 샘플문제 A형·B형(총 80문항) 즉시 채점 연습 및 40분 실전 모의고사">
+  <meta name="description" content="DIAT 정보통신AI상식 실전 모의고사 A형·B형(총 80문항) 즉시 채점 연습 및 40분 실전 모의고사">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
@@ -38,17 +38,17 @@
             <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight truncate">(DIAT) 정보통신AI상식</h1>
             <span class="text-sm font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200 whitespace-nowrap">시험 풀이</span>
           </div>
-          <p class="text-sm text-slate-500 hidden lg:block truncate">공식 샘플문제 A형·B형 총 80문항 · 즉시 해설 &amp; 실전 모의고사</p>
+          <p class="text-sm text-slate-500 hidden lg:block truncate">실전 모의고사 A형·B형 총 80문항 · 즉시 해설 &amp; 40분 타이머</p>
         </div>
       </div>
 
       <!-- 회차 전환 (A형 / B형) -->
       <div class="hidden md:flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
         <button type="button" onclick="selectSet('A')" id="btn-set-A" class="px-3.5 py-1.5 rounded-lg text-sm font-bold transition-all whitespace-nowrap bg-blue-600 text-white shadow-sm">
-          샘플문제 A형 (40문항)
+          모의고사 A형 (40문항)
         </button>
         <button type="button" onclick="selectSet('B')" id="btn-set-B" class="px-3.5 py-1.5 rounded-lg text-sm font-bold transition-all whitespace-nowrap text-slate-600 hover:bg-white hover:text-slate-900">
-          샘플문제 B형 (40문항)
+          모의고사 B형 (40문항)
         </button>
       </div>
 
@@ -66,8 +66,8 @@
 
     <!-- 모바일 회차 전환 바 -->
     <div class="md:hidden border-t border-slate-200 bg-slate-50 px-3 py-2 flex items-center gap-2">
-      <button type="button" onclick="selectSet('A')" id="m-btn-set-A" class="flex-1 py-1.5 rounded-lg text-sm font-bold bg-blue-600 text-white">샘플 A형 (40)</button>
-      <button type="button" onclick="selectSet('B')" id="m-btn-set-B" class="flex-1 py-1.5 rounded-lg text-sm font-bold bg-white text-slate-700 border border-slate-200">샘플 B형 (40)</button>
+      <button type="button" onclick="selectSet('A')" id="m-btn-set-A" class="flex-1 py-1.5 rounded-lg text-sm font-bold bg-blue-600 text-white">모의고사 A형 (40)</button>
+      <button type="button" onclick="selectSet('B')" id="m-btn-set-B" class="flex-1 py-1.5 rounded-lg text-sm font-bold bg-white text-slate-700 border border-slate-200">모의고사 B형 (40)</button>
     </div>
   </header>
 
@@ -123,7 +123,7 @@
           </div>
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <h2 id="result-title" class="text-xl sm:text-2xl font-extrabold text-slate-900">샘플문제 A형 채점 결과</h2>
+              <h2 id="result-title" class="text-xl sm:text-2xl font-extrabold text-slate-900">모의고사 A형 채점 결과</h2>
               <span id="result-pass-badge" class="text-sm font-bold px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">합격권</span>
             </div>
             <p id="result-subtitle" class="text-sm text-slate-600 mt-1">총 40문항 중 0문항 정답 · 오답 문항은 아래 필터로 모아 복습할 수 있습니다.</p>
@@ -472,7 +472,7 @@
       const score = +(correct * 2.5).toFixed(1);
       const passed = score >= 70;
 
-      document.getElementById('result-title').textContent = '샘플문제 ' + currentSet + '형 채점 결과';
+      document.getElementById('result-title').textContent = '모의고사 ' + currentSet + '형 채점 결과';
       document.getElementById('result-score').textContent = score + '점';
       document.getElementById('result-subtitle').textContent =
         '총 ' + qs.length + '문항 중 ' + correct + '문항 정답 (' + (qs.length - correct) + '문항 오답·미풀이)';
@@ -542,7 +542,7 @@
     }
 
     function resetCurrentSet() {
-      if (!confirm('샘플문제 ' + currentSet + '형의 풀이 기록을 모두 초기화할까요?')) return;
+      if (!confirm('모의고사 ' + currentSet + '형의 풀이 기록을 모두 초기화할까요?')) return;
       state[currentSet] = { answers: {}, submitted: false };
       wrongOnly = false;
       currentIndex = 0;
