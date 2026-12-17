@@ -292,26 +292,20 @@
         카드를 직접 눌러 움직임을 확인하고, <strong>[AI 프롬프트 복사]</strong>로 내 사이트에 즉시 적용해 보세요.
       </p>
 
-      <!-- 5대 카테고리 탭 스위처 바 -->
-      <div class="pt-4 flex flex-wrap items-center justify-center gap-2">
-        <button onclick="filterCategory('all')" data-cat="all" class="cat-pill active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-purple-600 text-white shadow-lg shadow-purple-600/30">
-          🌟 전체 모아보기 (78)
-        </button>
-        <button onclick="filterCategory('text')" data-cat="text" class="cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 bg-slate-900/80 border border-white/10 hover:border-purple-400/50 hover:text-white transition-all">
-          🔤 글자 애니메이션 (12)
-        </button>
-        <button onclick="filterCategory('cursor')" data-cat="cursor" class="cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 bg-slate-900/80 border border-white/10 hover:border-purple-400/50 hover:text-white transition-all">
-          🖱️ 마우스·커서 효과 (9)
-        </button>
-        <button onclick="filterCategory('form')" data-cat="form" class="cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 bg-slate-900/80 border border-white/10 hover:border-purple-400/50 hover:text-white transition-all">
-          📝 폼 &amp; 입력 요소 (9)
-        </button>
-        <button onclick="filterCategory('micro')" data-cat="micro" class="cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 bg-slate-900/80 border border-white/10 hover:border-purple-400/50 hover:text-white transition-all">
-          ⚡ 마이크로 인터랙션 (36)
-        </button>
-        <button onclick="filterCategory('layout')" data-cat="layout" class="cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 bg-slate-900/80 border border-white/10 hover:border-purple-400/50 hover:text-white transition-all">
-          📐 레이아웃 &amp; 상태 (12)
-        </button>
+      <!-- 5대 카테고리 드롭다운 스위처 -->
+      <div class="pt-4 w-72 sm:w-80 mx-auto">
+        <div class="relative">
+          <i data-lucide="layers" class="w-4 h-4 text-purple-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <select id="category-select" onchange="filterCategory(this.value)" aria-label="카테고리 선택" class="w-full appearance-none bg-slate-900/90 border border-white/15 hover:border-purple-400/50 focus:border-purple-400 focus:shadow-[0_0_25px_rgba(168,85,247,0.25)] focus:outline-none rounded-2xl pl-10 pr-10 py-3 text-xs sm:text-sm font-bold text-white cursor-pointer transition-all backdrop-blur-xl">
+            <option value="all" class="bg-slate-900 text-white">🌟 전체 모아보기 (78)</option>
+            <option value="text" class="bg-slate-900 text-white">🔤 글자 애니메이션 (12)</option>
+            <option value="cursor" class="bg-slate-900 text-white">🖱️ 마우스·커서 효과 (9)</option>
+            <option value="form" class="bg-slate-900 text-white">📝 폼 &amp; 입력 요소 (9)</option>
+            <option value="micro" class="bg-slate-900 text-white">⚡ 마이크로 인터랙션 (36)</option>
+            <option value="layout" class="bg-slate-900 text-white">📐 레이아웃 &amp; 상태 (12)</option>
+          </select>
+          <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        </div>
       </div>
 
       <!-- 실시간 검색창 -->
@@ -3742,13 +3736,8 @@
     // E. 카테고리 필터 & 실시간 검색 & 프롬프트 복사
     // -------------------------------------------------------------
     function filterCategory(cat) {
-      document.querySelectorAll('.cat-pill').forEach(btn => {
-        if (btn.getAttribute('data-cat') === cat) {
-          btn.className = "cat-pill active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-purple-600 text-white shadow-lg shadow-purple-600/30";
-        } else {
-          btn.className = "cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 bg-slate-900/80 border border-white/10 hover:border-purple-400/50 hover:text-white transition-all";
-        }
-      });
+      const sel = document.getElementById('category-select');
+      if (sel && sel.value !== cat) sel.value = cat;
 
       const cards = document.querySelectorAll('.effect-card');
       let visibleCount = 0;
@@ -3761,6 +3750,8 @@
         }
       });
       document.getElementById('search-count').textContent = `${visibleCount}/${cards.length}`;
+      const empty = document.getElementById('empty-state');
+      if (empty) empty.classList.add('hidden');
     }
 
     function handleSearch(keyword) {
