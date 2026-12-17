@@ -518,6 +518,7 @@
 
             var payload = {
                 exam_id: examId,
+                user_id: localStorage.getItem('user_id') || undefined,
                 submissions: submissionsMap
             };
 
@@ -536,8 +537,9 @@
             .then(function(data) {
                 if (data.success) {
                     // 성적 표시 화면으로 리다이렉트 또는 결과 모달 제공
-                    alert("제출 및 채점이 완료되었습니다! 점수: " + data.score + "점 / " + (data.is_passed ? "합격" : "불합격"));
-                    location.href = "/home.html"; // 메인 홈으로 리다이렉트
+                    var ptText = data.point_message ? ("\n⭐ " + data.point_message) : "";
+                    alert("제출 및 채점이 완료되었습니다! 점수: " + data.score + "점 / " + (data.is_passed ? "합격" : "불합격") + ptText);
+                    location.href = "/block_coding.html"; // 블록 코딩 페이지로 이동하여 포인트 확인
                 } else {
                     alert("제출 도중 에러가 발생했습니다: " + data.message);
                     location.reload();

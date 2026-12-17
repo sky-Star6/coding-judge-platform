@@ -364,6 +364,10 @@
                     if (resp.data && resp.data.success) {
                         var who = resp.data.nickname ? (' (' + resp.data.nickname + ' 계정)') : '';
                         notifyBox(true, '💾 <strong>계정에 안전하게 저장되었습니다!' + who + '</strong> (저장 시각: ' + nowStr + ')<br>다른 PC에서도 로그인 후 <strong>[불러오기]</strong>를 누르면 이어서 작업할 수 있습니다.');
+                        // 창의 실습 최초 저장 시 포인트 지급 (예시 코드 불러오기 미사용 + 블록 2개 이상 조립 시)
+                        if (typeof window._awardCreativePracticePoint === 'function') {
+                            window._awardCreativePracticePoint(exported);
+                        }
                     } else if (resp.status === 401 || (resp.data && resp.data.need_login)) {
                         notifyBox(false, '⚠️ <strong>현재 로그인되어 있지 않아 이 PC 브라우저에만 임시 저장되었습니다.</strong><br>다른 PC에서도 불러오려면 먼저 <a href="/home.html" style="color:#1d4ed8;text-decoration:underline;">로그인</a> 후 다시 <strong>[저장하기]</strong>를 눌러주세요.');
                     } else {
@@ -434,6 +438,136 @@
         };
     }
 
+    /**
+     * 5. 엔트리 기초 학습관 / 창의 실습 포인트 자동 지급 연동
+     *    - 기초 학습관(checkMissionBlocks): 채점 통과 시 문제당 최초 1회 1점
+     *    - 창의 실습(practice*.html): 직접 조립 후 계정 저장 시 문제당 최초 1회 1점
+     *    - [정답 불러오기] 사용 시 포인트 지급 제외 ([처음 상태로] 클릭 시 해제)
+     */
+    function initEntryPointsIntegration() {
+        if (window._entryPointsHooked) return;
+        window._entryPointsHooked = true;
+        window._entryUsedSolution = false;
+
+        function getCurrentPageInfo() {
+            var m = (window.location.pathname || '').match(/\/([^\/?#]+\.html)$/);
+            var fileName = m ? m[1] : (window.location.pathname || 'entry_page');
+            var rawTitle = (document.title || fileName).replace(/\s*[-|·]\s*마이AI코딩.*$/i, '').trim();
+            return { fileName: fileName, title: rawTitle || fileName };
+        }
+
+        function appendPointBanner(html) {
+            var box = document.getElementById('grade-result-box');
+            if (!box) return;
+            var old = box.querySelector('.entry-point-banner');
+            if (old) old.remove();
+            var div = document.createElement('div');
+            div.className = 'entry-point-banner';
+            div.style.marginTop = '8px';
+            div.innerHTML = html;
+            box.appendChild(div);
+        }
+
+        function requestMaterialPoint(sourceType) {
+            var info = getCurrentPageInfo();
+            var uid = localStorage.getItem('user_id');
+            fetch('/api/entry/points/award', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    source_type: sourceType,
+                    target_id: info.fileName,
+                    target_title: info.title,
+                    user_id: uid ? Number(uid) : undefined
+                })
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                if (data && data.success && data.points_awarded > 0) {
+                    appendPointBanner('<span style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;background:#fef3c7;color:#b45309;font-size:0.84rem;font-weight:700;border:1px solid #fcd34d;">⭐ ' + data.point_message + '</span>');
+                }
+            })
+            .catch(function() {});
+        }
+
+        // [정답 불러오기] 감지 (confirm 취소 시에는 미사용 유지)
+        if (typeof window.loadSolutionCode === 'function' && !window.loadSolutionCode._ptWrapped) {
+            var origLoadSol = window.loadSolutionCode;
+            var wrappedLoadSol = function() {
+                var origConfirm = window.confirm;
+                var confirmed = true;
+                window.confirm = function() {
+                    confirmed = origConfirm.apply(window, arguments);
+                    return confirmed;
+                };
+                try {
+                    var res = origLoadSol.apply(this, arguments);
+                    if (confirmed) window._entryUsedSolution = true;
+                    return res;
+                } finally {
+                    window.confirm = origConfirm;
+                }
+            };
+            wrappedLoadSol._ptWrapped = true;
+            window.loadSolutionCode = wrappedLoadSol;
+        }
+
+        // [처음 상태로] 감지 -> 직접 도전 시 다시 포인트 획득 가능
+        if (typeof window.resetInitialCode === 'function' && !window.resetInitialCode._ptWrapped) {
+            var origReset = window.resetInitialCode;
+            var wrappedReset = function() {
+                window._entryUsedSolution = false;
+                return origReset.apply(this, arguments);
+            };
+            wrappedReset._ptWrapped = true;
+            window.resetInitialCode = wrappedReset;
+        }
+
+        // 기초 학습관 자동 채점 통과 감지
+        if (typeof window.checkMissionBlocks === 'function' && !window.checkMissionBlocks._ptWrapped) {
+            var origCheck = window.checkMissionBlocks;
+            var wrappedCheck = function() {
+                var ret = origCheck.apply(this, arguments);
+                var box = document.getElementById('grade-result-box');
+                if (box && box.classList.contains('success')) {
+                    if (window._entryUsedSolution) {
+                        appendPointBanner('<span style="font-size:0.82rem;color:#64748b;font-weight:600;">ℹ️ 정답 불러오기를 사용한 경우 포인트가 지급되지 않습니다. ([처음 상태로] 후 직접 도전해 보세요!)</span>');
+                    } else {
+                        requestMaterialPoint('basic_step');
+                    }
+                }
+                return ret;
+            };
+            wrappedCheck._ptWrapped = true;
+            window.checkMissionBlocks = wrappedCheck;
+        }
+
+        // 창의 실습 저장 시 포인트 지급 콜백
+        window._awardCreativePracticePoint = function(exportedProject) {
+            if (window._entryUsedSolution) {
+                appendPointBanner('<span style="font-size:0.82rem;color:#64748b;font-weight:600;">ℹ️ 예시 코드를 불러온 상태에서는 포인트가 지급되지 않습니다.</span>');
+                return;
+            }
+            // 블록이 최소 2개 이상 조립되었는지 확인
+            var blockCount = 0;
+            try {
+                var objs = (exportedProject && exportedProject.objects) || [];
+                objs.forEach(function(o) {
+                    var sc = typeof o.script === 'string' ? JSON.parse(o.script || '[]') : (o.script || []);
+                    if (Array.isArray(sc)) {
+                        sc.forEach(function(thread) {
+                            if (Array.isArray(thread)) blockCount += thread.length;
+                        });
+                    }
+                });
+            } catch (_) {}
+            if (blockCount >= 2) {
+                requestMaterialPoint('creative_practice');
+            }
+        };
+    }
+
     // 전역 스코프에 노출하여 각 페이지 함수와 100% 호환 보장
     window.applyEntryStageSplitterPatch = patchEntryStageSplitter;
     window.applyLeftPaneSplitter = initLeftPaneSplitter;
@@ -444,6 +578,7 @@
     document.addEventListener('DOMContentLoaded', function() {
         initSelectionClearFix();
         initAccountPracticeStorage();
+        initEntryPointsIntegration();
         initChapterDropdown();
         initLeftPaneSplitter();
         patchEntryStageSplitter();
@@ -453,6 +588,7 @@
     window.addEventListener('load', function() {
         initSelectionClearFix();
         initAccountPracticeStorage();
+        initEntryPointsIntegration();
         initLeftPaneSplitter();
         patchEntryStageSplitter();
     });

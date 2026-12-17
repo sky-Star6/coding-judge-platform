@@ -56,10 +56,277 @@
             line-height: 1.55;
         }
 
-        .block-grid {
+        /* 좌측(실습실 + 채점/모의고사) & 우측(포인트 현황) 2단 레이아웃 */
+        .block-layout {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            grid-template-columns: minmax(0, 1fr) 350px;
             gap: 24px;
+            align-items: start;
+        }
+
+        .block-left-col {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            min-width: 0;
+        }
+
+        .block-sub-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 24px;
+        }
+
+        .block-card-studio-wide {
+            min-height: 210px;
+        }
+
+        .block-card-studio-wide .block-card-features {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px 16px;
+        }
+
+        /* 우측 포인트 현황 사이드바 카드 */
+        .block-points-panel {
+            position: sticky;
+            top: 84px;
+            background-color: var(--color-bg-surface);
+            border: 1px solid var(--color-border-default);
+            border-radius: var(--border-radius-lg);
+            padding: 24px;
+            overflow: hidden;
+        }
+
+        .block-points-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #f59e0b, #10b981);
+        }
+
+        .points-panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .points-panel-title {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 750;
+            color: var(--color-text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .points-refresh-btn {
+            background: var(--color-bg-subtle);
+            border: 1px solid var(--color-border-subtle);
+            color: var(--color-text-secondary);
+            border-radius: 8px;
+            padding: 4px 10px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .points-refresh-btn:hover {
+            border-color: var(--color-accent);
+            color: var(--color-accent);
+        }
+
+        .points-hero-box {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(16, 185, 129, 0.1));
+            border: 1px solid rgba(245, 158, 11, 0.28);
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 16px;
+        }
+
+        .points-hero-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .points-hero-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--color-text-primary);
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+        }
+
+        .points-hero-value span {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #d97706;
+            margin-left: 4px;
+        }
+
+        .points-mini-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px dashed rgba(245, 158, 11, 0.3);
+        }
+
+        .points-mini-item {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .points-mini-label {
+            font-size: 0.875rem;
+            color: var(--color-text-secondary);
+        }
+
+        .points-mini-val {
+            font-size: 1.05rem;
+            font-weight: 750;
+            color: var(--color-text-primary);
+        }
+
+        .points-mini-val.today {
+            color: #10b981;
+        }
+
+        .points-section-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--color-text-primary);
+            margin: 18px 0 10px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .points-breakdown-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .points-breakdown-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: var(--color-bg-subtle);
+            border: 1px solid var(--color-border-subtle);
+        }
+
+        .points-row-left {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .points-row-name {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--color-text-primary);
+        }
+
+        .points-row-rule {
+            font-size: 0.875rem;
+            color: var(--color-text-secondary);
+        }
+
+        .points-row-right {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .points-row-pts {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #d97706;
+        }
+
+        .points-row-cnt {
+            font-size: 0.875rem;
+            color: var(--color-text-secondary);
+            display: block;
+        }
+
+        .points-recent-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .points-recent-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: var(--color-bg-subtle);
+            font-size: 0.875rem;
+        }
+
+        .points-recent-title {
+            color: var(--color-text-primary);
+            font-weight: 600;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .points-recent-date {
+            font-size: 0.875rem;
+            color: var(--color-text-secondary);
+        }
+
+        .points-recent-badge {
+            flex-shrink: 0;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.14);
+            color: #10b981;
+            font-weight: 700;
+            font-size: 0.875rem;
+        }
+
+        .points-empty-box {
+            text-align: center;
+            padding: 18px 12px;
+            border-radius: 10px;
+            background: var(--color-bg-subtle);
+            color: var(--color-text-secondary);
+            font-size: 0.875rem;
+            line-height: 1.5;
+        }
+
+        .points-login-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 10px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            background: var(--color-accent);
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.9rem;
         }
 
         /* 직사각형 학습 카드 (Course Card) */
@@ -281,8 +548,18 @@
             transform: translateX(3px);
         }
 
+        @media (max-width: 1080px) {
+            .block-layout {
+                grid-template-columns: 1fr;
+            }
+            .block-points-panel {
+                position: static;
+            }
+        }
+
         @media (max-width: 768px) {
-            .block-grid {
+            .block-sub-grid,
+            .block-card-studio-wide .block-card-features {
                 grid-template-columns: 1fr;
             }
         }
@@ -345,133 +622,157 @@
             </div>
             <p class="block-category-desc">순수 웹 브라우저 환경에서 동작하는 엔트리 웹 엔진을 통해 자유롭게 작품을 제작하거나 자동 채점 미션과 실전 모의고사에 도전합니다.</p>
             
-            <div class="block-grid">
+            <div class="block-layout">
 
-                <!-- 1) 자유 코딩 실습실 (Entry Sandbox) -->
-                <a href="/entry/sandbox" target="_blank" class="block-card block-card-studio">
-                    <div>
-                        <div class="block-card-header">
-                            <div class="block-card-meta">
-                                <span class="block-card-tag" style="color:#10b981;">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-                                    ENTRY STUDIO · 자유 창작
-                                </span>
-                                <span class="block-card-pill pill-green">OPEN</span>
-                            </div>
-                            <h3 class="block-card-title">
-                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#10b981;"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/></svg>
-                                <span>자유 코딩 실습실</span>
-                            </h3>
-                            <p class="block-card-desc">
-                                엔트리 최신 웹 스튜디오 엔진 정식 탑재! 400여 종의 스프라이트와 모양 그리기, 사운드, 센서 블록을 활용하여 인터랙티브 게임 및 애니메이션을 자유롭게 제작하고 클라우드에 자동 저장합니다.
-                            </p>
-                        </div>
-                        <ul class="block-card-features">
-                            <li>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                <span>엔트리 공식 웹 스튜디오 엔진 100% 탑재</span>
-                            </li>
-                            <li>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                <span>개인별 작품 클라우드 자동 저장 및 PC 백업</span>
-                            </li>
-                            <li>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                <span>나만의 오브젝트 모양 편집기 및 사운드 추가</span>
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="block-card-footer" style="color:#10b981;">
-                        <span>실습실 입장하기 (새 탭)</span>
-                        <span class="action-arrow" aria-hidden="true">&rarr;</span>
-                    </div>
-                </a>
+                <!-- 좌측 영역: 상단 자유 코딩 실습실 1칸 + 하단 자동 채점 / 실전 모의고사 2칸 -->
+                <div class="block-left-col">
 
-                <!-- 2) 미션 풀이 & 자동 채점 (Entry Practice) -->
-                <div class="block-card block-card-practice" onclick="openEntryPracticePicker(true)">
-                    <div>
-                        <div class="block-card-header">
-                            <div class="block-card-meta">
-                                <span class="block-card-tag" style="color:#2563eb;">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-                                    INTERACTIVE MISSION · 자동 채점
-                                </span>
-                                <span class="block-card-pill pill-blue">실습 가능</span>
+                    <!-- 1) 자유 코딩 실습실 (Entry Sandbox) -->
+                    <a href="/entry/sandbox" target="_blank" class="block-card block-card-studio block-card-studio-wide">
+                        <div>
+                            <div class="block-card-header">
+                                <div class="block-card-meta">
+                                    <span class="block-card-tag" style="color:#10b981;">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                                        ENTRY STUDIO · 자유 창작
+                                    </span>
+                                    <span class="block-card-pill pill-green">OPEN</span>
+                                </div>
+                                <h3 class="block-card-title">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#10b981;"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/></svg>
+                                    <span>자유 코딩 실습실</span>
+                                </h3>
+                                <p class="block-card-desc">
+                                    엔트리 최신 웹 스튜디오 엔진 정식 탑재! 400여 종의 스프라이트와 모양 그리기, 사운드, 센서 블록을 활용하여 인터랙티브 게임 및 애니메이션을 자유롭게 제작하고 클라우드에 자동 저장합니다.
+                                </p>
                             </div>
-                            <h3 class="block-card-title">
-                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#2563eb;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                                <span>미션 풀이 &amp; 자동 채점</span>
-                            </h3>
-                            <p class="block-card-desc">
-                                단계별 문제 지시사항 문장을 보고 블록을 직접 조립하면, 채점 엔진이 블록 AST 트리를 정밀 분석하여 통과 여부를 즉시 피드백하고 힌트를 제공합니다.
-                            </p>
+                            <ul class="block-card-features">
+                                <li>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                    <span>엔트리 공식 웹 스튜디오 엔진 탑재</span>
+                                </li>
+                                <li>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                    <span>개인별 작품 클라우드 자동 저장</span>
+                                </li>
+                                <li>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                    <span>오브젝트 모양 편집기 및 사운드</span>
+                                </li>
+                            </ul>
                         </div>
-                        <ul class="block-card-features">
-                            <li>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                <span>문제 지문과 블록 에디터 1:1 결합 실습 환경</span>
-                            </li>
-                            <li>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                <span>블록 AST 구조 실시간 정밀 자동 채점 엔진</span>
-                            </li>
-                            <li>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                <span>문항별 힌트 제공 및 임시 작업본 복원</span>
-                            </li>
-                        </ul>
-                        <div class="block-sub-chips" onclick="event.stopPropagation()">
-                            <a href="/entry/practice/4" target="_blank" rel="noopener" class="block-sub-chip">3급 1번 · 1번 문제</a>
+                        <div class="block-card-footer" style="color:#10b981;">
+                            <span>실습실 입장하기 (새 탭)</span>
+                            <span class="action-arrow" aria-hidden="true">&rarr;</span>
                         </div>
-                    </div>
-                    <div class="block-card-footer" style="color:#2563eb;">
-                        <span>미션 선택해서 풀기 (팝업)</span>
-                        <span class="action-arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+
+                    <!-- 하단 2칸: 자동 채점 + 실전 모의고사 -->
+                    <div class="block-sub-grid">
+
+                        <!-- 2) 미션 풀이 & 자동 채점 (Entry Practice) -->
+                        <div class="block-card block-card-practice" onclick="openEntryPracticePicker(true)">
+                            <div>
+                                <div class="block-card-header">
+                                    <div class="block-card-meta">
+                                        <span class="block-card-tag" style="color:#2563eb;">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                                            INTERACTIVE MISSION · 자동 채점
+                                        </span>
+                                        <span class="block-card-pill pill-blue">+1~3점 · 하루 1회</span>
+                                    </div>
+                                    <h3 class="block-card-title">
+                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#2563eb;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                                        <span>미션 풀이 &amp; 자동 채점</span>
+                                    </h3>
+                                    <p class="block-card-desc">
+                                        단계별 문제 지시사항 문장을 보고 블록을 직접 조립하면, 채점 엔진이 블록 AST 트리를 정밀 분석하여 통과 여부를 즉시 피드백하고 포인트를 지급합니다.
+                                    </p>
+                                </div>
+                                <ul class="block-card-features">
+                                    <li>
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                        <span>문제 지문과 블록 에디터 1:1 결합 실습 환경</span>
+                                    </li>
+                                    <li>
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                        <span>블록 AST 구조 실시간 정밀 자동 채점 엔진</span>
+                                    </li>
+                                    <li>
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                        <span>3급 1점 · 2급 2점 · 1급 3점 (문제당 하루 1회)</span>
+                                    </li>
+                                </ul>
+                                <div class="block-sub-chips" onclick="event.stopPropagation()">
+                                    <a href="/entry/practice/4" target="_blank" rel="noopener" class="block-sub-chip">3급 1번 · 1번 문제</a>
+                                </div>
+                            </div>
+                            <div class="block-card-footer" style="color:#2563eb;">
+                                <span>미션 선택해서 풀기 (팝업)</span>
+                                <span class="action-arrow" aria-hidden="true">&rarr;</span>
+                            </div>
+                        </div>
+
+                        <!-- 3) 실전 모의고사 (YBM COS 실기 평가) -->
+                        <div class="block-card block-card-exam" onclick="openEntryExamPicker(true)">
+                            <div>
+                                <div class="block-card-header">
+                                    <div class="block-card-meta">
+                                        <span class="block-card-tag" style="color:#8b5cf6;">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                                            YBM COS · 실기 평가
+                                        </span>
+                                        <span class="block-card-pill pill-purple">+5~15점 · 하루 1회</span>
+                                    </div>
+                                    <h3 class="block-card-title">
+                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#8b5cf6;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                        <span>COS 실전 모의고사 (3급 ~ 1급)</span>
+                                    </h3>
+                                    <p class="block-card-desc">
+                                        실제 YBM COS 실기 평가 기준(3급 40분 / 2·1급 50분)과 동일한 시험 환경에서 여러 문항을 풀고 합격(60% 이상) 시 보너스 포인트를 획득합니다.
+                                    </p>
+                                </div>
+                                <ul class="block-card-features">
+                                    <li>
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                        <span>급수별 실전 타이머 (3급 40분 / 2·1급 50분)</span>
+                                    </li>
+                                    <li>
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                        <span>다중 문항 순차 이동 및 개별 코드 자동 동기화</span>
+                                    </li>
+                                    <li>
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                        <span>합격 시 3급 5점 · 2급 10점 · 1급 15점 (하루 1회)</span>
+                                    </li>
+                                </ul>
+                                <div class="block-sub-chips" onclick="event.stopPropagation()">
+                                    <a href="/entry/exam/2" target="_blank" rel="noopener" class="block-sub-chip">COS 3급 1회 모의고사</a>
+                                </div>
+                            </div>
+                            <div class="block-card-footer" style="color:#8b5cf6;">
+                                <span>모의고사 선택해서 응시하기 (팝업)</span>
+                                <span class="action-arrow" aria-hidden="true">&rarr;</span>
+                            </div>
+                        </div>
+
                     </div>
                 </div>
 
-                <!-- 3) 실전 모의고사 (YBM COS 실기 평가) -->
-                <div class="block-card block-card-exam" onclick="openEntryExamPicker(true)">
-                    <div>
-                        <div class="block-card-header">
-                            <div class="block-card-meta">
-                                <span class="block-card-tag" style="color:#8b5cf6;">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-                                    YBM COS · 실기 평가
-                                </span>
-                                <span class="block-card-pill pill-purple">3급 ~ 1급 대비</span>
-                            </div>
-                            <h3 class="block-card-title">
-                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#8b5cf6;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                                <span>COS 실전 모의고사 (3급 ~ 1급)</span>
-                            </h3>
-                            <p class="block-card-desc">
-                                실제 YBM COS 실기 평가 기준(3급 40분 / 2·1급 50분)과 동일한 시험 환경에서 3급부터 1급까지 여러 문항을 순차적으로 풀고 최종 제출 시 채점 결과를 즉시 확인합니다.
-                            </p>
-                        </div>
-                        <ul class="block-card-features">
-                            <li>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                <span>급수별 실전 타이머 (3급 40분 / 2·1급 50분)</span>
-                            </li>
-                            <li>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                <span>다중 문항 순차 이동 및 개별 코드 자동 동기화</span>
-                            </li>
-                            <li>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                                <span>시험 완료 후 실시간 성적 및 종합 리포트 산출</span>
-                            </li>
-                        </ul>
-                        <div class="block-sub-chips" onclick="event.stopPropagation()">
-                            <a href="/entry/exam/2" target="_blank" rel="noopener" class="block-sub-chip">COS 3급 1회 모의고사</a>
-                        </div>
+                <!-- 우측 영역: 나의 포인트 현황 패널 -->
+                <aside class="block-points-panel" aria-labelledby="points-panel-heading">
+                    <div class="points-panel-header">
+                        <h3 class="points-panel-title" id="points-panel-heading">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+                            <span>나의 포인트 현황</span>
+                        </h3>
+                        <button type="button" class="points-refresh-btn" onclick="loadBlockPointsSummary()">새로고침</button>
                     </div>
-                    <div class="block-card-footer" style="color:#8b5cf6;">
-                        <span>모의고사 선택해서 응시하기 (팝업)</span>
-                        <span class="action-arrow" aria-hidden="true">&rarr;</span>
+
+                    <div id="block-points-content">
+                        <div class="points-empty-box">포인트 정보를 불러오는 중...</div>
                     </div>
-                </div>
+                </aside>
 
             </div>
         </section>
@@ -480,7 +781,131 @@
 
     <!-- 공통 사용자 정보 및 네비게이션 스크립트 -->
     <script>
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+        }
+
+        function loadBlockPointsSummary() {
+            var container = document.getElementById('block-points-content');
+            if (!container) return;
+
+            var uid = localStorage.getItem('user_id');
+            var qs = uid ? ('?user_id=' + encodeURIComponent(uid)) : '';
+
+            fetch('/api/entry/points/summary' + qs, { credentials: 'same-origin' })
+                .then(function (res) {
+                    return res.json().then(function (d) { return { status: res.status, data: d }; });
+                })
+                .then(function (resp) {
+                    if (resp.status === 401 || !resp.data || !resp.data.success) {
+                        container.innerHTML =
+                            '<div class="points-empty-box">' +
+                            '로그인하면 블록코딩 미션과 모의고사 포인트를<br>실시간으로 확인할 수 있습니다.' +
+                            '<div><a href="/auth.html" class="points-login-btn">로그인하기</a></div>' +
+                            '</div>';
+                        return;
+                    }
+
+                    var d = resp.data;
+                    var b = d.breakdown || {};
+                    var cp = b.cos_practice || { points: 0, count: 0 };
+                    var ce = b.cos_exam || { points: 0, count: 0 };
+                    var bs = b.basic_step || { points: 0, count: 0 };
+                    var cr = b.creative_practice || { points: 0, count: 0 };
+
+                    var html = '' +
+                        '<div class="points-hero-box">' +
+                            '<div class="points-hero-label">나의 종합 포인트 (전체 통합)</div>' +
+                            '<div class="points-hero-value">' + d.total_points + '<span>P</span></div>' +
+                            '<div class="points-mini-grid">' +
+                                '<div class="points-mini-item">' +
+                                    '<span class="points-mini-label">블록코딩 누적</span>' +
+                                    '<span class="points-mini-val">' + d.block_total_points + '점</span>' +
+                                '</div>' +
+                                '<div class="points-mini-item">' +
+                                    '<span class="points-mini-label">오늘 획득</span>' +
+                                    '<span class="points-mini-val today">+' + d.today_block_points + '점</span>' +
+                                '</div>' +
+                            '</div>' +
+                        '</div>' +
+
+                        '<div class="points-section-title"><span>영역별 획득 현황</span></div>' +
+                        '<div class="points-breakdown-list">' +
+                            '<div class="points-breakdown-row">' +
+                                '<div class="points-row-left">' +
+                                    '<span class="points-row-name">COS 미션 자동 채점</span>' +
+                                    '<span class="points-row-rule">하루 1회 · 1~3점</span>' +
+                                '</div>' +
+                                '<div class="points-row-right">' +
+                                    '<span class="points-row-pts">' + cp.points + '점</span>' +
+                                    '<span class="points-row-cnt">' + cp.count + '회 통과</span>' +
+                                '</div>' +
+                            '</div>' +
+                            '<div class="points-breakdown-row">' +
+                                '<div class="points-row-left">' +
+                                    '<span class="points-row-name">COS 실전 모의고사</span>' +
+                                    '<span class="points-row-rule">하루 1회 · 5~15점</span>' +
+                                '</div>' +
+                                '<div class="points-row-right">' +
+                                    '<span class="points-row-pts">' + ce.points + '점</span>' +
+                                    '<span class="points-row-cnt">' + ce.count + '회 합격</span>' +
+                                '</div>' +
+                            '</div>' +
+                            '<div class="points-breakdown-row">' +
+                                '<div class="points-row-left">' +
+                                    '<span class="points-row-name">엔트리 기초 학습관</span>' +
+                                    '<span class="points-row-rule">문제당 1회 · 1점</span>' +
+                                '</div>' +
+                                '<div class="points-row-right">' +
+                                    '<span class="points-row-pts">' + bs.points + '점</span>' +
+                                    '<span class="points-row-cnt">' + bs.count + '개 완료</span>' +
+                                '</div>' +
+                            '</div>' +
+                            '<div class="points-breakdown-row">' +
+                                '<div class="points-row-left">' +
+                                    '<span class="points-row-name">엔트리 창의 실습</span>' +
+                                    '<span class="points-row-rule">문제당 1회 · 1점</span>' +
+                                '</div>' +
+                                '<div class="points-row-right">' +
+                                    '<span class="points-row-pts">' + cr.points + '점</span>' +
+                                    '<span class="points-row-cnt">' + cr.count + '개 완료</span>' +
+                                '</div>' +
+                            '</div>' +
+                        '</div>' +
+
+                        '<div class="points-section-title"><span>최근 포인트 획득 내역</span></div>';
+
+                    if (d.recent_logs && d.recent_logs.length > 0) {
+                        html += '<div class="points-recent-list">';
+                        d.recent_logs.forEach(function (log) {
+                            html += '' +
+                                '<div class="points-recent-item">' +
+                                    '<div style="min-width:0;">' +
+                                        '<div class="points-recent-title" title="' + escapeHtml(log.target_title) + '">' + escapeHtml(log.target_title) + '</div>' +
+                                        '<div class="points-recent-date">' + escapeHtml(log.earned_date) + '</div>' +
+                                    '</div>' +
+                                    '<span class="points-recent-badge">+' + log.points + '점</span>' +
+                                '</div>';
+                        });
+                        html += '</div>';
+                    } else {
+                        html += '<div class="points-empty-box">아직 획득한 블록코딩 포인트가 없습니다.<br>미션 채점이나 모의고사에 도전해 보세요!</div>';
+                    }
+
+                    container.innerHTML = html;
+                })
+                .catch(function (err) {
+                    console.error('포인트 요약 로딩 실패:', err);
+                    container.innerHTML = '<div class="points-empty-box">포인트 정보를 불러오지 못했습니다.</div>';
+                });
+        }
+
         document.addEventListener('DOMContentLoaded', function () {
+            loadBlockPointsSummary();
+            window.addEventListener('focus', loadBlockPointsSummary);
+
             // 사용자 프로필 및 권한 표시
             fetch('/api/user/profile')
                 .then(function (res) {

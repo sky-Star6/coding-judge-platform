@@ -642,6 +642,7 @@ def purge_user_records(conn, user_row):
     conn.execute("DELETE FROM user_preferences WHERE user_id = ?", (target_user_id,))
     conn.execute("DELETE FROM entry_projects WHERE user_id = ?", (target_user_id,))
     conn.execute("DELETE FROM entry_exam_submissions WHERE user_id = ?", (target_user_id,))
+    conn.execute("DELETE FROM entry_point_logs WHERE user_id = ?", (target_user_id,))
     conn.execute("DELETE FROM projects WHERE user_id = ? OR user_id = ?", (user_id_str, username))
     conn.execute("DELETE FROM users WHERE id = ?", (target_user_id,))
 
@@ -1311,6 +1312,17 @@ def get_monthly_scores():
         user = conn.execute('SELECT id FROM users WHERE id = ?', (session['user_id'],)).fetchone()
     actual_user_id = user['id'] if user else (int(user_id) if str(user_id).isdigit() else 0)
     rows = conn.execute(query, (actual_user_id,)).fetchall()
+    # 블록코딩(엔트리) 최근 3개월 포인트 내역도 함께 합산
+    block_rows = conn.execute('''
+        SELECT
+            substr(earned_date, 1, 7) AS month,
+            SUM(points) AS block_score,
+            COUNT(*) AS block_count
+        FROM entry_point_logs
+        WHERE user_id = ?
+          AND earned_date >= date('now', 'localtime', '-3 months')
+        GROUP BY month
+    ''', (actual_user_id,)).fetchall()
     conn.close()
 
     # ?붾퀎濡??먯닔瑜??⑹궛?⑸땲??
@@ -1331,6 +1343,13 @@ def get_monthly_scores():
             monthly_data[month] = {"month": month, "score": 0, "problem_count": 0}
         monthly_data[month]["score"] += score
         monthly_data[month]["problem_count"] += 1
+
+    for brow in block_rows:
+        month = brow['month']
+        if month not in monthly_data:
+            monthly_data[month] = {"month": month, "score": 0, "problem_count": 0}
+        monthly_data[month]["score"] += (brow['block_score'] or 0)
+        monthly_data[month]["problem_count"] += (brow['block_count'] or 0)
 
     # 理쒖떊 ?쒖쑝濡??뺣젹?섏뿬 理쒕? 3媛쒖썡源뚯?留?諛섑솚
     result = sorted(monthly_data.values(), key=lambda x: x["month"], reverse=True)
@@ -1367,12 +1386,19 @@ def get_all_user_points():
                 FROM daily_accepted AS da
                 JOIN problems AS p ON p.id = da.problem_id
                 GROUP BY da.user_id
+            ), block_scores AS (
+                SELECT user_id, SUM(points) AS block_score
+                FROM entry_point_logs
+                GROUP BY user_id
             )
             SELECT u.id, u.nickname, u.username, u.role,
                    COALESCE(u.bonus_points, 0) AS bonus_points,
-                   COALESCE(ss.solve_score, 0) AS solve_score
+                   COALESCE(ss.solve_score, 0) AS text_solve_score,
+                   COALESCE(bs.block_score, 0) AS block_score,
+                   (COALESCE(ss.solve_score, 0) + COALESCE(bs.block_score, 0)) AS solve_score
             FROM users AS u
             LEFT JOIN solve_scores AS ss ON ss.user_id = u.id
+            LEFT JOIN block_scores AS bs ON bs.user_id = u.id
             WHERE u.is_active = 1 AND u.role != 'admin'
             ORDER BY u.nickname ASC
         ''').fetchall()
@@ -1469,15 +1495,29 @@ def get_user_points():
             solve_score += 2
         else:
             solve_score += 3
-    
-    # 오늘 푼 고유 문제 수 계산 (당일 학습 현황용)
+
+    # 블록코딩(엔트리) 누적 포인트 합산
+    block_row = conn.execute(
+        'SELECT COALESCE(SUM(points), 0) AS block_score FROM entry_point_logs WHERE user_id = ?',
+        (actual_user_id,)
+    ).fetchone()
+    block_score = block_row['block_score'] if block_row else 0
+    combined_solve_score = solve_score + block_score
+
+    # 오늘 푼 고유 문제 수 계산 (당일 학습 현황용: 텍스트 코딩 + 블록코딩)
     today_row = conn.execute('''
         SELECT COUNT(DISTINCT problem_id) as cnt
         FROM submissions
         WHERE user_id = ? AND status IN ('AC', 'AC_LATE')
           AND date(submitted_at, 'localtime') = date('now', 'localtime')
     ''', (actual_user_id,)).fetchone()
-    today_solved_count = today_row['cnt'] if today_row else 0
+    today_block_row = conn.execute('''
+        SELECT COUNT(*) as cnt
+        FROM entry_point_logs
+        WHERE user_id = ?
+          AND earned_date = date('now', 'localtime')
+    ''', (actual_user_id,)).fetchone()
+    today_solved_count = (today_row['cnt'] if today_row else 0) + (today_block_row['cnt'] if today_block_row else 0)
     
     # 오늘 답안 열람 횟수 계산 (당일 학습 현황용)
     viewed_row = conn.execute('''
@@ -1491,9 +1531,11 @@ def get_user_points():
     conn.close()
     
     return jsonify({
-        "solve_score": solve_score,
+        "solve_score": combined_solve_score,
+        "text_solve_score": solve_score,
+        "block_score": block_score,
         "bonus_points": bonus,
-        "total_points": solve_score + bonus,
+        "total_points": combined_solve_score + bonus,
         "today_solved_count": today_solved_count,
         "today_viewed_count": today_viewed_count
     })
@@ -2959,8 +3001,39 @@ def auto_migrate_problem_answers():
     finally:
         conn.close()
 
+def auto_migrate_block_point_logs():
+    """블록코딩(엔트리) 포인트 이력 테이블(entry_point_logs)을 자동 생성합니다."""
+    conn = get_db_connection()
+    try:
+        conn.execute('''
+            CREATE TABLE IF NOT EXISTS entry_point_logs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                source_type TEXT NOT NULL,
+                target_id TEXT NOT NULL,
+                target_title TEXT DEFAULT '',
+                points INTEGER NOT NULL,
+                earned_date TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
+        conn.execute('''
+            CREATE INDEX IF NOT EXISTS idx_entry_point_logs_user_date
+            ON entry_point_logs (user_id, earned_date)
+        ''')
+        conn.execute('''
+            CREATE INDEX IF NOT EXISTS idx_entry_point_logs_lookup
+            ON entry_point_logs (user_id, source_type, target_id, earned_date)
+        ''')
+        conn.commit()
+    except Exception as e:
+        print(f"[마이그레이션 알림] entry_point_logs 확인 건너뜀: {e}")
+    finally:
+        conn.close()
+
 auto_migrate_bonus_points()
 auto_migrate_problem_answers()
+auto_migrate_block_point_logs()
 
 # ==========================================================================
 # 엔트리(EntryJS) 비주얼 프로그래밍 관련 라우터 및 API
@@ -3318,6 +3391,199 @@ def load_entry_material_practice():
     finally:
         conn.close()
 
+def _calc_entry_points(source_type, title=''):
+    """블록코딩 활동 유형 및 급수(제목 기준)에 따른 지급 포인트를 계산합니다."""
+    title_str = str(title or '')
+    if source_type == 'cos_practice':
+        if '1급' in title_str:
+            return 3
+        elif '2급' in title_str:
+            return 2
+        return 1
+    elif source_type == 'cos_exam':
+        if '1급' in title_str:
+            return 15
+        elif '2급' in title_str:
+            return 10
+        return 5
+    elif source_type in ('basic_step', 'creative_practice'):
+        return 1
+    return 0
+
+
+def _award_entry_points(conn, user_id, source_type, target_id, target_title=''):
+    """
+    블록코딩 포인트를 중복 규칙에 따라 지급합니다.
+    - cos_practice, cos_exam: 같은 문제/시험당 하루 1회 지급
+    - basic_step, creative_practice: 같은 문제당 최초 1회만 지급
+    """
+    if not user_id or not source_type or not target_id:
+        return {"awarded": False, "points": 0, "reason": "invalid"}
+
+    points = _calc_entry_points(source_type, target_title)
+    if points <= 0:
+        return {"awarded": False, "points": 0, "reason": "zero_points"}
+
+    today_row = conn.execute("SELECT date('now', 'localtime') AS today").fetchone()
+    today_str = today_row['today'] if today_row else ''
+    target_key = str(target_id).strip()
+
+    if source_type in ('cos_practice', 'cos_exam'):
+        dup = conn.execute(
+            """
+            SELECT id FROM entry_point_logs
+            WHERE user_id = ? AND source_type = ? AND target_id = ? AND earned_date = ?
+            LIMIT 1
+            """,
+            (user_id, source_type, target_key, today_str)
+        ).fetchone()
+        if dup:
+            return {"awarded": False, "points": 0, "reason": "already_today"}
+    else:
+        dup = conn.execute(
+            """
+            SELECT id FROM entry_point_logs
+            WHERE user_id = ? AND source_type = ? AND target_id = ?
+            LIMIT 1
+            """,
+            (user_id, source_type, target_key)
+        ).fetchone()
+        if dup:
+            return {"awarded": False, "points": 0, "reason": "already_once"}
+
+    conn.execute(
+        """
+        INSERT INTO entry_point_logs (user_id, source_type, target_id, target_title, points, earned_date)
+        VALUES (?, ?, ?, ?, ?, ?)
+        """,
+        (user_id, source_type, target_key, str(target_title or target_key)[:120], points, today_str)
+    )
+    return {"awarded": True, "points": points, "reason": "awarded"}
+
+
+@app.route("/api/entry/points/award", methods=["POST"])
+def award_entry_material_points():
+    """엔트리 기초 학습관(basic_step) 및 창의 실습(creative_practice) 완료 시 문제당 1회 포인트를 지급합니다."""
+    data = request.json or {}
+    source_type = (data.get('source_type') or '').strip()
+    target_id = (data.get('target_id') or '').strip()
+    target_title = (data.get('target_title') or target_id).strip()
+
+    if source_type not in ('basic_step', 'creative_practice') or not target_id:
+        return jsonify({"success": False, "message": "유효하지 않은 포인트 요청입니다."}), 400
+
+    conn = get_db_connection()
+    try:
+        user = _resolve_entry_account_user(conn, data.get('user_id'))
+        if not user:
+            return jsonify({"success": False, "need_login": True, "points_awarded": 0, "message": "로그인 후 포인트를 획득할 수 있습니다."}), 401
+
+        res = _award_entry_points(conn, user['id'], source_type, target_id, target_title)
+        conn.commit()
+        if res['awarded']:
+            msg = f"+{res['points']} 포인트 획득!"
+        elif res['reason'] == 'already_once':
+            msg = "이미 포인트를 획득한 미션입니다."
+        else:
+            msg = ""
+        return jsonify({
+            "success": True,
+            "awarded": res['awarded'],
+            "points_awarded": res['points'],
+            "reason": res['reason'],
+            "point_message": msg
+        })
+    except sqlite3.Error as e:
+        return jsonify({"success": False, "message": f"DB 오류: {e}"}), 500
+    finally:
+        conn.close()
+
+
+@app.route("/api/entry/points/summary", methods=["GET"])
+def get_entry_points_summary():
+    """블록코딩 학습관 우측 포인트 패널용 상세 포인트 요약을 반환합니다."""
+    conn = get_db_connection()
+    try:
+        user = _resolve_entry_account_user(conn, request.args.get('user_id'))
+        if not user:
+            return jsonify({"success": False, "need_login": True, "message": "로그인이 필요합니다."}), 401
+
+        uid = user['id']
+        user_row = conn.execute("SELECT id, nickname, bonus_points FROM users WHERE id = ?", (uid,)).fetchone()
+        bonus = (user_row['bonus_points'] or 0) if user_row else 0
+
+        # 텍스트 코딩 누적 점수
+        text_rows = conn.execute('''
+            SELECT p.difficulty, s.problem_id, strftime('%Y-%m-%d', s.submitted_at) as day
+            FROM submissions s
+            JOIN problems p ON s.problem_id = p.id
+            WHERE s.user_id = ? AND s.status = 'AC'
+            GROUP BY day, s.problem_id
+        ''', (uid,)).fetchall()
+        text_score = 0
+        for r in text_rows:
+            d = r['difficulty']
+            text_score += 1 if d <= 2 else (2 if d <= 4 else 3)
+
+        # 블록코딩 영역별 합계 및 횟수
+        breakdown = {
+            "cos_practice": {"points": 0, "count": 0},
+            "cos_exam": {"points": 0, "count": 0},
+            "basic_step": {"points": 0, "count": 0},
+            "creative_practice": {"points": 0, "count": 0},
+        }
+        cat_rows = conn.execute('''
+            SELECT source_type, COALESCE(SUM(points), 0) AS pts, COUNT(*) AS cnt
+            FROM entry_point_logs
+            WHERE user_id = ?
+            GROUP BY source_type
+        ''', (uid,)).fetchall()
+        block_total = 0
+        for r in cat_rows:
+            st = r['source_type']
+            pts = r['pts'] or 0
+            cnt = r['cnt'] or 0
+            block_total += pts
+            if st in breakdown:
+                breakdown[st] = {"points": pts, "count": cnt}
+
+        # 오늘 획득한 블록코딩 포인트 및 건수
+        today_row = conn.execute('''
+            SELECT COALESCE(SUM(points), 0) AS pts, COUNT(*) AS cnt
+            FROM entry_point_logs
+            WHERE user_id = ? AND earned_date = date('now', 'localtime')
+        ''', (uid,)).fetchone()
+        today_block_points = today_row['pts'] if today_row else 0
+        today_block_count = today_row['cnt'] if today_row else 0
+
+        # 최근 획득 내역 6건
+        recent_rows = conn.execute('''
+            SELECT source_type, target_id, target_title, points, earned_date, created_at
+            FROM entry_point_logs
+            WHERE user_id = ?
+            ORDER BY id DESC
+            LIMIT 6
+        ''', (uid,)).fetchall()
+        recent_logs = [dict(r) for r in recent_rows]
+
+        return jsonify({
+            "success": True,
+            "nickname": user_row['nickname'] if user_row else '',
+            "total_points": text_score + block_total + bonus,
+            "text_solve_score": text_score,
+            "block_total_points": block_total,
+            "bonus_points": bonus,
+            "today_block_points": today_block_points,
+            "today_block_count": today_block_count,
+            "breakdown": breakdown,
+            "recent_logs": recent_logs
+        })
+    except sqlite3.Error as e:
+        return jsonify({"success": False, "message": f"DB 오류: {e}"}), 500
+    finally:
+        conn.close()
+
+
 @app.route("/api/entry/practice/judge", methods=["POST"])
 def judge_entry_practice():
     """연습 문제 단일 건에 대해 즉시 자동 채점을 수행하고 결과를 반환합니다."""
@@ -3329,24 +3595,49 @@ def judge_entry_practice():
         return jsonify({"success": False, "message": "채점에 필요한 데이터가 부족합니다."}), 400
 
     conn = get_db_connection()
-    problem = conn.execute("SELECT initial_data, grading_rules FROM entry_problems WHERE id = ?", (problem_id,)).fetchone()
-    conn.close()
-
-    if not problem:
-        return jsonify({"success": False, "message": "해당 문제를 찾을 수 없습니다."}), 404
-
     try:
+        problem = conn.execute(
+            "SELECT title, initial_data, grading_rules FROM entry_problems WHERE id = ?",
+            (problem_id,)
+        ).fetchone()
+
+        if not problem:
+            return jsonify({"success": False, "message": "해당 문제를 찾을 수 없습니다."}), 404
+
         judge = EntryJudge(student_code, initial_data_str=problem['initial_data'])
         score, max_score, details = judge.judge_by_rules(problem['grading_rules'])
+        is_passed = (max_score > 0 and score == max_score)
+
+        points_awarded = 0
+        point_reason = ""
+        point_message = ""
+        if is_passed:
+            user = _resolve_entry_account_user(conn, data.get('user_id'))
+            if user:
+                res = _award_entry_points(conn, user['id'], 'cos_practice', str(problem_id), problem['title'])
+                conn.commit()
+                points_awarded = res['points']
+                point_reason = res['reason']
+                if res['awarded']:
+                    point_message = f"+{points_awarded} 포인트 획득!"
+                elif res['reason'] == 'already_today':
+                    point_message = "오늘 이미 포인트를 획득한 문제입니다."
+
         return jsonify({
             "success": True,
             "score": score,
             "max_score": max_score,
             "details": details,
-            "is_passed": (max_score > 0 and score == max_score)
+            "is_passed": is_passed,
+            "points_awarded": points_awarded,
+            "point_reason": point_reason,
+            "point_message": point_message
         })
     except Exception as e:
         return jsonify({"success": False, "message": f"채점 실행 중 에러 발생: {e}"}), 500
+    finally:
+        conn.close()
+
 
 @app.route("/api/entry/exam/submit", methods=["POST"])
 def submit_entry_exam():
@@ -3362,9 +3653,8 @@ def submit_entry_exam():
     conn = get_db_connection()
     try:
         # 1. 시험 배정 문제들의 채점 규칙 로드
-        exam = conn.execute('SELECT problem_ids FROM entry_exams WHERE id = ?', (exam_id,)).fetchone()
+        exam = conn.execute('SELECT title, problem_ids FROM entry_exams WHERE id = ?', (exam_id,)).fetchone()
         if not exam:
-            conn.close()
             return jsonify({"success": False, "message": "유효하지 않은 시험 ID입니다."}), 404
             
         prob_ids = [int(pid.strip()) for pid in exam['problem_ids'].split(',') if pid.strip()]
@@ -3405,13 +3695,31 @@ def submit_entry_exam():
             INSERT INTO entry_exam_submissions (user_id, exam_id, score, is_passed, answers_data)
             VALUES (?, ?, ?, ?, ?)
         ''', (user_id, exam_id, total_earned_score, is_passed, json.dumps(grading_details)))
+
+        # 5. 합격 시 하루 1회 모의고사 포인트 지급
+        points_awarded = 0
+        point_reason = ""
+        point_message = ""
+        if is_passed:
+            user = _resolve_entry_account_user(conn, user_id)
+            if user:
+                res = _award_entry_points(conn, user['id'], 'cos_exam', str(exam_id), exam['title'])
+                points_awarded = res['points']
+                point_reason = res['reason']
+                if res['awarded']:
+                    point_message = f"+{points_awarded} 포인트 획득!"
+                elif res['reason'] == 'already_today':
+                    point_message = "오늘 이미 포인트를 획득한 모의고사입니다."
         
         conn.commit()
         return jsonify({
             "success": True,
             "score": total_earned_score,
             "max_score": total_max_score,
-            "is_passed": is_passed
+            "is_passed": is_passed,
+            "points_awarded": points_awarded,
+            "point_reason": point_reason,
+            "point_message": point_message
         })
 
     except Exception as e:

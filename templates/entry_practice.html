@@ -379,6 +379,7 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     problem_id: problemId,
+                    user_id: localStorage.getItem('user_id') || undefined,
                     project_data: JSON.stringify(projectData)
                 })
             })
@@ -391,7 +392,13 @@
                 
                 if (data.is_passed) {
                     resultCard.style.borderLeftColor = '#2e7d32';
-                    scoreEl.innerHTML = '<span style="color: #2e7d32;">🎉 정답입니다! (' + data.score + ' / ' + data.max_score + '점)</span>';
+                    var ptBadge = '';
+                    if (data.points_awarded > 0) {
+                        ptBadge = '<div style="margin-top:6px; display:inline-block; padding:4px 10px; border-radius:999px; background:#fef3c7; color:#b45309; font-size:0.88rem; font-weight:700; border:1px solid #fcd34d;">⭐ ' + data.point_message + '</div>';
+                    } else if (data.point_message) {
+                        ptBadge = '<div style="margin-top:6px; font-size:0.84rem; color:#64748b; font-weight:600;">ℹ️ ' + data.point_message + '</div>';
+                    }
+                    scoreEl.innerHTML = '<span style="color: #2e7d32;">🎉 정답입니다! (' + data.score + ' / ' + data.max_score + '점)</span>' + ptBadge;
                 } else {
                     resultCard.style.borderLeftColor = '#e53935';
                     scoreEl.innerHTML = '<span style="color: #e53935;">❌ 오답입니다 (' + data.score + ' / ' + data.max_score + '점)</span>';
