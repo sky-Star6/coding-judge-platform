@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AICE Associate 시험 직전 1페이지 치트시트 - 코딩 저지 플랫폼</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 font-sans">
+  <!-- [풀 너비 GNB 헤더] -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
+    <div class="w-full px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="index.html" class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 hover:bg-emerald-700 transition-colors" title="AICE 홈으로">
+          <i data-lucide="file-code-2" class="w-5 h-5"></i>
+        </a>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-base sm:text-lg font-bold text-slate-900 truncate">AICE Associate 시험 직전 치트시트</span>
+            <span class="text-sm font-mono font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 whitespace-nowrap">1~14번 빈출 패턴</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 border border-slate-200 transition-colors">
+          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          <span>12단계 로드맵</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 space-y-8">
+    <section class="rounded-2xl bg-gradient-to-r from-slate-900 to-emerald-950 text-white p-6 sm:p-8 shadow-lg space-y-2">
+      <div class="text-sm font-mono font-bold text-emerald-300">EXAM DAY QUICK REFERENCE</div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold">AICE Associate 1~14번 필수 코드 1페이지 요약</h1>
+      <p class="text-base text-slate-300">실제 시험장에는 AI 자동완성이 없습니다. 아래 6개 블록을 눈으로 익히고 Colab에서 백지 코딩으로 2~3번 반복해 보세요.</p>
+    </section>
+
+    <!-- 1. 임포트 & 데이터 로드 -->
+    <section class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-lg font-bold text-slate-900">1. 필수 라이브러리 임포트 &amp; 데이터 확인 (1~3번 문항)</h2>
+        <button type="button" onclick="AICECore.copyCodeText(this, 'cs-1')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-semibold text-slate-700 transition-colors">
+          <i data-lucide="copy" class="w-4 h-4"></i><span>복사</span>
+        </button>
+      </div>
+      <pre id="cs-1" class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-sm leading-relaxed overflow-x-auto whitespace-pre-wrap">import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+df = pd.read_csv('data.csv')
+df.head()          # 상위 5행 확인
+df.shape           # (행, 열) 크기
+df.info()          # 컬럼 타입 및 결측치(Non-Null) 확인
+df.describe()      # 수치형 기초 통계량
+df.isnull().sum()  # 컬럼별 결측치 개수</pre>
+    </section>
+
+    <!-- 2. 시각화 -->
+    <section class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-lg font-bold text-slate-900">2. EDA 시각화 핵심 4종 (4~5번 문항)</h2>
+        <button type="button" onclick="AICECore.copyCodeText(this, 'cs-2')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-semibold text-slate-700 transition-colors">
+          <i data-lucide="copy" class="w-4 h-4"></i><span>복사</span>
+        </button>
+      </div>
+      <pre id="cs-2" class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-sm leading-relaxed overflow-x-auto whitespace-pre-wrap"># 1) 범주형 빈도 막대그래프
+sns.countplot(data=df, x='target')
+plt.show()
+
+# 2) 수치형 분포 (히스토그램)
+sns.histplot(data=df, x='age', bins=20, kde=True)
+plt.show()
+
+# 3) 이상치 확인 (박스플롯)
+sns.boxplot(data=df, x='target', y='monthly_fee')
+plt.show()
+
+# 4) 상관계수 히트맵
+sns.heatmap(df.corr(numeric_only=True), annot=True, fmt='.2f', cmap='Blues')
+plt.show()</pre>
+    </section>
+
+    <!-- 3. 전처리 -->
+    <section class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-lg font-bold text-slate-900">3. 결측치 · 인코딩 · 데이터 분할 · 스케일링 (6~9번 문항)</h2>
+        <button type="button" onclick="AICECore.copyCodeText(this, 'cs-3')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-semibold text-slate-700 transition-colors">
+          <i data-lucide="copy" class="w-4 h-4"></i><span>복사</span>
+        </button>
+      </div>
+      <pre id="cs-3" class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-sm leading-relaxed overflow-x-auto whitespace-pre-wrap"># 1) 결측치 처리
+df['col'] = df['col'].fillna(df['col'].median())   # 중앙값 대체
+df = df.dropna()                                   # 결측치 행 제거
+
+# 2) 원-핫 인코딩 (범주형 -> 숫자형)
+cat_cols = df.select_dtypes(include='object').columns
+df = pd.get_dummies(df, columns=cat_cols, drop_first=True)
+
+# 3) X, y 분리 및 훈련/검증 분할
+from sklearn.model_selection import train_test_split
+X = df.drop('target', axis=1)
+y = df['target']
+X_train, X_valid, y_train, y_valid = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y  # 회귀일 때는 stratify 제거!
+)
+
+# 4) 스케일링 (반드시 train에만 fit!)
+from sklearn.preprocessing import StandardScaler
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_valid = scaler.transform(X_valid)</pre>
+    </section>
+
+    <!-- 4. 머신러닝 -->
+    <section class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-lg font-bold text-slate-900">4. 머신러닝 모델링 &amp; 평가 (10~12번 문항)</h2>
+        <button type="button" onclick="AICECore.copyCodeText(this, 'cs-4')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-semibold text-slate-700 transition-colors">
+          <i data-lucide="copy" class="w-4 h-4"></i><span>복사</span>
+        </button>
+      </div>
+      <pre id="cs-4" class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-sm leading-relaxed overflow-x-auto whitespace-pre-wrap"># [분류 예시] RandomForestClassifier
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score, f1_score, confusion_matrix
+
+rf = RandomForestClassifier(n_estimators=100, random_state=42)
+rf.fit(X_train, y_train)
+y_pred = rf.predict(X_valid)
+
+print('Accuracy:', accuracy_score(y_valid, y_pred))
+print('F1:', f1_score(y_valid, y_pred))
+print(confusion_matrix(y_valid, y_pred))
+
+# [회귀 예시] RandomForestRegressor
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+
+rfr = RandomForestRegressor(n_estimators=100, random_state=42)
+rfr.fit(X_train, y_train)
+y_pred = rfr.predict(X_valid)
+
+print('MAE:', mean_absolute_error(y_valid, y_pred))
+print('RMSE:', np.sqrt(mean_squared_error(y_valid, y_pred)))
+print('R2:', r2_score(y_valid, y_pred))</pre>
+    </section>
+
+    <!-- 5. 딥러닝 -->
+    <section class="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-lg font-bold text-slate-900">5. 딥러닝 Keras 모델링 &amp; 학습 곡선 (13~14번 문항)</h2>
+        <button type="button" onclick="AICECore.copyCodeText(this, 'cs-5')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm font-semibold text-slate-700 transition-colors">
+          <i data-lucide="copy" class="w-4 h-4"></i><span>복사</span>
+        </button>
+      </div>
+      <pre id="cs-5" class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-sm leading-relaxed overflow-x-auto whitespace-pre-wrap">import tensorflow as tf
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense, Dropout
+from tensorflow.keras.callbacks import EarlyStopping, ModelCheckpoint
+
+model = Sequential([
+    Dense(64, activation='relu', input_shape=(X_train.shape[1],)),
+    Dropout(0.2),
+    Dense(32, activation='relu'),
+    Dense(1, activation='sigmoid')   # 이진 분류: sigmoid / 회귀: activation 생략
+])
+
+model.compile(
+    optimizer='adam',
+    loss='binary_crossentropy',      # 회귀: 'mse' / 다중분류(정수라벨): 'sparse_categorical_crossentropy'
+    metrics=['accuracy']             # 회귀: ['mae']
+)
+
+es = EarlyStopping(monitor='val_loss', patience=5, restore_best_weights=True)
+mc = ModelCheckpoint('best_model.keras', monitor='val_loss', save_best_only=True)
+
+history = model.fit(
+    X_train, y_train,
+    validation_data=(X_valid, y_valid),
+    epochs=50, batch_size=32, callbacks=[es, mc]
+)
+
+# 학습 곡선 시각화
+plt.plot(history.history['loss'], label='train_loss')
+plt.plot(history.history['val_loss'], label='val_loss')
+plt.legend()
+plt.show()</pre>
+    </section>
+
+    <div class="flex items-center justify-between pt-4">
+      <a href="index.html" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-sm font-bold text-slate-700 transition-colors">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        <span>12단계 로드맵으로</span>
+      </a>
+      <a href="step01.html" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-sm font-bold text-white transition-colors">
+        <span>STEP 01 실습하러 가기</span>
+        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </a>
+    </div>
+  </main>
+
+  <script src="js/aice-core.js"></script>
+  <script>
+    if (window.lucide) window.lucide.createIcons();
+  </script>
+</body>
+</html>

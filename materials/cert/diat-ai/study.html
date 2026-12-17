@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>(DIAT) 정보통신AI상식 교육자료 - 코딩 저지 플랫폼</title>
+  <meta name="description" content="디지털정보활용능력(DIAT) 정보통신AI상식 자격증 완벽 대비 4단원 핵심 이론 교육자료 및 자가 점검 체크리스트">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- [상단 풀 너비 고정 GNB 헤더] -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
+    <div class="w-full px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- 좌측 타이틀 -->
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="/materials.html" class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm shrink-0 hover:opacity-90 transition-opacity" title="학습자료실로 돌아가기">
+          <i data-lucide="book-open-check" class="w-5 h-5"></i>
+        </a>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight truncate">(DIAT) 정보통신AI상식</h1>
+            <span class="text-sm font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200 whitespace-nowrap">교육자료</span>
+          </div>
+          <p class="text-sm text-slate-500 hidden xl:block truncate">KAIT 디지털정보활용능력 · 4대 핵심 영역 완벽 정리</p>
+        </div>
+      </div>
+
+      <!-- 중앙 4단계 스텝 버튼 스위처 (데스크톱) -->
+      <nav aria-label="단원 전환" class="hidden lg:flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+        <button type="button" onclick="switchStage(1)" id="step-btn-1" class="step-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all whitespace-nowrap bg-indigo-600 text-white shadow-sm">
+          <span class="w-5 h-5 rounded-full flex items-center justify-center text-sm font-bold bg-white text-indigo-700">1</span>
+          <span>컴퓨터·네트워크</span>
+        </button>
+        <button type="button" onclick="switchStage(2)" id="step-btn-2" class="step-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all whitespace-nowrap text-slate-600 hover:bg-white hover:text-slate-900">
+          <span class="w-5 h-5 rounded-full flex items-center justify-center text-sm font-bold bg-slate-200 text-slate-700">2</span>
+          <span>AI 원리·학습</span>
+        </button>
+        <button type="button" onclick="switchStage(3)" id="step-btn-3" class="step-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all whitespace-nowrap text-slate-600 hover:bg-white hover:text-slate-900">
+          <span class="w-5 h-5 rounded-full flex items-center justify-center text-sm font-bold bg-slate-200 text-slate-700">3</span>
+          <span>생성형 AI·활용</span>
+        </button>
+        <button type="button" onclick="switchStage(4)" id="step-btn-4" class="step-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all whitespace-nowrap text-slate-600 hover:bg-white hover:text-slate-900">
+          <span class="w-5 h-5 rounded-full flex items-center justify-center text-sm font-bold bg-slate-200 text-slate-700">4</span>
+          <span>윤리·보안·점검</span>
+        </button>
+        <button type="button" onclick="switchStage('all')" id="step-btn-all" class="step-btn flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-sm font-semibold transition-all whitespace-nowrap text-slate-600 hover:bg-white hover:text-slate-900">
+          <i data-lucide="layers" class="w-4 h-4"></i>
+          <span>전체</span>
+        </button>
+      </nav>
+
+      <!-- 우측 빠른 이동 -->
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="exam.html" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition-colors whitespace-nowrap">
+          <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+          <span>시험 풀이</span>
+        </a>
+        <a href="/materials.html" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 transition-colors whitespace-nowrap">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>자료실</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- 모바일 전용 4단계 탭 바 -->
+    <div class="lg:hidden border-t border-slate-200 bg-slate-50 px-3 py-2 flex items-center gap-1.5 overflow-x-auto">
+      <button type="button" onclick="switchStage(1)" id="m-step-btn-1" class="m-step-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold whitespace-nowrap bg-indigo-600 text-white">
+        <span class="w-5 h-5 rounded-full flex items-center justify-center text-sm font-bold bg-white text-indigo-700">1</span>
+        <span>컴퓨터·네트워크</span>
+      </button>
+      <button type="button" onclick="switchStage(2)" id="m-step-btn-2" class="m-step-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold whitespace-nowrap bg-white text-slate-600 border border-slate-200">
+        <span class="w-5 h-5 rounded-full flex items-center justify-center text-sm font-bold bg-slate-200 text-slate-700">2</span>
+        <span>AI 원리·학습</span>
+      </button>
+      <button type="button" onclick="switchStage(3)" id="m-step-btn-3" class="m-step-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold whitespace-nowrap bg-white text-slate-600 border border-slate-200">
+        <span class="w-5 h-5 rounded-full flex items-center justify-center text-sm font-bold bg-slate-200 text-slate-700">3</span>
+        <span>생성형 AI</span>
+      </button>
+      <button type="button" onclick="switchStage(4)" id="m-step-btn-4" class="m-step-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold whitespace-nowrap bg-white text-slate-600 border border-slate-200">
+        <span class="w-5 h-5 rounded-full flex items-center justify-center text-sm font-bold bg-slate-200 text-slate-700">4</span>
+        <span>윤리·보안</span>
+      </button>
+      <button type="button" onclick="switchStage('all')" id="m-step-btn-all" class="m-step-btn flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-semibold whitespace-nowrap bg-white text-slate-600 border border-slate-200">
+        <span>전체</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- [단일 컨테이너 몰입형 워크스페이스] -->
+  <main class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 space-y-10">
+
+    <!-- 히어로 브리핑 카드 -->
+    <section class="rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 text-white shadow-xl border border-indigo-500/30 relative overflow-hidden">
+      <div class="relative z-10 space-y-5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 text-sm font-semibold">
+          <i data-lucide="award" class="w-4 h-4"></i>
+          <span>KAIT 디지털정보활용능력(DIAT) · 정보통신AI상식</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight leading-snug">
+          DIAT 정보통신AI상식 핵심 출제 영역을<br class="hidden sm:block" />
+          <span class="text-sky-300">4개 핵심 단원</span>으로 완벽하게 끝내기
+        </h2>
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+          컴퓨터와 네트워크 기초부터 인공지능의 학습 원리, 생성형 AI 프롬프트 작성, AI 에이전트, 디지털 윤리와 정보보안까지 시험에 꼭 나오는 개념만 알기 쉽게 정리했습니다.
+        </p>
+
+        <!-- 도전 목표 3열 카드 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 pt-2">
+          <div class="rounded-2xl bg-white/10 border border-white/15 p-4 space-y-1.5">
+            <div class="flex items-center gap-2 text-sky-300 font-bold text-base">
+              <i data-lucide="cpu" class="w-5 h-5 shrink-0"></i>
+              <span>탄탄한 ICT 기본기</span>
+            </div>
+            <p class="text-sm text-slate-200 leading-relaxed">입력·처리·저장·출력 구조, 순서도 기호, 이진수·인코딩, LAN·VPN 핵심 구분</p>
+          </div>
+          <div class="rounded-2xl bg-white/10 border border-white/15 p-4 space-y-1.5">
+            <div class="flex items-center gap-2 text-amber-300 font-bold text-base">
+              <i data-lucide="sparkles" class="w-5 h-5 shrink-0"></i>
+              <span>AI 원리 &amp; 실전 활용</span>
+            </div>
+            <p class="text-sm text-slate-200 leading-relaxed">지도·비지도·강화학습, 데이터 전처리, 프롬프트 5요소, 생성형 AI vs AI 에이전트</p>
+          </div>
+          <div class="rounded-2xl bg-white/10 border border-white/15 p-4 space-y-1.5">
+            <div class="flex items-center gap-2 text-emerald-300 font-bold text-base">
+              <i data-lucide="shield-check" class="w-5 h-5 shrink-0"></i>
+              <span>윤리·보안·저작권</span>
+            </div>
+            <p class="text-sm text-slate-200 leading-relaxed">AI 윤리 원칙, 스미싱 대응, 정보보안 3요소(CIA), 팩트체크와 저작권 기준</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 1: 1단원 컴퓨터 시스템·데이터·알고리즘·네트워크 -->
+    <!-- ===================================================================== -->
+    <section id="stage-1" class="stage-panel space-y-6">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center text-base shadow-sm">1</span>
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">1단원. 컴퓨터 시스템 · 디지털 데이터 · 알고리즘 · 네트워크</h3>
+            <p class="text-sm text-slate-500">하드웨어·소프트웨어, 데이터 표현, 알고리즘과 네트워크 기초</p>
+          </div>
+        </div>
+        <span class="text-sm font-semibold px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">출제 비중 약 25%</span>
+      </div>
+
+      <!-- 1-1. 컴퓨터 하드웨어 & 소프트웨어 -->
+      <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="hard-drive" class="w-5 h-5 text-indigo-600 shrink-0"></i>
+          <h4 class="text-base font-bold text-slate-900">1-1. 컴퓨터의 4단계 동작(입력 → 처리 → 저장 → 출력)과 소프트웨어</h4>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-1.5">
+            <span class="inline-block text-sm font-bold text-blue-700 bg-blue-100 px-2.5 py-0.5 rounded-md">입력 (Input)</span>
+            <p class="text-sm font-semibold text-slate-900">자료를 컴퓨터에 전달</p>
+            <p class="text-sm text-slate-600">키보드, 마우스, 마이크, 카메라, 스캐너</p>
+          </div>
+          <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-4 space-y-1.5">
+            <span class="inline-block text-sm font-bold text-indigo-700 bg-indigo-100 px-2.5 py-0.5 rounded-md">처리 (Process)</span>
+            <p class="text-sm font-semibold text-slate-900">계산과 장치 명령 제어</p>
+            <p class="text-sm text-slate-700 font-medium">CPU (중앙처리장치)</p>
+          </div>
+          <div class="rounded-xl bg-amber-50 border border-amber-200 p-4 space-y-1.5">
+            <span class="inline-block text-sm font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-md">저장 (Storage)</span>
+            <p class="text-sm font-semibold text-slate-900">임시 보관 vs 영구 보관</p>
+            <p class="text-sm text-slate-700">RAM(휘발성) / SSD·HDD(영구)</p>
+          </div>
+          <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-4 space-y-1.5">
+            <span class="inline-block text-sm font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-md">출력 (Output)</span>
+            <p class="text-sm font-semibold text-slate-900">결과를 사람에게 표시</p>
+            <p class="text-sm text-slate-600">모니터, 스피커, 프린터</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-rose-50 border border-rose-200 p-4 flex items-start gap-3">
+          <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5"></i>
+          <div class="space-y-1 text-sm text-rose-900">
+            <p class="font-bold">시험 단골 함정 주의!</p>
+            <p><strong>메모리(RAM)</strong>는 실행 중인 프로그램이 올라가는 작업대이며, <strong>전원을 끄면 내용이 사라집니다(휘발성)</strong>. 오래 보관하려면 반드시 <strong>SSD·HDD</strong> 같은 보조기억장치에 저장해야 합니다.</p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-800 border-y border-slate-200">
+                <th class="py-2.5 px-4 text-left font-bold">구분</th>
+                <th class="py-2.5 px-4 text-left font-bold">핵심 역할</th>
+                <th class="py-2.5 px-4 text-left font-bold">대표 예시</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr>
+                <td class="py-2.5 px-4 font-bold text-indigo-700 whitespace-nowrap">운영체제 (OS)</td>
+                <td class="py-2.5 px-4 text-slate-700">하드웨어 자원을 관리하고 앱이 실행될 기본 환경을 제공</td>
+                <td class="py-2.5 px-4 text-slate-700">Windows, macOS, Linux, Android, iOS</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-4 font-bold text-slate-800 whitespace-nowrap">응용 소프트웨어</td>
+                <td class="py-2.5 px-4 text-slate-700">운영체제 위에서 사용자가 원하는 특정 작업을 수행</td>
+                <td class="py-2.5 px-4 text-slate-700">한글, 웹 브라우저, 그림판, 게임, 엑셀</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- 1-2. 디지털 데이터 표현 -->
+      <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="binary" class="w-5 h-5 text-indigo-600 shrink-0"></i>
+          <h4 class="text-base font-bold text-slate-900">1-2. 아날로그 vs 디지털, 이진수와 문자 인코딩</h4>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+            <h5 class="text-base font-bold text-slate-900">아날로그 vs 디지털</h5>
+            <ul class="space-y-1.5 text-sm text-slate-700">
+              <li>• <strong>아날로그</strong>: 시간에 따라 <strong>연속적</strong>으로 변하는 값 (수은 온도계 눈금, 자연의 소리)</li>
+              <li>• <strong>디지털</strong>: 일정한 단계의 <strong>숫자(0과 1)</strong>로 표현 (디지털 온도계 23℃, 컴퓨터 파일)</li>
+              <li>• 아날로그 소리는 그대로 저장할 수 없고 <strong>디지털로 변환</strong>해야 컴퓨터가 저장·처리합니다.</li>
+            </ul>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+            <h5 class="text-base font-bold text-slate-900">데이터 단위 &amp; 변환 핵심</h5>
+            <ul class="space-y-1.5 text-sm text-slate-700">
+              <li>• <strong>비트(Bit)</strong>: 0 또는 1, 데이터의 <strong>가장 작은 단위</strong></li>
+              <li>• <strong>1바이트(Byte) = 8비트(Bit)</strong> (거꾸로 외우지 않도록 주의!)</li>
+              <li>• <strong>이진수</strong>: 오른쪽부터 자리값이 1, 2, 4, 8씩 2배 증가 (예: 이진수 <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-slate-200">101</code> = 4 + 0 + 1 = 십진수 5)</li>
+              <li>• <strong>문자 인코딩</strong>: 문자(ABC, 한글)를 컴퓨터가 처리할 수 있는 숫자로 변환하는 과정</li>
+              <li>• <strong>이미지</strong>: 여러 개의 <strong>픽셀(화소)</strong>로 나눈 뒤 각 픽셀의 색을 숫자로 저장</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- 1-3. 알고리즘·순서도·네트워크 -->
+      <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="git-branch" class="w-5 h-5 text-indigo-600 shrink-0"></i>
+          <h4 class="text-base font-bold text-slate-900">1-3. 알고리즘·순서도 기호와 네트워크 기초</h4>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2">
+            <div class="mx-auto w-20 h-9 rounded-full border-2 border-indigo-600 bg-indigo-50 flex items-center justify-center text-sm font-bold text-indigo-800">시작/끝</div>
+            <p class="text-sm font-bold text-slate-900">둥근 사각형</p>
+            <p class="text-sm text-slate-600">시작과 종료</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2">
+            <div class="mx-auto w-20 h-9 -skew-x-12 border-2 border-blue-600 bg-blue-50 flex items-center justify-center text-sm font-bold text-blue-800"><span class="skew-x-12">입출력</span></div>
+            <p class="text-sm font-bold text-slate-900">평행사변형</p>
+            <p class="text-sm text-slate-600">입력과 출력</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2">
+            <div class="mx-auto w-20 h-9 border-2 border-emerald-600 bg-emerald-50 flex items-center justify-center text-sm font-bold text-emerald-800">처리</div>
+            <p class="text-sm font-bold text-slate-900">직사각형</p>
+            <p class="text-sm text-slate-600">계산·연산 처리</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2">
+            <div class="mx-auto w-14 h-9 flex items-center justify-center">
+              <svg viewBox="0 0 80 44" class="w-16 h-9">
+                <polygon points="40,2 78,22 40,42 2,22" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+                <text x="40" y="27" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">판단</text>
+              </svg>
+            </div>
+            <p class="text-sm font-bold text-slate-900">마름모</p>
+            <p class="text-sm text-slate-600">조건 비교·분기</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-blue-50 border border-blue-200 p-4 space-y-2 text-sm text-slate-800">
+          <p class="font-bold text-blue-900">알고리즘 3대 제어 구조 &amp; 디버깅</p>
+          <p>• <strong>순차 구조</strong>(순서대로 실행) · <strong>조건 구조</strong>(판단 결과에 따라 분기) · <strong>반복 구조</strong>(조건까지 되풀이)</p>
+          <p>• <strong>경계값 디버깅</strong>: "30,000원 이상 무료"인데 30,000원에서 배송비가 나오면 <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-blue-200">&gt;=</code> 대신 <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-blue-200">&gt;</code>(초과)로 잘못 쓴 오류입니다.</p>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-800 border-y border-slate-200">
+                <th class="py-2.5 px-4 text-left font-bold">네트워크 용어</th>
+                <th class="py-2.5 px-4 text-left font-bold">핵심 개념과 시험 키워드</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr>
+                <td class="py-2.5 px-4 font-bold text-indigo-700 whitespace-nowrap">클라이언트 / 서버</td>
+                <td class="py-2.5 px-4 text-slate-700"><strong>클라이언트</strong>(웹 브라우저)가 자료를 <strong>요청</strong>하고, <strong>서버</strong>가 요청을 처리해 <strong>응답(결과 제공)</strong>합니다.</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-4 font-bold text-indigo-700 whitespace-nowrap">LAN (근거리 통신망)</td>
+                <td class="py-2.5 px-4 text-slate-700">학교·사무실 등 <strong>제한된 공간</strong>에서 <strong>스위치</strong>로 여러 컴퓨터·프린터를 연결한 내부망입니다.</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-4 font-bold text-indigo-700 whitespace-nowrap">Bluetooth vs Wi-Fi</td>
+                <td class="py-2.5 px-4 text-slate-700"><strong>Bluetooth</strong>: 스마트워치·이어폰 등 저전력 근거리 연결 / <strong>Wi-Fi</strong>: 무선공유기를 통한 고속 무선 인터넷</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-4 font-bold text-indigo-700 whitespace-nowrap">VPN (가상 사설망)</td>
+                <td class="py-2.5 px-4 text-slate-700">인터넷 위에 <strong>암호화된 가상의 보안 통로</strong>를 만들어 해외 접속 제한 해결 및 안전한 통신을 지원합니다.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- 1단원 미니 퀴즈 -->
+      <div class="bg-indigo-50/70 rounded-2xl border border-indigo-200 p-5 space-y-3" data-mini-quiz="1" data-answer="2">
+        <div class="flex items-center gap-2 text-indigo-900 font-bold text-base">
+          <i data-lucide="help-circle" class="w-5 h-5 text-indigo-600"></i>
+          <span>1단원 10초 확인 퀴즈</span>
+        </div>
+        <p class="text-sm font-semibold text-slate-800">Q. 실행 중인 프로그램이 올라가는 메모리(RAM)는 전원을 꺼도 데이터가 그대로 남아 있다?</p>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="checkMiniQuiz(1, 1)" class="mini-btn-1 px-4 py-2 rounded-xl bg-white border border-slate-300 text-sm font-bold text-slate-800 hover:border-indigo-500 transition-colors">O (맞다)</button>
+          <button type="button" onclick="checkMiniQuiz(1, 2)" class="mini-btn-1 px-4 py-2 rounded-xl bg-white border border-slate-300 text-sm font-bold text-slate-800 hover:border-indigo-500 transition-colors">X (틀리다)</button>
+        </div>
+        <p id="mini-feedback-1" class="hidden text-sm font-semibold rounded-xl p-3"></p>
+      </div>
+
+      <!-- 하단 네비게이션 -->
+      <div class="flex items-center justify-between pt-2">
+        <a href="/materials.html" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-bold text-slate-700 hover:bg-slate-100 transition-colors">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>학습자료실</span>
+        </a>
+        <button type="button" onclick="switchStage(2)" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition-colors">
+          <span>2단원: AI 원리·학습</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 2: 2단원 인공지능(AI)의 원리와 머신러닝·딥러닝 -->
+    <!-- ===================================================================== -->
+    <section id="stage-2" class="stage-panel hidden space-y-6">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center text-base shadow-sm">2</span>
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">2단원. 인공지능(AI)의 원리와 머신러닝 · 데이터 전처리</h3>
+            <p class="text-sm text-slate-500">인공지능의 개념, 머신러닝 3대 학습 방식과 데이터 전처리</p>
+          </div>
+        </div>
+        <span class="text-sm font-semibold px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">출제 비중 약 20%</span>
+      </div>
+
+      <!-- 2-1. AI의 개념과 발전 과정 -->
+      <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="brain" class="w-5 h-5 text-indigo-600 shrink-0"></i>
+          <h4 class="text-base font-bold text-slate-900">2-1. 일반 프로그램 vs AI, 약인공지능, 발전 3대 요인</h4>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+            <h5 class="text-base font-bold text-slate-900">일반 자동화 vs 인공지능(AI)</h5>
+            <ul class="space-y-1.5 text-sm text-slate-700">
+              <li>• <strong>일반 프로그램</strong>: 사람이 정한 규칙대로만 동작 (예: 키오스크 메뉴 클릭 시 정해진 화면 표시)</li>
+              <li>• <strong>인공지능(AI)</strong>: 데이터에서 스스로 <strong>패턴을 학습</strong>해 새로운 입력을 분류·예측 (얼굴 인식, 상품 추천, 음성 비서)</li>
+            </ul>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+            <h5 class="text-base font-bold text-slate-900">약인공지능(ANI) &amp; AI 발전 3대 요인</h5>
+            <ul class="space-y-1.5 text-sm text-slate-700">
+              <li>• <strong>약인공지능</strong>: 번역 AI, 바둑 AI처럼 <strong>정해진 특정 과업</strong>만 수행하는 현재의 AI</li>
+              <li>• <strong>최근 AI 급성장 3대 요인</strong>: ① 대규모 데이터 증가 ② 컴퓨팅 성능 향상 ③ 학습 기술(알고리즘) 발전</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 발전 단계 흐름도 -->
+        <div class="rounded-2xl bg-indigo-50/60 border border-indigo-200 p-4 space-y-3">
+          <p class="text-sm font-bold text-indigo-900">인공지능 기술 발전 4단계 (시험 빈출!)</p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+            <div class="bg-white rounded-xl border border-indigo-200 p-3">
+              <span class="text-sm font-bold text-slate-500">1단계</span>
+              <p class="text-sm font-extrabold text-slate-900 mt-0.5">규칙 기반 AI</p>
+              <p class="text-sm text-slate-600">IF ~ THEN 규칙</p>
+            </div>
+            <div class="bg-white rounded-xl border border-indigo-200 p-3">
+              <span class="text-sm font-bold text-slate-500">2단계</span>
+              <p class="text-sm font-extrabold text-slate-900 mt-0.5">머신러닝</p>
+              <p class="text-sm text-slate-600">데이터 패턴 학습</p>
+            </div>
+            <div class="bg-white rounded-xl border border-indigo-200 p-3">
+              <span class="text-sm font-bold text-slate-500">3단계</span>
+              <p class="text-sm font-extrabold text-slate-900 mt-0.5">딥러닝</p>
+              <p class="text-sm text-slate-600">인공신경망 심층학습</p>
+            </div>
+            <div class="bg-indigo-600 text-white rounded-xl p-3 shadow-sm">
+              <span class="text-sm font-bold text-indigo-200">4단계</span>
+              <p class="text-sm font-extrabold mt-0.5">생성형 AI</p>
+              <p class="text-sm text-indigo-100">새 콘텐츠 창작</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2-2. 3대 학습 방식 & 추론 & 전처리 -->
+      <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="database" class="w-5 h-5 text-indigo-600 shrink-0"></i>
+          <h4 class="text-base font-bold text-slate-900">2-2. 머신러닝 3대 학습 방식 · 추론(Inference) · 데이터 전처리</h4>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-xl bg-blue-50 border border-blue-200 p-4 space-y-1.5">
+            <span class="inline-block text-sm font-bold text-blue-800 bg-blue-100 px-2.5 py-0.5 rounded-md">지도학습</span>
+            <p class="text-sm font-bold text-slate-900">정답(라벨)이 있는 데이터로 학습</p>
+            <p class="text-sm text-slate-700">예: 정답이 표시된 동물 사진 분류, 스팸 메일 분류</p>
+          </div>
+          <div class="rounded-xl bg-violet-50 border border-violet-200 p-4 space-y-1.5">
+            <span class="inline-block text-sm font-bold text-violet-800 bg-violet-100 px-2.5 py-0.5 rounded-md">비지도학습</span>
+            <p class="text-sm font-bold text-slate-900">정답 없이 비슷한 특성끼리 묶기</p>
+            <p class="text-sm text-slate-700">예: 고객 집단 군집화, 비슷한 관심사 그룹 찾기</p>
+          </div>
+          <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-4 space-y-1.5">
+            <span class="inline-block text-sm font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-md">강화학습</span>
+            <p class="text-sm font-bold text-slate-900">행동과 보상(+1/-1)으로 반복 학습</p>
+            <p class="text-sm text-slate-700">예: 바둑·게임 전략 학습, 로봇 보행 제어</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-sm text-slate-800">
+          <p class="font-bold text-slate-900">학습(Learning) vs 추론(Inference)</p>
+          <p>사진 입력 → 학습된 AI 모델 → <strong class="text-indigo-700">추론(Inference)</strong> → 분석 결과</p>
+          <p class="text-slate-600">이미 학습이 끝난 AI 모델에 <strong>새로운 데이터</strong>를 넣어 분석·판단하는 단계가 바로 <strong>추론</strong>입니다.</p>
+        </div>
+
+        <div class="rounded-xl bg-amber-50 border border-amber-200 p-4 space-y-2 text-sm text-amber-950">
+          <p class="font-bold flex items-center gap-1.5">
+            <i data-lucide="filter" class="w-4 h-4 text-amber-700"></i>
+            <span>데이터 전처리 3대 체크포인트</span>
+          </p>
+          <ul class="space-y-1">
+            <li>• <strong>누락(결측치)</strong>: 값이 비어 있는 데이터 → 평균 등으로 채우거나 제외 처리</li>
+            <li>• <strong>중복 데이터</strong>: 똑같은 항목이 여러 번 들어간 데이터 → 중복 제거</li>
+            <li>• <strong>이상값(이상치)</strong>: 학생 키가 400cm처럼 정상 범위를 크게 벗어난 값 → 오류 확인 후 수정·제거</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- 2단원 미니 퀴즈 -->
+      <div class="bg-indigo-50/70 rounded-2xl border border-indigo-200 p-5 space-y-3" data-mini-quiz="2" data-answer="3">
+        <div class="flex items-center gap-2 text-indigo-900 font-bold text-base">
+          <i data-lucide="help-circle" class="w-5 h-5 text-indigo-600"></i>
+          <span>2단원 10초 확인 퀴즈</span>
+        </div>
+        <p class="text-sm font-semibold text-slate-800">Q. 게임에서 행동 결과에 따라 보상(+1, -1)을 받으며 최적의 전략을 스스로 익히는 학습 방식은?</p>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="checkMiniQuiz(2, 1)" class="mini-btn-2 px-4 py-2 rounded-xl bg-white border border-slate-300 text-sm font-bold text-slate-800 hover:border-indigo-500 transition-colors">① 지도학습</button>
+          <button type="button" onclick="checkMiniQuiz(2, 2)" class="mini-btn-2 px-4 py-2 rounded-xl bg-white border border-slate-300 text-sm font-bold text-slate-800 hover:border-indigo-500 transition-colors">② 비지도학습</button>
+          <button type="button" onclick="checkMiniQuiz(2, 3)" class="mini-btn-2 px-4 py-2 rounded-xl bg-white border border-slate-300 text-sm font-bold text-slate-800 hover:border-indigo-500 transition-colors">③ 강화학습</button>
+        </div>
+        <p id="mini-feedback-2" class="hidden text-sm font-semibold rounded-xl p-3"></p>
+      </div>
+
+      <!-- 하단 네비게이션 -->
+      <div class="flex items-center justify-between pt-2">
+        <button type="button" onclick="switchStage(1)" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-bold text-slate-700 hover:bg-slate-100 transition-colors">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>1단원: 컴퓨터·네트워크</span>
+        </button>
+        <button type="button" onclick="switchStage(3)" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition-colors">
+          <span>3단원: 생성형 AI·활용</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 3: 3단원 생성형 AI · 프롬프트 · AI 에이전트 활용 -->
+    <!-- ===================================================================== -->
+    <section id="stage-3" class="stage-panel hidden space-y-6">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center text-base shadow-sm">3</span>
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">3단원. 생성형 AI · 프롬프트 설계 · AI 에이전트와 산업 활용</h3>
+            <p class="text-sm text-slate-500">프롬프트 엔지니어링, 생성형 AI와 AI 에이전트 실전 활용</p>
+          </div>
+        </div>
+        <span class="text-sm font-semibold px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">출제 비중 약 25%</span>
+      </div>
+
+      <!-- 3-1. 프롬프트 5대 요소 & 환각 대응 -->
+      <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="message-square-code" class="w-5 h-5 text-indigo-600 shrink-0"></i>
+          <h4 class="text-base font-bold text-slate-900">3-1. 좋은 프롬프트 5대 요소와 환각(Hallucination) 검증</h4>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-center">
+            <p class="text-sm font-bold text-indigo-700">대상</p>
+            <p class="text-sm text-slate-600 mt-1">누가 읽을지 (어린이, 주민 등)</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-center">
+            <p class="text-sm font-bold text-indigo-700">목적</p>
+            <p class="text-sm text-slate-600 mt-1">왜 필요한지 (여행 계획, 홍보)</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-center">
+            <p class="text-sm font-bold text-indigo-700">작업</p>
+            <p class="text-sm text-slate-600 mt-1">무엇을 할지 (요약, 추천, 번역)</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-center">
+            <p class="text-sm font-bold text-indigo-700">조건</p>
+            <p class="text-sm text-slate-600 mt-1">분량·어조·필수 포함 내용</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-center">
+            <p class="text-sm font-bold text-indigo-700">결과 형식</p>
+            <p class="text-sm text-slate-600 mt-1">표, 3문장, 번호 목록 등</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-sm text-slate-700">
+          <p class="font-bold text-slate-900">책임 있는 생성형 AI 활용 3단계</p>
+          <p>① <strong>구체적 프롬프트 제시</strong>(목적·조건·형식) → ② <strong>사실과 출처 교차 검증</strong>(환각 현상 확인) → ③ <strong>사람이 직접 수정·보완 후 최종 활용</strong></p>
+          <p>• 후속 프롬프트도 "마음에 안 들어" 대신 "<strong>어린이도 이해할 수 있게 쉬운 낱말로 다시 써 줘</strong>"처럼 구체적으로 요청해야 합니다.</p>
+        </div>
+      </article>
+
+      <!-- 3-2. 생성형 AI vs AI 에이전트 & 실생활/산업 활용 -->
+      <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="bot" class="w-5 h-5 text-indigo-600 shrink-0"></i>
+          <h4 class="text-base font-bold text-slate-900">3-2. 생성형 AI vs AI 에이전트 &amp; 실생활·산업 분야 활용</h4>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-800 border-y border-slate-200">
+                <th class="py-2.5 px-4 text-left font-bold">구분</th>
+                <th class="py-2.5 px-4 text-left font-bold">동작 방식</th>
+                <th class="py-2.5 px-4 text-left font-bold">대표 사례</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr>
+                <td class="py-2.5 px-4 font-bold text-blue-700 whitespace-nowrap">생성형 AI</td>
+                <td class="py-2.5 px-4 text-slate-700">입력에 대해 새로운 텍스트·이미지·음악 등 <strong>콘텐츠를 생성</strong></td>
+                <td class="py-2.5 px-4 text-slate-700">회의록 요약 초안 작성, 홍보용 이미지 생성</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-4 font-bold text-indigo-700 whitespace-nowrap">AI 에이전트</td>
+                <td class="py-2.5 px-4 text-slate-700"><strong>목표만 제시</strong>하면 작업을 나누고 여러 도구를 <strong>연속 자율 실행</strong></td>
+                <td class="py-2.5 px-4 text-slate-700">일정 확인 → 항공권 검색 → 메일 초안 작성까지 순서대로 처리</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-1.5">
+            <p class="font-bold text-slate-900">일상 속 AI 기술 구분</p>
+            <p class="text-slate-700">• <strong>이미지 인식</strong>: 음식 사진 분석해 종류·칼로리 안내</p>
+            <p class="text-slate-700">• <strong>기계 번역</strong>: 외국어 표지판을 실시간 한국어 번역</p>
+            <p class="text-slate-700">• <strong>AI 음성비서</strong>: 말로 캘린더 일정 자동 등록</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-1.5">
+            <p class="font-bold text-slate-900">산업·스마트 도시 &amp; 미래 직업</p>
+            <p class="text-slate-700">• <strong>농업</strong>(토양·기상 재배 판단), <strong>의료</strong>(영상 진단 보조), <strong>제조</strong>(센서 이상 예측)</p>
+            <p class="text-slate-700">• <strong>스마트 도시</strong>: 시민 안전 + 개인정보 보호 + 인간의 관리·책임 필수</p>
+            <p class="text-slate-700">• <strong>미래 직업</strong>: 반복 업무 자동화 → 사람의 판단·소통·협업과 AI 활용 역량 중요</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3단원 미니 퀴즈 -->
+      <div class="bg-indigo-50/70 rounded-2xl border border-indigo-200 p-5 space-y-3" data-mini-quiz="3" data-answer="2">
+        <div class="flex items-center gap-2 text-indigo-900 font-bold text-base">
+          <i data-lucide="help-circle" class="w-5 h-5 text-indigo-600"></i>
+          <span>3단원 10초 확인 퀴즈</span>
+        </div>
+        <p class="text-sm font-semibold text-slate-800">Q. "출장 일정을 잡아줘"라는 목표만 제시하면 일정 확인 → 항공권 검색 → 메일 초안 작성까지 스스로 이어서 처리하는 AI는?</p>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="checkMiniQuiz(3, 1)" class="mini-btn-3 px-4 py-2 rounded-xl bg-white border border-slate-300 text-sm font-bold text-slate-800 hover:border-indigo-500 transition-colors">① 단순 번역기</button>
+          <button type="button" onclick="checkMiniQuiz(3, 2)" class="mini-btn-3 px-4 py-2 rounded-xl bg-white border border-slate-300 text-sm font-bold text-slate-800 hover:border-indigo-500 transition-colors">② AI 에이전트</button>
+          <button type="button" onclick="checkMiniQuiz(3, 3)" class="mini-btn-3 px-4 py-2 rounded-xl bg-white border border-slate-300 text-sm font-bold text-slate-800 hover:border-indigo-500 transition-colors">③ 데이터 저장장치</button>
+        </div>
+        <p id="mini-feedback-3" class="hidden text-sm font-semibold rounded-xl p-3"></p>
+      </div>
+
+      <!-- 하단 네비게이션 -->
+      <div class="flex items-center justify-between pt-2">
+        <button type="button" onclick="switchStage(2)" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-bold text-slate-700 hover:bg-slate-100 transition-colors">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>2단원: AI 원리·학습</span>
+        </button>
+        <button type="button" onclick="switchStage(4)" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition-colors">
+          <span>4단원: 윤리·보안·점검</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 4: 4단원 디지털 윤리·보안·저작권 + 용어 돋보기 + 자가 점검 -->
+    <!-- ===================================================================== -->
+    <section id="stage-4" class="stage-panel hidden space-y-6">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center text-base shadow-sm">4</span>
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">4단원. 디지털 시민의식 · AI 윤리 · 정보보안 · 저작권</h3>
+            <p class="text-sm text-slate-500">디지털 시민의식, AI 윤리 원칙, 정보보안과 저작권 (최다 출제 영역!)</p>
+          </div>
+        </div>
+        <span class="text-sm font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">출제 비중 약 30%</span>
+      </div>
+
+      <!-- 4-1. 디지털 시민의식 & AI 윤리 -->
+      <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="scale" class="w-5 h-5 text-indigo-600 shrink-0"></i>
+          <h4 class="text-base font-bold text-slate-900">4-1. 디지털 과의존 · 개인정보 보호 · AI 윤리 핵심 원칙</h4>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-1.5">
+            <h5 class="text-base font-bold text-slate-900">디지털 시민의식 &amp; 개인정보</h5>
+            <p class="text-slate-700">• <strong>디지털 발자국</strong>: 직접 쓴 댓글·사진뿐 아니라 <strong>검색·방문 기록까지 모두</strong> 포함됩니다.</p>
+            <p class="text-slate-700">• <strong>결합 식별 위험</strong>: 이름, 생일, 출근지 등 사소한 조각 정보도 합치면 개인을 식별할 수 있습니다.</p>
+            <p class="text-slate-700">• <strong>개인정보 보호 원칙</strong>: 목적에 필요한 <strong>최소한만 수집</strong>, 보관 기간 안내 후 <strong>삭제</strong>, AI 입력 전 민감정보 제거!</p>
+            <p class="text-slate-700">• <strong>초상권</strong>: 타인이 포함된 사진 게시·AI 변형 시 반드시 <strong>당사자 동의</strong> 필요!</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-1.5">
+            <h5 class="text-base font-bold text-slate-900">AI 윤리 4대 핵심 원칙</h5>
+            <p class="text-slate-700">• <strong>공정성</strong>: 특정 성별·집단에 편향되거나 불공정한 결과를 내지 않음 (채용 AI 등)</p>
+            <p class="text-slate-700">• <strong>투명성(설명가능성)</strong>: 대출 심사 거절 등 AI 판단의 <strong>주요 근거를 알기 쉽게 설명</strong></p>
+            <p class="text-slate-700">• <strong>프라이버시 보호</strong>: AI 학습·이용 과정에서 개인정보 노출 방지</p>
+            <p class="text-slate-700">• <strong>AI 생성물 표시</strong>: AI가 만든 이미지·글을 올릴 때는 <strong>AI 생성 콘텐츠임을 표시</strong></p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4-2. 정보보안 · 사이버 범죄 · 저작권 · 정보 검증 -->
+      <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="shield-alert" class="w-5 h-5 text-indigo-600 shrink-0"></i>
+          <h4 class="text-base font-bold text-slate-900">4-2. 정보보안 3요소 · 스미싱 대응 · 저작권과 팩트체크</h4>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+          <div class="rounded-xl bg-blue-50 border border-blue-200 p-4 space-y-1">
+            <p class="font-bold text-blue-900">기밀성 (Confidentiality)</p>
+            <p class="text-slate-700"><strong>허가받은 사람만</strong> 볼 수 있도록 접근 권한을 설정</p>
+          </div>
+          <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-4 space-y-1">
+            <p class="font-bold text-indigo-900">무결성 (Integrity)</p>
+            <p class="text-slate-700">데이터가 허가 없이 <strong>위·변조되지 않고</strong> 정확하게 유지</p>
+          </div>
+          <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-4 space-y-1">
+            <p class="font-bold text-emerald-900">가용성 (Availability)</p>
+            <p class="text-slate-700">허가된 사용자가 <strong>필요할 때 언제든</strong> 정상 이용 가능</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-sm text-slate-700">
+          <p>• <strong>스미싱(Smishing) 대응</strong>: 택배·과태료·가족 사칭 문자의 <strong>링크는 절대 누르지 말고</strong>, 공식 앱·홈페이지나 가족에게 직접 전화로 확인!</p>
+          <p>• <strong>안전한 비밀번호</strong>: 영문 + 숫자 + 특수문자 조합, 사이트마다 다르게 설정</p>
+          <p>• <strong>저작권</strong>: 인터넷 사진도 이용 조건 확인 필수(출처 표시 허용만 출처 기재 후 사용). 생성형 AI 결과물은 <strong>인간의 창작적 수정·편집</strong>이 결합될 때 저작권 인정 가능성 상승.</p>
+          <p>• <strong>정보 검증 3대 기준</strong>: AI 답변과 SNS 게시물은 <strong>최신성</strong>(작성 시점), <strong>신뢰성</strong>(공식 출처), <strong>완전성</strong>(빠진 관점 여부)을 반드시 확인!</p>
+        </div>
+      </article>
+
+      <!-- 🔍 주니어 개발자를 위한 전문 용어 돋보기 -->
+      <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="search" class="w-5 h-5 text-indigo-600 shrink-0"></i>
+          <h4 class="text-base font-bold text-slate-900">주니어 개발자를 위한 전문 용어 돋보기</h4>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+            <div>
+              <h5 class="text-base font-bold text-slate-900">환각 현상</h5>
+              <span class="text-sm font-mono text-slate-400 block">Hallucination</span>
+            </div>
+            <p class="text-sm text-slate-700"><strong>쉬운 비유:</strong> AI가 모르는 문제도 자신 있게 지어내는 '그럴듯한 거짓말'</p>
+            <p class="text-sm text-slate-600"><strong>공식 정의:</strong> 생성형 AI가 확률적으로 다음 단어를 이어 붙이는 과정에서 사실과 다르거나 존재하지 않는 정보를 만들어 내는 현상</p>
+          </div>
+
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+            <div>
+              <h5 class="text-base font-bold text-slate-900">AI 에이전트</h5>
+              <span class="text-sm font-mono text-slate-400 block">AI Agent</span>
+            </div>
+            <p class="text-sm text-slate-700"><strong>쉬운 비유:</strong> 목표만 말하면 계획 세우고 심부름까지 알아서 끝내는 '자율 비서'</p>
+            <p class="text-sm text-slate-600"><strong>공식 정의:</strong> 사용자의 목표를 달성하기 위해 스스로 작업을 분해하고 외부 도구·API를 연속적으로 호출해 실행하는 자율형 인공지능 시스템</p>
+          </div>
+
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+            <div>
+              <h5 class="text-base font-bold text-slate-900">가상 사설망</h5>
+              <span class="text-sm font-mono text-slate-400 block">VPN · Virtual Private Network</span>
+            </div>
+            <p class="text-sm text-slate-700"><strong>쉬운 비유:</strong> 공용 도로 위에 나만 지나가는 '암호화된 비밀 지하 터널'</p>
+            <p class="text-sm text-slate-600"><strong>공식 정의:</strong> 공중 인터넷망을 통해 데이터를 암호화하여 전송하고 사설 네트워크에 안전하게 접속할 수 있게 해주는 보안 통신 기술</p>
+          </div>
+
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+            <div>
+              <h5 class="text-base font-bold text-slate-900">스미싱</h5>
+              <span class="text-sm font-mono text-slate-400 block">Smishing · SMS + Phishing</span>
+            </div>
+            <p class="text-sm text-slate-700"><strong>쉬운 비유:</strong> 택배·과태료 문자로 속여 가짜 사이트로 낚는 '문자 낚시'</p>
+            <p class="text-sm text-slate-600"><strong>공식 정의:</strong> 문자메시지 내 악성 링크(URL) 클릭을 유도해 악성 앱을 설치하거나 개인·금융정보를 탈취하는 사이버 사기 수법</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- ✅ 8강 최신 표준 6개 자가 점검 체크리스트 -->
+      <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+        <div class="flex items-start justify-between gap-4 flex-wrap">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+              <i data-lucide="check-square" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">시험 전 최종 자가 점검 체크리스트</h3>
+              <p class="text-sm text-slate-500">6가지 핵심 포인트를 모두 체크하고 실전 시험 풀이에 도전해 보세요!</p>
+            </div>
+          </div>
+          <span id="checklist-counter" class="text-sm font-bold px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 whitespace-nowrap">0 / 6 완료 (0%)</span>
+        </div>
+
+        <!-- 카드 내부 실시간 그라데이션 게이지 바 -->
+        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+          <div id="checklist-progress-bar" class="h-full w-0 bg-gradient-to-r from-emerald-500 to-indigo-600 transition-all duration-300 rounded-full"></div>
+        </div>
+
+        <div class="space-y-2.5">
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:border-indigo-300 hover:bg-indigo-50/20 transition-colors">
+            <input type="checkbox" class="diat-check mt-1 w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" data-idx="0">
+            <span class="text-sm text-slate-800 font-medium leading-relaxed">CPU·RAM(휘발성)·SSD의 차이와 운영체제(OS) / 응용 소프트웨어의 역할을 구분할 수 있다.</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:border-indigo-300 hover:bg-indigo-50/20 transition-colors">
+            <input type="checkbox" class="diat-check mt-1 w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" data-idx="1">
+            <span class="text-sm text-slate-800 font-medium leading-relaxed">순서도 4대 기호(시작/끝, 입출력, 처리, 판단)와 LAN·Bluetooth·Wi-Fi·VPN의 차이를 안다.</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:border-indigo-300 hover:bg-indigo-50/20 transition-colors">
+            <input type="checkbox" class="diat-check mt-1 w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" data-idx="2">
+            <span class="text-sm text-slate-800 font-medium leading-relaxed">지도학습·비지도학습·강화학습의 차이 및 데이터 전처리(누락·중복·이상값)를 설명할 수 있다.</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:border-indigo-300 hover:bg-indigo-50/20 transition-colors">
+            <input type="checkbox" class="diat-check mt-1 w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" data-idx="3">
+            <span class="text-sm text-slate-800 font-medium leading-relaxed">프롬프트 5요소(대상·목적·작업·조건·형식)와 생성형 AI vs AI 에이전트의 차이를 구분할 수 있다.</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:border-indigo-300 hover:bg-indigo-50/20 transition-colors">
+            <input type="checkbox" class="diat-check mt-1 w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" data-idx="4">
+            <span class="text-sm text-slate-800 font-medium leading-relaxed">AI 윤리 원칙(공정성·투명성·프라이버시)과 개인정보 최소 수집·결합 식별 위험을 이해했다.</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:border-indigo-300 hover:bg-indigo-50/20 transition-colors">
+            <input type="checkbox" class="diat-check mt-1 w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" data-idx="5">
+            <span class="text-sm text-slate-800 font-medium leading-relaxed">정보보안 3요소(기밀성·무결성·가용성), 스미싱 대응법, 저작권·AI 답변 검증 기준을 숙지했다.</span>
+          </label>
+        </div>
+
+        <!-- 100% 완주 축하 및 시험 풀이 언락 다크 펄스 카드 -->
+        <div id="completion-card" class="hidden rounded-2xl p-6 bg-gradient-to-r from-emerald-900 via-slate-900 to-indigo-950 text-white border border-emerald-400/40 shadow-xl space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 animate-pulse">
+              <i data-lucide="trophy" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h4 class="text-base sm:text-lg font-extrabold text-emerald-300">교육자료 4단원 완주 완료!</h4>
+              <p class="text-sm text-slate-200">이제 실전 모의고사(A·B형 80문항) 풀이에 도전할 준비가 되었습니다.</p>
+            </div>
+          </div>
+          <a href="exam.html" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm sm:text-base transition-colors shadow-md">
+            <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+            <span>실전 시험 풀이 시작하기</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+      </article>
+
+      <!-- 하단 네비게이션 -->
+      <div class="flex items-center justify-between pt-2">
+        <button type="button" onclick="switchStage(3)" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-bold text-slate-700 hover:bg-slate-100 transition-colors">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>3단원: 생성형 AI·활용</span>
+        </button>
+        <a href="exam.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition-colors">
+          <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+          <span>실전 시험 풀이로 이동</span>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // 4단계 스위처 (1~4 또는 'all')
+    function switchStage(stage) {
+      const panels = [1, 2, 3, 4];
+      panels.forEach(function (num) {
+        const el = document.getElementById('stage-' + num);
+        if (!el) return;
+        if (stage === 'all' || stage === num) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+
+      const keys = [1, 2, 3, 4, 'all'];
+      keys.forEach(function (k) {
+        const btn = document.getElementById('step-btn-' + k);
+        const mBtn = document.getElementById('m-step-btn-' + k);
+        const isActive = stage === k;
+
+        if (btn) {
+          if (isActive) {
+            btn.className = 'step-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all whitespace-nowrap bg-indigo-600 text-white shadow-sm';
+            const badge = btn.querySelector('span.rounded-full');
+            if (badge) badge.className = 'w-5 h-5 rounded-full flex items-center justify-center text-sm font-bold bg-white text-indigo-700';
+          } else {
+            btn.className = 'step-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition-all whitespace-nowrap text-slate-600 hover:bg-white hover:text-slate-900';
+            const badge = btn.querySelector('span.rounded-full');
+            if (badge) badge.className = 'w-5 h-5 rounded-full flex items-center justify-center text-sm font-bold bg-slate-200 text-slate-700';
+          }
+        }
+
+        if (mBtn) {
+          if (isActive) {
+            mBtn.className = 'm-step-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold whitespace-nowrap bg-indigo-600 text-white';
+            const badge = mBtn.querySelector('span.rounded-full');
+            if (badge) badge.className = 'w-5 h-5 rounded-full flex items-center justify-center text-sm font-bold bg-white text-indigo-700';
+          } else {
+            mBtn.className = 'm-step-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold whitespace-nowrap bg-white text-slate-600 border border-slate-200';
+            const badge = mBtn.querySelector('span.rounded-full');
+            if (badge) badge.className = 'w-5 h-5 rounded-full flex items-center justify-center text-sm font-bold bg-slate-200 text-slate-700';
+          }
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 단원별 10초 미니 퀴즈
+    function checkMiniQuiz(quizNum, choice) {
+      const box = document.querySelector('[data-mini-quiz="' + quizNum + '"]');
+      const feedback = document.getElementById('mini-feedback-' + quizNum);
+      if (!box || !feedback) return;
+      const ans = parseInt(box.getAttribute('data-answer'), 10);
+      const explanations = {
+        1: '정답은 X입니다! RAM은 전원이 꺼지면 내용이 사라지는 휘발성 메모리입니다. 영구 보관은 SSD·HDD를 사용합니다.',
+        2: '정답은 ③ 강화학습입니다! 행동 결과에 대한 보상(+1/-1)을 통해 최적 전략을 스스로 학습합니다.',
+        3: '정답은 ② AI 에이전트입니다! 목표만 제시하면 작업을 분해해 여러 도구를 연속 자율 실행합니다.'
+      };
+      feedback.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'bg-rose-100', 'text-rose-900');
+      if (choice === ans) {
+        feedback.classList.add('bg-emerald-100', 'text-emerald-900');
+        feedback.textContent = '정답입니다! ' + explanations[quizNum];
+      } else {
+        feedback.classList.add('bg-rose-100', 'text-rose-900');
+        feedback.textContent = '다시 생각해 보세요! ' + explanations[quizNum];
+      }
+    }
+
+    // 6개 자가 점검 체크리스트 & 로컬스토리지 동기화
+    const STORAGE_KEY = 'diat_ai_study_checklist';
+    function updateChecklist() {
+      const checks = Array.from(document.querySelectorAll('.diat-check'));
+      const state = checks.map(function (c) { return c.checked; });
+      const done = state.filter(Boolean).length;
+      const total = checks.length;
+      const pct = Math.round((done / total) * 100);
+
+      const counter = document.getElementById('checklist-counter');
+      const bar = document.getElementById('checklist-progress-bar');
+      const card = document.getElementById('completion-card');
+
+      if (counter) counter.textContent = done + ' / ' + total + ' 완료 (' + pct + '%)';
+      if (bar) bar.style.width = pct + '%';
+      if (card) {
+        if (done === total) card.classList.remove('hidden');
+        else card.classList.add('hidden');
+      }
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.lucide) lucide.createIcons();
+
+      // URL 파라미터(?unit=2 등)로 특정 단원 바로 열기 지원
+      const params = new URLSearchParams(window.location.search);
+      const unitParam = params.get('unit');
+      if (unitParam && ['1', '2', '3', '4', 'all'].includes(unitParam)) {
+        switchStage(unitParam === 'all' ? 'all' : parseInt(unitParam, 10));
+      }
+
+      // 체크리스트 복원
+      const checks = Array.from(document.querySelectorAll('.diat-check'));
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        checks.forEach(function (c, i) {
+          if (saved[i]) c.checked = true;
+          c.addEventListener('change', updateChecklist);
+        });
+      } catch (e) {
+        checks.forEach(function (c) { c.addEventListener('change', updateChecklist); });
+      }
+      updateChecklist();
+    });
+  </script>
+</body>
+</html>

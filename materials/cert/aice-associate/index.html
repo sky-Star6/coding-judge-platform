@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AICE Associate 자격증 완벽 대비 (12단계 · Colab) - 코딩 저지 플랫폼</title>
+  <meta name="description" content="Google Colab 단일 환경으로 준비하는 AICE Associate 자격증 12단계 세분화 커리큘럼, 실전 모의고사 및 시험 직전 1페이지 치트시트.">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-emerald-100 selection:text-emerald-900">
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 z-50 px-4 py-2 bg-emerald-600 text-white font-bold rounded-lg shadow-lg">본문 바로가기</a>
+
+  <!-- [상단 풀 너비 고정 GNB 헤더] -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
+    <div class="w-full px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 via-teal-600 to-cyan-500 flex items-center justify-center text-white shadow-sm shrink-0">
+          <i data-lucide="award" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-base sm:text-lg font-bold text-slate-900 tracking-tight truncate">AICE Associate 자격증 과정</span>
+            <span class="text-sm font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 whitespace-nowrap">COLAB 12단계</span>
+          </div>
+          <p class="text-sm text-slate-500 hidden md:block truncate">Google Colab 단일 환경 · 14문항 실전 패턴 완벽 대비</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="cheatsheet.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors whitespace-nowrap">
+          <i data-lucide="file-code-2" class="w-4 h-4"></i>
+          <span>1페이지 치트시트</span>
+        </a>
+        <a href="/materials.html" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 transition-colors whitespace-nowrap">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>학습자료실</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- [메인 콘텐츠] -->
+  <main id="main-content" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+
+    <!-- 1. 히어로 배너 -->
+    <section class="rounded-3xl p-6 sm:p-10 bg-gradient-to-br from-slate-950 via-emerald-950 to-slate-900 text-white relative overflow-hidden border border-emerald-500/30 shadow-2xl">
+      <div class="absolute -top-24 -right-24 w-96 h-96 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+        <div class="max-w-3xl space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-sm font-semibold">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>2027 최신 시험 트렌드 반영 · 설치 없는 Google Colab 실습</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight leading-tight">
+            복잡한 설치 없이 Colab 하나로 끝내는<br class="hidden sm:block" />
+            <span class="text-emerald-300">AICE Associate 합격 로드맵</span>
+          </h1>
+          <p class="text-base text-slate-300 leading-relaxed">
+            작업환경 세팅부터 Pandas 전처리, 머신러닝(Scikit-learn·XGBoost), 딥러닝(Keras)까지 12단계로 세분화했습니다.
+            1회독을 마친 뒤에는 실전 모의고사 반복과 1페이지 치트시트로 90분 합격 감각을 완성하세요.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <a href="step01.html" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-base shadow-lg transition-colors">
+              <i data-lucide="play" class="w-5 h-5"></i>
+              <span>STEP 01부터 시작하기</span>
+            </a>
+            <a href="cheatsheet.html" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-base border border-white/20 transition-colors">
+              <i data-lucide="book-open" class="w-5 h-5"></i>
+              <span>시험 직전 치트시트 보기</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- 우측 전체 진도 카드 -->
+        <div class="lg:w-80 shrink-0 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-semibold text-emerald-200">나의 학습 진도</span>
+            <span id="hub-progress-badge" class="text-sm font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200">0 / 12 (0%)</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-slate-800/80 overflow-hidden">
+            <div id="hub-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+            <div class="rounded-xl bg-slate-900/60 p-2.5 border border-white/10">
+              <div class="text-sm text-slate-400">정규 단원</div>
+              <div class="text-base font-bold text-white">12 STEP</div>
+            </div>
+            <div class="rounded-xl bg-slate-900/60 p-2.5 border border-white/10">
+              <div class="text-sm text-slate-400">시험 형식</div>
+              <div class="text-base font-bold text-white">14문항</div>
+            </div>
+            <div class="rounded-xl bg-slate-900/60 p-2.5 border border-white/10">
+              <div class="text-sm text-slate-400">제한 시간</div>
+              <div class="text-base font-bold text-white">90분</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 3-트랙 전환 탭 -->
+    <section class="space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
+        <div class="inline-flex flex-wrap gap-2" role="tablist" aria-label="학습 트랙 선택">
+          <button type="button" id="tab-track1" onclick="switchTrack('track1')" class="track-tab inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 text-white shadow-sm transition-all">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+            <span>Track 1. 정규 12단계 (1회독)</span>
+          </button>
+          <button type="button" id="tab-track2" onclick="switchTrack('track2')" class="track-tab inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition-all">
+            <i data-lucide="timer" class="w-4 h-4"></i>
+            <span>Track 2. 실전 모의고사 (2회독 반복)</span>
+          </button>
+          <button type="button" id="tab-track3" onclick="switchTrack('track3')" class="track-tab inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition-all">
+            <i data-lucide="zap" class="w-4 h-4"></i>
+            <span>Track 3. 시험 직전 치트시트</span>
+          </button>
+        </div>
+        <a href="https://aice.study/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-emerald-700 transition-colors">
+          <i data-lucide="external-link" class="w-4 h-4"></i>
+          <span>KT AICE 공식 홈페이지</span>
+        </a>
+      </div>
+
+      <!-- [Track 1: 정규 12단계 커리큘럼] -->
+      <div id="panel-track1" class="space-y-8">
+        <!-- JS로 Part 1~4 자동 렌더링 -->
+      </div>
+
+      <!-- [Track 2: 실전 모의고사 반복 훈련] -->
+      <div id="panel-track2" class="hidden space-y-6">
+        <div class="rounded-2xl bg-amber-50 border border-amber-200 p-5 flex flex-col sm:flex-row sm:items-center gap-4">
+          <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+            <i data-lucide="flame" class="w-6 h-6"></i>
+          </div>
+          <div class="space-y-1">
+            <h2 class="text-base font-bold text-amber-950">2회독 합격 전략: 처음부터 다시 보지 말고, 모의고사로 역추적 복습하세요!</h2>
+            <p class="text-sm text-amber-900 leading-relaxed">
+              STEP 01~11을 한 바퀴 마쳤다면 아래 14문항 모의고사를 90분 타이머를 켜고 풀어보세요. 막히는 문항이 나오면 각 카드에 연결된 <strong>복습 STEP</strong>으로 바로 돌아가 약점만 집중 보완합니다.
+            </p>
+          </div>
+        </div>
+
+        <div id="mock-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- JS로 렌더링 -->
+        </div>
+      </div>
+
+      <!-- [Track 3: 시험 직전 치트시트 요약 카드] -->
+      <div id="panel-track3" class="hidden">
+        <div class="rounded-2xl bg-white border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="space-y-3 max-w-2xl">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-sm font-bold">
+              <i data-lucide="file-code-2" class="w-4 h-4"></i>
+              <span>1~14번 문항 빈출 코드 1페이지 압축</span>
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">AICE Associate 시험 직전 치트시트</h2>
+            <p class="text-base text-slate-600 leading-relaxed">
+              시험 전날 12개 단원을 전부 다시 볼 필요 없이, 라이브러리 임포트부터 전처리(결측치·원-핫 인코딩·스케일링), 머신러닝(RandomForest·XGBoost), 딥러닝(Keras Sequential·EarlyStopping)까지 필수 코드만 원클릭 복사 형태로 모아두었습니다.
+            </p>
+          </div>
+          <div class="shrink-0">
+            <a href="cheatsheet.html" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-md transition-colors">
+              <span>치트시트 전체 보기</span>
+              <i data-lucide="arrow-right" class="w-5 h-5"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 학습 흐름 안내 (Colab 연동 방법) -->
+    <section class="rounded-2xl bg-white border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+          <i data-lucide="workflow" class="w-5 h-5"></i>
+        </div>
+        <h2 class="text-lg font-bold text-slate-900">이 사이트와 Google Colab을 함께 쓰는 4단계 학습법</h2>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+          <div class="w-7 h-7 rounded-full bg-emerald-600 text-white font-bold text-sm flex items-center justify-center">1</div>
+          <h3 class="text-base font-bold text-slate-900">웹 교재 개념 확인</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">좌측 창에 이 사이트를 띄우고 단원별 핵심 개념과 시험 출제 포인트를 읽습니다.</p>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+          <div class="w-7 h-7 rounded-full bg-emerald-600 text-white font-bold text-sm flex items-center justify-center">2</div>
+          <h3 class="text-base font-bold text-slate-900">Colab 실습 열기</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">단원 상단의 Colab 버튼을 눌러 별도 프로그램 설치 없이 브라우저에서 실습을 엽니다.</p>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+          <div class="w-7 h-7 rounded-full bg-emerald-600 text-white font-bold text-sm flex items-center justify-center">3</div>
+          <h3 class="text-base font-bold text-slate-900">CSV 자동 로드 &amp; 코딩</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">실습 CSV는 URL로 자동 불러오므로 파일 업로드 없이 AI 자동완성을 끄고 직접 코딩합니다.</p>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2">
+          <div class="w-7 h-7 rounded-full bg-emerald-600 text-white font-bold text-sm flex items-center justify-center">4</div>
+          <h3 class="text-base font-bold text-slate-900">결과 확인 &amp; 체크완료</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">실행 결과값을 사이트 자가 채점 퀴즈에 입력하고, 체크리스트를 완료해 진도를 기록합니다.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 border-t border-slate-200 text-sm text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
+    <span>AICE Associate 자격증 완벽 대비 · Google Colab 12단계 교육과정</span>
+    <a href="/materials.html" class="font-semibold text-slate-600 hover:text-emerald-700">전체 학습자료실로 돌아가기</a>
+  </footer>
+
+  <script src="js/aice-core.js"></script>
+  <script>
+    function switchTrack(trackId) {
+      ['track1', 'track2', 'track3'].forEach(function (id) {
+        const panel = document.getElementById('panel-' + id);
+        const tab = document.getElementById('tab-' + id);
+        if (!panel || !tab) return;
+        if (id === trackId) {
+          panel.classList.remove('hidden');
+          tab.className =
+            'track-tab inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 text-white shadow-sm transition-all';
+        } else {
+          panel.classList.add('hidden');
+          tab.className =
+            'track-tab inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition-all';
+        }
+      });
+    }
+
+    function renderHub() {
+      const progress = AICECore.getOverallProgress();
+      const badge = document.getElementById('hub-progress-badge');
+      const bar = document.getElementById('hub-progress-bar');
+      if (badge) badge.textContent = progress.completed + ' / ' + progress.total + ' (' + progress.percent + '%)';
+      if (bar) bar.style.width = progress.percent + '%';
+
+      // Part 1~4 그룹핑 렌더링
+      const parts = [1, 2, 3, 4];
+      const track1El = document.getElementById('panel-track1');
+      let html = '';
+
+      parts.forEach(function (partNum) {
+        const items = AICECore.STEPS.filter(function (s) { return s.part === partNum; });
+        if (!items.length) return;
+        html += '<div class="space-y-4">';
+        html += '<div class="flex items-center gap-2.5">';
+        html += '<span class="px-3 py-1 rounded-lg bg-slate-900 text-white text-sm font-bold">PART ' + partNum + '</span>';
+        html += '<h2 class="text-lg font-bold text-slate-900">' + items[0].partName.replace(/^Part \d+\.\s*/, '') + '</h2>';
+        html += '</div>';
+        html += '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">';
+
+        items.forEach(function (step) {
+          const done = AICECore.isStepCompleted(step.id);
+          const numStr = 'STEP ' + String(step.num).padStart(2, '0');
+
+          if (step.ready) {
+            html +=
+              '<a href="' + step.file + '" class="group rounded-2xl bg-white border ' +
+              (done ? 'border-emerald-300 ring-1 ring-emerald-200' : 'border-slate-200 hover:border-emerald-400') +
+              ' p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4">' +
+              '<div class="space-y-3">' +
+              '<div class="flex items-center justify-between gap-2">' +
+              '<span class="text-sm font-mono font-bold px-2.5 py-0.5 rounded-full ' +
+              (done ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-50 text-indigo-700') +
+              '">' + numStr + '</span>' +
+              (done
+                ? '<span class="inline-flex items-center gap-1 text-sm font-bold text-emerald-600"><i data-lucide="check-circle-2" class="w-4 h-4"></i>학습 완료</span>'
+                : '<span class="inline-flex items-center gap-1 text-sm font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">오픈됨</span>') +
+              '</div>' +
+              '<h3 class="text-base font-bold text-slate-900 group-hover:text-emerald-700 transition-colors">' + step.title + '</h3>' +
+              '<p class="text-sm text-slate-600 leading-relaxed">' + step.desc + '</p>' +
+              '</div>' +
+              '<div class="pt-3 border-t border-slate-100 flex items-center justify-between text-sm font-bold text-emerald-700">' +
+              '<span>학습 시작하기</span>' +
+              '<i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>' +
+              '</div>' +
+              '</a>';
+          } else {
+            html +=
+              '<div class="rounded-2xl bg-slate-100/70 border border-slate-200/80 p-5 flex flex-col justify-between gap-4 opacity-80">' +
+              '<div class="space-y-3">' +
+              '<div class="flex items-center justify-between gap-2">' +
+              '<span class="text-sm font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-600">' + numStr + '</span>' +
+              '<span class="text-sm font-semibold text-slate-500">순차 공개 예정</span>' +
+              '</div>' +
+              '<h3 class="text-base font-bold text-slate-700">' + step.title + '</h3>' +
+              '<p class="text-sm text-slate-500 leading-relaxed">' + step.desc + '</p>' +
+              '</div>' +
+              '<div class="pt-3 border-t border-slate-200/70 flex items-center justify-between text-sm font-semibold text-slate-400">' +
+              '<span>교재 제작 중</span>' +
+              '<i data-lucide="lock" class="w-4 h-4"></i>' +
+              '</div>' +
+              '</div>';
+          }
+        });
+
+        html += '</div></div>';
+      });
+      track1El.innerHTML = html;
+
+      // Track 2 모의고사 카드 렌더링
+      const mockGrid = document.getElementById('mock-grid');
+      let mockHtml = '';
+      AICECore.MOCKS.forEach(function (m) {
+        const stepBadges = m.reviewSteps
+          .map(function (n) {
+            return '<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-sm font-mono font-semibold">STEP ' + String(n).padStart(2, '0') + '</span>';
+          })
+          .join(' ');
+        mockHtml +=
+          '<div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4">' +
+          '<div class="space-y-3">' +
+          '<div class="flex items-center justify-between gap-2">' +
+          '<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-sm font-bold">' + m.badge + '</span>' +
+          '<span class="text-sm font-semibold text-slate-500">' + m.time + '</span>' +
+          '</div>' +
+          '<h3 class="text-base font-bold text-slate-900">' + m.title + '</h3>' +
+          '<p class="text-sm text-slate-600 leading-relaxed">' + m.desc + '</p>' +
+          '<div class="pt-1 space-y-1.5">' +
+          '<div class="text-sm font-semibold text-slate-500">연계 역추적 복습 단원</div>' +
+          '<div class="flex flex-wrap gap-1.5">' + stepBadges + '</div>' +
+          '</div>' +
+          '</div>' +
+          '<div class="pt-3 border-t border-slate-100 flex items-center justify-between text-sm font-semibold text-slate-400">' +
+          '<span>STEP 11 이후 오픈 예정</span>' +
+          '<i data-lucide="clock" class="w-4 h-4"></i>' +
+          '</div>' +
+          '</div>';
+      });
+      mockGrid.innerHTML = mockHtml;
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    document.addEventListener('DOMContentLoaded', renderHub);
+  </script>
+</body>
+</html>

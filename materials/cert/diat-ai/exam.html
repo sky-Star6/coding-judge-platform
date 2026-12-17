@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>(DIAT) 정보통신AI상식 시험 풀이 - 코딩 저지 플랫폼</title>
+  <meta name="description" content="디지털정보활용능력(DIAT) 정보통신AI상식 샘플문제 A형·B형(총 80문항) 즉시 채점 연습 및 40분 실전 모의고사">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- [상단 풀 너비 고정 GNB 헤더] -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
+    <div class="w-full px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="/materials.html" class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 via-sky-600 to-indigo-600 flex items-center justify-center text-white shadow-sm shrink-0 hover:opacity-90 transition-opacity" title="학습자료실로 돌아가기">
+          <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+        </a>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight truncate">(DIAT) 정보통신AI상식</h1>
+            <span class="text-sm font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200 whitespace-nowrap">시험 풀이</span>
+          </div>
+          <p class="text-sm text-slate-500 hidden lg:block truncate">공식 샘플문제 A형·B형 총 80문항 · 즉시 해설 &amp; 실전 모의고사</p>
+        </div>
+      </div>
+
+      <!-- 회차 전환 (A형 / B형) -->
+      <div class="hidden md:flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+        <button type="button" onclick="selectSet('A')" id="btn-set-A" class="px-3.5 py-1.5 rounded-lg text-sm font-bold transition-all whitespace-nowrap bg-blue-600 text-white shadow-sm">
+          샘플문제 A형 (40문항)
+        </button>
+        <button type="button" onclick="selectSet('B')" id="btn-set-B" class="px-3.5 py-1.5 rounded-lg text-sm font-bold transition-all whitespace-nowrap text-slate-600 hover:bg-white hover:text-slate-900">
+          샘플문제 B형 (40문항)
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="study.html" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors whitespace-nowrap">
+          <i data-lucide="book-open-check" class="w-4 h-4"></i>
+          <span>교육자료</span>
+        </a>
+        <a href="/materials.html" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 transition-colors whitespace-nowrap">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>자료실</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- 모바일 회차 전환 바 -->
+    <div class="md:hidden border-t border-slate-200 bg-slate-50 px-3 py-2 flex items-center gap-2">
+      <button type="button" onclick="selectSet('A')" id="m-btn-set-A" class="flex-1 py-1.5 rounded-lg text-sm font-bold bg-blue-600 text-white">샘플 A형 (40)</button>
+      <button type="button" onclick="selectSet('B')" id="m-btn-set-B" class="flex-1 py-1.5 rounded-lg text-sm font-bold bg-white text-slate-700 border border-slate-200">샘플 B형 (40)</button>
+    </div>
+  </header>
+
+  <!-- [메인 워크스페이스] -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- 상단 컨트롤 바: 모드 선택 + 타이머 + 진행률 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-sm font-bold text-slate-700 mr-1">풀이 모드:</span>
+        <button type="button" onclick="setMode('practice')" id="btn-mode-practice" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-bold transition-all bg-indigo-600 text-white shadow-sm">
+          <i data-lucide="zap" class="w-4 h-4"></i>
+          <span>즉시 채점 연습</span>
+        </button>
+        <button type="button" onclick="setMode('mock')" id="btn-mode-mock" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-bold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200">
+          <i data-lucide="timer" class="w-4 h-4"></i>
+          <span>실전 모의고사 (40분)</span>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- 타이머 표시 (모의고사 모드) -->
+        <div id="timer-box" class="hidden inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-mono text-sm font-bold">
+          <i data-lucide="clock" class="w-4 h-4 text-amber-600"></i>
+          <span id="timer-display">40:00</span>
+        </div>
+
+        <!-- 진행 카운터 -->
+        <span id="progress-badge" class="text-sm font-bold px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap">
+          0 / 40 풀이 완료
+        </span>
+
+        <!-- 채점/제출 버튼 -->
+        <button type="button" onclick="submitExam()" id="btn-submit-exam" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition-colors whitespace-nowrap">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          <span>결과 분석 보기</span>
+        </button>
+
+        <!-- 초기화 -->
+        <button type="button" onclick="resetCurrentSet()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 text-sm font-semibold transition-colors whitespace-nowrap" title="현재 회차 풀이 초기화">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          <span>초기화</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- [결과 요약 & 단원별 취약 분석 패널 (제출 시 표시)] -->
+    <section id="result-panel" class="hidden bg-white rounded-3xl border-2 border-indigo-200 shadow-lg p-6 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5">
+        <div class="flex items-center gap-4">
+          <div id="result-icon-box" class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+            <i data-lucide="trophy" class="w-7 h-7"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 id="result-title" class="text-xl sm:text-2xl font-extrabold text-slate-900">샘플문제 A형 채점 결과</h2>
+              <span id="result-pass-badge" class="text-sm font-bold px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">합격권</span>
+            </div>
+            <p id="result-subtitle" class="text-sm text-slate-600 mt-1">총 40문항 중 0문항 정답 · 오답 문항은 아래 필터로 모아 복습할 수 있습니다.</p>
+          </div>
+        </div>
+        <div class="text-right">
+          <p class="text-sm font-semibold text-slate-500">환산 점수 (문항당 2.5점)</p>
+          <p id="result-score" class="text-3xl sm:text-4xl font-extrabold text-indigo-700 font-mono">0점</p>
+        </div>
+      </div>
+
+      <!-- 4대 단원별 정답률 -->
+      <div class="space-y-3">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="bar-chart-3" class="w-5 h-5 text-indigo-600"></i>
+          <span>단원별 정답률 분석</span>
+        </h3>
+        <div id="unit-breakdown" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="toggleWrongOnly()" id="btn-wrong-filter" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition-colors">
+            <i data-lucide="filter" class="w-4 h-4"></i>
+            <span>오답 문항만 모아보기</span>
+          </button>
+          <button type="button" onclick="closeResultPanel()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold transition-colors">
+            <span>결과 창 접기</span>
+          </button>
+        </div>
+        <button type="button" onclick="resetCurrentSet()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition-colors">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          <span>다시 풀기</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- [2열 시험지 + OMR 네비게이션] -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- 좌측: 현재 문항 카드 (8컬럼) -->
+      <section class="lg:col-span-8 bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-8 space-y-6">
+        <!-- 문항 상단 메타 -->
+        <div class="flex items-center justify-between flex-wrap gap-2 pb-4 border-b border-slate-200">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span id="q-number-badge" class="px-3.5 py-1 rounded-full bg-blue-600 text-white font-extrabold text-sm font-mono">Q 01 / 40</span>
+            <span id="q-unit-badge" class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200 font-bold text-sm">1단원 · 컴퓨터·네트워크</span>
+          </div>
+          <span id="q-status-badge" class="text-sm font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600">미풀이</span>
+        </div>
+
+        <!-- 공통 지문 배너 (예: B형 17~18번) -->
+        <div id="q-shared-header" class="hidden rounded-xl bg-indigo-50 border border-indigo-200 px-4 py-2.5 text-sm font-bold text-indigo-900"></div>
+
+        <!-- 문제 텍스트 -->
+        <h2 id="q-text" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed"></h2>
+
+        <!-- 시험지 그림 (단일 이미지) -->
+        <div id="q-image-wrap" class="hidden space-y-2">
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3 flex justify-center">
+            <img id="q-image" src="" alt="문제 참고 그림" onclick="openLightbox(this.src)" class="max-h-[420px] w-auto object-contain rounded-xl cursor-zoom-in hover:opacity-95 transition-opacity" />
+          </div>
+          <p class="text-sm text-slate-500 text-center">그림을 클릭하면 크게 확대해서 볼 수 있습니다.</p>
+        </div>
+
+        <!-- 시험지 비교 그림 (2개 나란히, 예: B형 23번) -->
+        <div id="q-images-wrap" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+
+        <!-- 지문/보기 박스 -->
+        <div id="q-box" class="hidden rounded-2xl bg-slate-50 border border-slate-300 p-4 sm:p-5 text-sm sm:text-base text-slate-800 leading-relaxed whitespace-pre-line"></div>
+
+        <!-- 표 -->
+        <div id="q-table-wrap" class="hidden overflow-x-auto rounded-2xl border border-slate-200"></div>
+
+        <!-- 4지선다 선택지 -->
+        <div id="q-choices" class="space-y-3 pt-1"></div>
+
+        <!-- 정답 및 해설 박스 -->
+        <div id="q-explanation-box" class="hidden rounded-2xl p-5 space-y-2 border">
+          <div class="flex items-center gap-2 font-extrabold text-base" id="q-explanation-title"></div>
+          <p id="q-explanation-text" class="text-sm sm:text-base leading-relaxed"></p>
+        </div>
+
+        <!-- 하단 이전/다음 문항 네비게이션 -->
+        <div class="flex items-center justify-between gap-3 pt-4 border-t border-slate-200">
+          <button type="button" onclick="moveQuestion(-1)" id="btn-prev" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            <span>이전 문제</span>
+          </button>
+
+          <span class="hidden sm:inline text-sm text-slate-400 font-medium">키보드 1~4 답 선택 · ← / → 이동</span>
+
+          <button type="button" onclick="moveQuestion(1)" id="btn-next" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+            <span>다음 문제</span>
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </section>
+
+      <!-- 우측: OMR 답안지 & 문항 그리드 (4컬럼) -->
+      <aside class="lg:col-span-4 bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-5 lg:sticky lg:top-20">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="layout-grid" class="w-5 h-5 text-blue-600"></i>
+            <span id="omr-title">OMR 답안지 (A형)</span>
+          </h3>
+          <span id="omr-filter-badge" class="hidden text-sm font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">오답 필터 중</span>
+        </div>
+
+        <!-- 범례 -->
+        <div class="flex flex-wrap items-center gap-3 text-sm text-slate-600">
+          <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-slate-100 border border-slate-300"></span>미풀이</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-blue-100 border border-blue-400"></span>선택됨</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-emerald-500"></span>정답</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-rose-500"></span>오답</span>
+        </div>
+
+        <!-- 1~40번 버튼 그리드 -->
+        <div id="omr-grid" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2"></div>
+
+        <!-- 단원별 빠른 점프 -->
+        <div class="pt-3 border-t border-slate-200 space-y-2">
+          <p class="text-sm font-bold text-slate-700">개념이 헷갈린다면?</p>
+          <a href="study.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-sm font-bold transition-colors">
+            <i data-lucide="book-open-check" class="w-4 h-4"></i>
+            <span>4단원 교육자료 복습하기</span>
+          </a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- 이미지 확대 모달 (Lightbox) -->
+  <div id="lightbox-modal" onclick="closeLightbox()" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm p-4 flex items-center justify-center cursor-zoom-out">
+    <div class="relative max-w-5xl max-h-[90vh] flex flex-col items-center gap-3">
+      <img id="lightbox-img" src="" alt="확대 이미지" class="max-w-full max-h-[82vh] rounded-2xl bg-white p-2 shadow-2xl object-contain" />
+      <button type="button" onclick="closeLightbox()" class="px-5 py-2 rounded-xl bg-white text-slate-900 font-bold text-sm shadow-lg hover:bg-slate-100">닫기 (ESC)</button>
+    </div>
+  </div>
+
+  <!-- 문제 데이터 로드 -->
+  <script src="data/questions-a.js"></script>
+  <script src="data/questions-b.js"></script>
+
+  <script>
+    const UNIT_META = {
+      1: { name: '1단원 · 컴퓨터·네트워크', color: 'bg-blue-50 text-blue-800 border-blue-200' },
+      2: { name: '2단원 · AI 원리·학습', color: 'bg-violet-50 text-violet-800 border-violet-200' },
+      3: { name: '3단원 · 생성형 AI·활용', color: 'bg-indigo-50 text-indigo-800 border-indigo-200' },
+      4: { name: '4단원 · 윤리·보안·저작권', color: 'bg-emerald-50 text-emerald-800 border-emerald-200' }
+    };
+
+    const CIRCLED = ['①', '②', '③', '④'];
+
+    let currentSet = 'A';
+    let currentMode = 'practice'; // 'practice' | 'mock'
+    let currentIndex = 0; // 0 ~ 39
+    let wrongOnly = false;
+    let state = {
+      A: { answers: {}, submitted: false },
+      B: { answers: {}, submitted: false }
+    };
+    let timerSeconds = 40 * 60;
+    let timerHandle = null;
+
+    function getQuestions() {
+      return currentSet === 'A' ? (window.DIAT_QUESTIONS_A || []) : (window.DIAT_QUESTIONS_B || []);
+    }
+
+    function getSetState() {
+      return state[currentSet];
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('diat_ai_exam_state_v1', JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem('diat_ai_exam_state_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.A && parsed.B) state = parsed;
+        }
+      } catch (e) {}
+    }
+
+    function selectSet(setKey) {
+      currentSet = setKey;
+      currentIndex = 0;
+      wrongOnly = false;
+
+      ['A', 'B'].forEach(function (k) {
+        const btn = document.getElementById('btn-set-' + k);
+        const mBtn = document.getElementById('m-btn-set-' + k);
+        const active = k === setKey;
+        if (btn) {
+          btn.className = active
+            ? 'px-3.5 py-1.5 rounded-lg text-sm font-bold transition-all whitespace-nowrap bg-blue-600 text-white shadow-sm'
+            : 'px-3.5 py-1.5 rounded-lg text-sm font-bold transition-all whitespace-nowrap text-slate-600 hover:bg-white hover:text-slate-900';
+        }
+        if (mBtn) {
+          mBtn.className = active
+            ? 'flex-1 py-1.5 rounded-lg text-sm font-bold bg-blue-600 text-white'
+            : 'flex-1 py-1.5 rounded-lg text-sm font-bold bg-white text-slate-700 border border-slate-200';
+        }
+      });
+
+      const omrTitle = document.getElementById('omr-title');
+      if (omrTitle) omrTitle.textContent = 'OMR 답안지 (' + setKey + '형)';
+
+      const resultPanel = document.getElementById('result-panel');
+      if (resultPanel) resultPanel.classList.add('hidden');
+
+      renderAll();
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      const pBtn = document.getElementById('btn-mode-practice');
+      const mBtn = document.getElementById('btn-mode-mock');
+      const timerBox = document.getElementById('timer-box');
+      const submitBtn = document.getElementById('btn-submit-exam');
+
+      if (mode === 'practice') {
+        pBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-bold transition-all bg-indigo-600 text-white shadow-sm';
+        mBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-bold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200';
+        timerBox.classList.add('hidden');
+        submitBtn.innerHTML = '<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>결과 분석 보기</span>';
+        stopTimer();
+      } else {
+        mBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-bold transition-all bg-indigo-600 text-white shadow-sm';
+        pBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-bold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200';
+        timerBox.classList.remove('hidden');
+        submitBtn.innerHTML = '<i data-lucide="send" class="w-4 h-4"></i><span>답안 제출·채점</span>';
+        startTimer();
+      }
+      if (window.lucide) lucide.createIcons();
+      renderAll();
+    }
+
+    function startTimer() {
+      stopTimer();
+      timerSeconds = 40 * 60;
+      updateTimerDisplay();
+      timerHandle = setInterval(function () {
+        if (timerSeconds <= 0) {
+          stopTimer();
+          submitExam();
+          return;
+        }
+        timerSeconds--;
+        updateTimerDisplay();
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerHandle) {
+        clearInterval(timerHandle);
+        timerHandle = null;
+      }
+    }
+
+    function updateTimerDisplay() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const s = String(timerSeconds % 60).padStart(2, '0');
+      const el = document.getElementById('timer-display');
+      if (el) el.textContent = m + ':' + s;
+    }
+
+    function shouldReveal(qId) {
+      const s = getSetState();
+      if (s.submitted) return true;
+      if (currentMode === 'practice' && s.answers[qId]) return true;
+      return false;
+    }
+
+    function selectChoice(choiceNum) {
+      const qs = getQuestions();
+      const q = qs[currentIndex];
+      if (!q) return;
+      const s = getSetState();
+      if (currentMode === 'mock' && s.submitted) return;
+      s.answers[q.id] = choiceNum;
+      saveState();
+      renderAll();
+    }
+
+    function getFilteredIndices() {
+      const qs = getQuestions();
+      const s = getSetState();
+      if (!wrongOnly) return qs.map(function (_, i) { return i; });
+      return qs.reduce(function (acc, q, i) {
+        if (s.answers[q.id] !== q.answer) acc.push(i);
+        return acc;
+      }, []);
+    }
+
+    function moveQuestion(delta) {
+      const list = getFilteredIndices();
+      if (!list.length) return;
+      const pos = list.indexOf(currentIndex);
+      if (pos === -1) {
+        currentIndex = list[0];
+      } else {
+        const nextPos = pos + delta;
+        if (nextPos >= 0 && nextPos < list.length) {
+          currentIndex = list[nextPos];
+        }
+      }
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function jumpTo(idx) {
+      currentIndex = idx;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function submitExam() {
+      const s = getSetState();
+      s.submitted = true;
+      stopTimer();
+      saveState();
+
+      const qs = getQuestions();
+      let correct = 0;
+      const unitStats = {
+        1: { total: 0, correct: 0 },
+        2: { total: 0, correct: 0 },
+        3: { total: 0, correct: 0 },
+        4: { total: 0, correct: 0 }
+      };
+
+      qs.forEach(function (q) {
+        unitStats[q.unit].total++;
+        if (s.answers[q.id] === q.answer) {
+          correct++;
+          unitStats[q.unit].correct++;
+        }
+      });
+
+      const score = +(correct * 2.5).toFixed(1);
+      const passed = score >= 70;
+
+      document.getElementById('result-title').textContent = '샘플문제 ' + currentSet + '형 채점 결과';
+      document.getElementById('result-score').textContent = score + '점';
+      document.getElementById('result-subtitle').textContent =
+        '총 ' + qs.length + '문항 중 ' + correct + '문항 정답 (' + (qs.length - correct) + '문항 오답·미풀이)';
+
+      const passBadge = document.getElementById('result-pass-badge');
+      const iconBox = document.getElementById('result-icon-box');
+      if (passed) {
+        passBadge.textContent = '합격 기준 충족 (70점 이상)';
+        passBadge.className = 'text-sm font-bold px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+        iconBox.className = 'w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0';
+      } else {
+        passBadge.textContent = '복습 권장 (목표 70점 이상)';
+        passBadge.className = 'text-sm font-bold px-3 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200';
+        iconBox.className = 'w-14 h-14 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0';
+      }
+
+      const breakdown = document.getElementById('unit-breakdown');
+      breakdown.innerHTML = [1, 2, 3, 4].map(function (u) {
+        const st = unitStats[u];
+        const pct = st.total ? Math.round((st.correct / st.total) * 100) : 0;
+        const barColor = pct >= 80 ? 'bg-emerald-500' : (pct >= 60 ? 'bg-blue-500' : 'bg-rose-500');
+        return (
+          '<div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<span class="text-sm font-bold text-slate-900">' + UNIT_META[u].name + '</span>' +
+              '<span class="text-sm font-mono font-bold text-slate-700">' + st.correct + ' / ' + st.total + ' (' + pct + '%)</span>' +
+            '</div>' +
+            '<div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">' +
+              '<div class="h-full ' + barColor + ' rounded-full" style="width:' + pct + '%"></div>' +
+            '</div>' +
+            '<div class="flex justify-end">' +
+              '<a href="study.html?unit=' + u + '" class="text-sm font-bold text-indigo-700 hover:underline">이 단원 교육자료 복습하기 →</a>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+
+      document.getElementById('result-panel').classList.remove('hidden');
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeResultPanel() {
+      document.getElementById('result-panel').classList.add('hidden');
+    }
+
+    function toggleWrongOnly() {
+      wrongOnly = !wrongOnly;
+      const btn = document.getElementById('btn-wrong-filter');
+      const badge = document.getElementById('omr-filter-badge');
+      if (wrongOnly) {
+        const list = getFilteredIndices();
+        if (!list.length) {
+          wrongOnly = false;
+          alert('틀린 문항이 없습니다! 만점을 축하합니다!');
+          return;
+        }
+        currentIndex = list[0];
+        if (btn) btn.innerHTML = '<i data-lucide="layers" class="w-4 h-4"></i><span>전체 문항 보기</span>';
+        if (badge) badge.classList.remove('hidden');
+      } else {
+        if (btn) btn.innerHTML = '<i data-lucide="filter" class="w-4 h-4"></i><span>오답 문항만 모아보기</span>';
+        if (badge) badge.classList.add('hidden');
+      }
+      if (window.lucide) lucide.createIcons();
+      renderAll();
+    }
+
+    function resetCurrentSet() {
+      if (!confirm('샘플문제 ' + currentSet + '형의 풀이 기록을 모두 초기화할까요?')) return;
+      state[currentSet] = { answers: {}, submitted: false };
+      wrongOnly = false;
+      currentIndex = 0;
+      document.getElementById('result-panel').classList.add('hidden');
+      document.getElementById('omr-filter-badge').classList.add('hidden');
+      if (currentMode === 'mock') startTimer();
+      saveState();
+      renderAll();
+    }
+
+    function openLightbox(src) {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox-modal').classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox-modal').classList.add('hidden');
+    }
+
+    function renderAll() {
+      const qs = getQuestions();
+      const s = getSetState();
+      const q = qs[currentIndex];
+      if (!q) return;
+
+      const answeredCount = Object.keys(s.answers).length;
+      document.getElementById('progress-badge').textContent = answeredCount + ' / ' + qs.length + ' 풀이 완료';
+
+      // 상단 배지
+      document.getElementById('q-number-badge').textContent = 'Q ' + String(q.id).padStart(2, '0') + ' / ' + qs.length;
+      const uMeta = UNIT_META[q.unit] || UNIT_META[1];
+      const uBadge = document.getElementById('q-unit-badge');
+      uBadge.textContent = uMeta.name;
+      uBadge.className = 'px-3 py-1 rounded-full border font-bold text-sm ' + uMeta.color;
+
+      const userChoice = s.answers[q.id];
+      const revealed = shouldReveal(q.id);
+      const stBadge = document.getElementById('q-status-badge');
+      if (revealed) {
+        if (userChoice === q.answer) {
+          stBadge.textContent = '정답';
+          stBadge.className = 'text-sm font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+        } else {
+          stBadge.textContent = userChoice ? '오답' : '미풀이 (오답)';
+          stBadge.className = 'text-sm font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200';
+        }
+      } else if (userChoice) {
+        stBadge.textContent = CIRCLED[userChoice - 1] + ' 선택됨';
+        stBadge.className = 'text-sm font-bold px-3 py-1 rounded-full bg-blue-100 text-blue-800 border border-blue-200';
+      } else {
+        stBadge.textContent = '미풀이';
+        stBadge.className = 'text-sm font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600';
+      }
+
+      // 공통 지문
+      const sharedEl = document.getElementById('q-shared-header');
+      if (q.sharedHeader) {
+        sharedEl.textContent = q.sharedHeader;
+        sharedEl.classList.remove('hidden');
+      } else {
+        sharedEl.classList.add('hidden');
+      }
+
+      // 문제 텍스트
+      document.getElementById('q-text').textContent = q.id + '. ' + q.question;
+
+      // 단일 이미지
+      const imgWrap = document.getElementById('q-image-wrap');
+      if (q.image) {
+        document.getElementById('q-image').src = q.image;
+        imgWrap.classList.remove('hidden');
+      } else {
+        imgWrap.classList.add('hidden');
+      }
+
+      // 2단 비교 이미지
+      const imgsWrap = document.getElementById('q-images-wrap');
+      if (q.images && q.images.length) {
+        imgsWrap.innerHTML = q.images.map(function (item) {
+          return (
+            '<div class="rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-2.5">' +
+              '<img src="' + item.src + '" alt="' + item.label + '" onclick="openLightbox(this.src)" class="w-full h-56 object-contain rounded-xl bg-white cursor-zoom-in" />' +
+              '<p class="text-sm font-semibold text-slate-800 leading-relaxed">' + item.label + '</p>' +
+            '</div>'
+          );
+        }).join('');
+        imgsWrap.classList.remove('hidden');
+      } else {
+        imgsWrap.classList.add('hidden');
+      }
+
+      // 보기 박스
+      const boxEl = document.getElementById('q-box');
+      if (q.box) {
+        boxEl.textContent = q.box;
+        boxEl.classList.remove('hidden');
+      } else {
+        boxEl.classList.add('hidden');
+      }
+
+      // 표
+      const tableWrap = document.getElementById('q-table-wrap');
+      if (q.table) {
+        const thead = '<thead><tr class="bg-slate-100 text-slate-900 border-b border-slate-200">' +
+          q.table.headers.map(function (h) { return '<th class="py-2.5 px-4 text-left font-bold text-sm">' + h + '</th>'; }).join('') +
+          '</tr></thead>';
+        const tbody = '<tbody class="divide-y divide-slate-200 bg-white">' +
+          q.table.rows.map(function (r) {
+            return '<tr>' + r.map(function (c, ci) {
+              return '<td class="py-2.5 px-4 text-sm ' + (ci === 0 ? 'font-bold text-slate-900' : 'text-slate-700') + '">' + c + '</td>';
+            }).join('') + '</tr>';
+          }).join('') + '</tbody>';
+        tableWrap.innerHTML = '<table class="w-full border-collapse">' + thead + tbody + '</table>';
+        tableWrap.classList.remove('hidden');
+      } else {
+        tableWrap.classList.add('hidden');
+      }
+
+      // 선지 렌더링
+      const choicesWrap = document.getElementById('q-choices');
+      choicesWrap.innerHTML = q.choices.map(function (text, idx) {
+        const num = idx + 1;
+        const isSelected = userChoice === num;
+        const isAnswer = q.answer === num;
+
+        let cls = 'w-full text-left p-4 rounded-2xl border-2 transition-all flex items-start gap-3 text-sm sm:text-base font-medium ';
+        let badgeCls = 'w-7 h-7 rounded-full flex items-center justify-center text-sm font-extrabold shrink-0 ';
+
+        if (revealed) {
+          if (isAnswer) {
+            cls += 'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold';
+            badgeCls += 'bg-emerald-600 text-white';
+          } else if (isSelected && !isAnswer) {
+            cls += 'bg-rose-50 border-rose-500 text-rose-950';
+            badgeCls += 'bg-rose-600 text-white';
+          } else {
+            cls += 'bg-white border-slate-200 text-slate-600';
+            badgeCls += 'bg-slate-100 text-slate-600';
+          }
+        } else if (isSelected) {
+          cls += 'bg-blue-50 border-blue-600 text-blue-950 font-bold shadow-sm';
+          badgeCls += 'bg-blue-600 text-white';
+        } else {
+          cls += 'bg-white border-slate-200 text-slate-800 hover:border-blue-400 hover:bg-blue-50/40';
+          badgeCls += 'bg-slate-100 text-slate-700';
+        }
+
+        return (
+          '<button type="button" onclick="selectChoice(' + num + ')" class="' + cls + '">' +
+            '<span class="' + badgeCls + '">' + num + '</span>' +
+            '<span class="whitespace-pre-line leading-relaxed pt-0.5">' + text + '</span>' +
+          '</button>'
+        );
+      }).join('');
+
+      // 해설 박스
+      const expBox = document.getElementById('q-explanation-box');
+      if (revealed) {
+        const isCorrect = userChoice === q.answer;
+        expBox.className = 'rounded-2xl p-5 space-y-2 border ' + (
+          isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-rose-50 border-rose-200 text-rose-950'
+        );
+        document.getElementById('q-explanation-title').textContent =
+          isCorrect
+            ? '정답입니다! (정답: ' + CIRCLED[q.answer - 1] + ')'
+            : '오답입니다! (정답: ' + CIRCLED[q.answer - 1] + ')';
+        document.getElementById('q-explanation-text').textContent = q.explanation;
+        expBox.classList.remove('hidden');
+      } else {
+        expBox.classList.add('hidden');
+      }
+
+      // 이전/다음 버튼 상태
+      const list = getFilteredIndices();
+      const pos = list.indexOf(currentIndex);
+      document.getElementById('btn-prev').disabled = pos <= 0;
+      document.getElementById('btn-next').disabled = pos === -1 || pos >= list.length - 1;
+
+      // OMR 그리드 렌더링
+      const grid = document.getElementById('omr-grid');
+      grid.innerHTML = qs.map(function (item, idx) {
+        if (wrongOnly && s.answers[item.id] === item.answer) return '';
+        const ans = s.answers[item.id];
+        const rev = shouldReveal(item.id);
+        const isCur = idx === currentIndex;
+
+        let cls = 'h-10 rounded-xl font-mono text-sm font-bold border transition-all flex items-center justify-center ';
+        if (rev) {
+          if (ans === item.answer) {
+            cls += 'bg-emerald-500 text-white border-emerald-600';
+          } else {
+            cls += 'bg-rose-500 text-white border-rose-600';
+          }
+        } else if (ans) {
+          cls += 'bg-blue-100 text-blue-900 border-blue-400';
+        } else {
+          cls += 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+        }
+        if (isCur) cls += ' ring-2 ring-offset-2 ring-indigo-600';
+
+        return '<button type="button" onclick="jumpTo(' + idx + ')" class="' + cls + '">' + item.id + '</button>';
+      }).join('');
+    }
+
+    // 키보드 단축키
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        closeLightbox();
+        return;
+      }
+      if (['1', '2', '3', '4'].includes(e.key)) {
+        selectChoice(parseInt(e.key, 10));
+      } else if (e.key === 'ArrowRight') {
+        moveQuestion(1);
+      } else if (e.key === 'ArrowLeft') {
+        moveQuestion(-1);
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+      loadState();
+      if (window.lucide) lucide.createIcons();
+      const params = new URLSearchParams(window.location.search);
+      const setParam = params.get('set');
+      if (setParam === 'B') selectSet('B');
+      else selectSet('A');
+    });
+  </script>
+</body>
+</html>
