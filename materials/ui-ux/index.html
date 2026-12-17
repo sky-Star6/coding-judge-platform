@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="UI/UX 인터랙티브 모션 & 컴포넌트 도감 - 글자 애니메이션 12선, 마우스 커서 효과 9선, 실전 폼 요소 9선 실시간 라이브 플레이그라운드">
+  <meta name="description" content="UI/UX 인터랙티브 모션 & 컴포넌트 도감 - 글자 애니메이션 12선, 마우스 커서 효과 9선, 실전 폼 요소 9선, 마이크로 인터랙션 36선, 레이아웃·상태 패턴 12선 실시간 라이브 플레이그라운드">
   <title>UI/UX 인터랙티브 모션 & 컴포넌트 도감 | 마이AI코딩</title>
 
   <!-- Pretendard & JetBrains Mono Fonts -->
@@ -246,7 +246,7 @@
           </div>
           <span class="text-base sm:text-lg font-bold text-white tracking-tight">UI/UX 모션 & 컴포넌트 도감</span>
           <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-mono font-semibold bg-purple-500/10 text-purple-300 border border-purple-500/30">
-            66 INTERACTIVE MOTIONS
+            78 INTERACTIVE MOTIONS
           </span>
         </div>
       </div>
@@ -280,7 +280,7 @@
     <div class="max-w-5xl mx-auto text-center space-y-4">
       <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-purple-300 backdrop-blur-md">
         <i data-lucide="wand-2" class="w-3.5 h-3.5 text-purple-400"></i>
-        <span>실전 UI 모션 &amp; 마이크로 인터랙션 66종 라이브 인터페이스</span>
+        <span>실전 UI 모션 &amp; 마이크로 인터랙션 · 레이아웃 78종 라이브 인터페이스</span>
       </div>
 
       <h1 class="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight leading-tight">
@@ -288,14 +288,14 @@
       </h1>
 
       <p class="text-slate-400 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto">
-        글자·커서·폼 효과 30가지에 실전 마이크로 인터랙션 36가지까지 총 66종!<br class="hidden sm:inline">
+        글자·커서·폼 30가지 + 마이크로 인터랙션 36가지 + 레이아웃·상태 12가지까지 총 78종!<br class="hidden sm:inline">
         카드를 직접 눌러 움직임을 확인하고, <strong>[AI 프롬프트 복사]</strong>로 내 사이트에 즉시 적용해 보세요.
       </p>
 
       <!-- 5대 카테고리 탭 스위처 바 -->
       <div class="pt-4 flex flex-wrap items-center justify-center gap-2">
         <button onclick="filterCategory('all')" data-cat="all" class="cat-pill active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-purple-600 text-white shadow-lg shadow-purple-600/30">
-          🌟 전체 모아보기 (66)
+          🌟 전체 모아보기 (78)
         </button>
         <button onclick="filterCategory('text')" data-cat="text" class="cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 bg-slate-900/80 border border-white/10 hover:border-purple-400/50 hover:text-white transition-all">
           🔤 글자 애니메이션 (12)
@@ -309,6 +309,9 @@
         <button onclick="filterCategory('micro')" data-cat="micro" class="cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 bg-slate-900/80 border border-white/10 hover:border-purple-400/50 hover:text-white transition-all">
           ⚡ 마이크로 인터랙션 (36)
         </button>
+        <button onclick="filterCategory('layout')" data-cat="layout" class="cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 bg-slate-900/80 border border-white/10 hover:border-purple-400/50 hover:text-white transition-all">
+          📐 레이아웃 &amp; 상태 (12)
+        </button>
       </div>
 
       <!-- 실시간 검색창 -->
@@ -316,7 +319,7 @@
         <div class="relative flex items-center bg-slate-900/90 border border-white/15 rounded-2xl px-4 py-3 backdrop-blur-xl focus-within:border-purple-400 focus-within:shadow-[0_0_25px_rgba(168,85,247,0.25)] transition-all">
           <i data-lucide="search" class="w-4 h-4 text-purple-400 mr-3 flex-shrink-0"></i>
           <input type="text" id="effect-search" oninput="handleSearch(this.value)" placeholder="효과명 검색 (예: 좋아요, 스켈레톤, 아코디언, 모달, 토스트, 타자기...)" class="w-full bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none">
-          <span id="search-count" class="text-xs font-mono text-purple-300 bg-purple-500/20 px-2 py-0.5 rounded-full ml-2 flex-shrink-0">66/66</span>
+          <span id="search-count" class="text-xs font-mono text-purple-300 bg-purple-500/20 px-2 py-0.5 rounded-full ml-2 flex-shrink-0">78/78</span>
         </div>
       </div>
     </div>
@@ -2467,6 +2470,386 @@
         </div>
       </div>
 
+      <!-- ================================================================= -->
+      <!-- GROUP 5: 실전 레이아웃 & UI 상태 패턴 12가지 (@uxwoodytips)        -->
+      <!-- ================================================================= -->
+
+      <!-- L1. 벤토 그리드 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="layout" data-keywords="벤토 그리드 bento grid 레이아웃 배치 비대칭 카드">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-cyan-600 text-white flex items-center justify-center text-xs font-bold font-mono">1</span>
+              <h3 class="text-base font-bold text-white">벤토 그리드</h3>
+            </div>
+            <span class="text-xs font-mono text-cyan-300">Bento Grid</span>
+          </div>
+          <div class="preview-stage p-4 cursor-pointer" onclick="cycleBentoFocus()">
+            <div id="demo-bento" class="grid grid-cols-3 grid-rows-2 gap-1.5 w-48 h-24">
+              <div class="bento-box col-span-2 row-span-2 rounded-lg bg-cyan-500/25 border border-cyan-400/50 flex items-center justify-center text-[11px] font-bold text-cyan-200 transition-all">Hero (2x2)</div>
+              <div class="bento-box rounded-lg bg-slate-800 border border-white/10 flex items-center justify-center text-[10px] text-slate-300 transition-all">Stat</div>
+              <div class="bento-box rounded-lg bg-slate-800 border border-white/10 flex items-center justify-center text-[10px] text-slate-300 transition-all">CTA</div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            "깔끔하게 배치해 줘" 대신 도시락 칸처럼 크기와 비율을 달리해 정보 우선순위를 살리는 모던 그리드입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Asymmetric Grid</span>
+          <button onclick="copyPrompt('벤토 그리드', '단조로운 3열 카드 대신 크기와 비율이 다른 비대칭 Bento Grid(벤토 그리드) 레이아웃으로 핵심 기능과 통계를 배치해줘.')" class="px-3 py-1.5 rounded-lg bg-cyan-600/30 hover:bg-cyan-600 text-cyan-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- L2. 바텀 시트 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="layout" data-keywords="바텀 시트 bottom sheet 모달 모바일 하단 슬라이드">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-cyan-600 text-white flex items-center justify-center text-xs font-bold font-mono">2</span>
+              <h3 class="text-base font-bold text-white">바텀 시트</h3>
+            </div>
+            <span class="text-xs font-mono text-cyan-300">Bottom Sheet</span>
+          </div>
+          <div class="preview-stage p-3 relative overflow-hidden">
+            <div class="w-40 h-28 rounded-xl bg-slate-900 border border-white/15 relative overflow-hidden flex flex-col items-center justify-center">
+              <button onclick="toggleBottomSheetDemo()" class="px-3 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-bold transition-all">필터 시트 열기</button>
+              <div id="demo-bottom-sheet" class="absolute inset-x-0 bottom-0 bg-slate-800 border-t border-cyan-400/50 rounded-t-xl p-2.5 translate-y-full transition-transform duration-300">
+                <div class="w-8 h-1 bg-slate-500 rounded-full mx-auto mb-1.5"></div>
+                <div class="flex items-center justify-between text-[11px] text-white font-semibold">
+                  <span>정렬 기준</span>
+                  <button onclick="toggleBottomSheetDemo()" class="text-cyan-300">닫기</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            화면 중앙에 뜨는 모달(Modal)과 달리, 모바일 하단에서 위로 부드럽게 올라와 한 손 조작에 최적화된 시트입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Mobile Drawer Sheet</span>
+          <button onclick="copyPrompt('바텀 시트', '모바일 화면에서 중앙 Modal 대신 하단에서 부드럽게 슬라이드 업 되는 Bottom Sheet(바텀 시트)와 상단 드래그 핸들을 구현해줘.')" class="px-3 py-1.5 rounded-lg bg-cyan-600/30 hover:bg-cyan-600 text-cyan-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- L3. 스낵바 (실행 취소) -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="layout" data-keywords="스낵바 snackbar 토스트 실행취소 undo 알림">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-cyan-600 text-white flex items-center justify-center text-xs font-bold font-mono">3</span>
+              <h3 class="text-base font-bold text-white">스낵바 (실행 취소)</h3>
+            </div>
+            <span class="text-xs font-mono text-cyan-300">Snackbar</span>
+          </div>
+          <div class="preview-stage p-4 relative overflow-hidden">
+            <button onclick="triggerSnackbarDemo()" class="px-3.5 py-2 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-200 text-xs font-bold hover:bg-rose-500/30 transition-all">항목 삭제하기</button>
+            <div id="demo-snackbar" class="absolute inset-x-3 bottom-2 bg-slate-800 border border-cyan-400/50 rounded-lg px-3 py-1.5 flex items-center justify-between text-[11px] text-white translate-y-14 opacity-0 transition-all duration-300">
+              <span id="demo-snackbar-msg">1개 항목 삭제됨</span>
+              <button onclick="undoSnackbarDemo()" class="text-cyan-300 font-bold hover:underline">실행 취소</button>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            안내 후 자동 종료되는 토스트(Toast)와 달리, '실행 취소(Undo)' 같은 후속 액션 버튼을 포함하는 알림 바입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Actionable Snackbar</span>
+          <button onclick="copyPrompt('스낵바', '단순 안내 Toast가 아니라 우측에 [실행 취소(Undo)] 액션 버튼이 포함되어 상태를 되돌릴 수 있는 하단 Snackbar 컴포넌트를 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-cyan-600/30 hover:bg-cyan-600 text-cyan-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- L4. 세그먼트 컨트롤 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="layout" data-keywords="세그먼트 컨트롤 segmented control 탭 비교 전환 스위처">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-cyan-600 text-white flex items-center justify-center text-xs font-bold font-mono">4</span>
+              <h3 class="text-base font-bold text-white">세그먼트 컨트롤</h3>
+            </div>
+            <span class="text-xs font-mono text-cyan-300">Segmented</span>
+          </div>
+          <div class="preview-stage p-4 flex-col gap-2.5">
+            <div class="relative inline-grid grid-cols-3 bg-slate-900 p-1 rounded-xl border border-white/10 w-48">
+              <div id="demo-seg-pill" class="absolute top-1 bottom-1 left-1 w-[calc(33.333%-4px)] rounded-lg bg-cyan-600 transition-transform duration-200"></div>
+              <button onclick="setSegmentedDemo(0)" class="relative z-10 text-xs font-bold text-white py-1">일간</button>
+              <button onclick="setSegmentedDemo(1)" class="relative z-10 text-xs font-bold text-slate-300 py-1">주간</button>
+              <button onclick="setSegmentedDemo(2)" class="relative z-10 text-xs font-bold text-slate-300 py-1">월간</button>
+            </div>
+            <span id="demo-seg-label" class="text-[11px] font-mono text-cyan-300">현재 보기: 일간 통계</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            페이지 전체를 바꾸는 탭(Tabs)과 달리, 동일한 화면 영역 내에서 기간·정렬·보기 옵션을 전환하는 캡슐형 컨트롤입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Pill View Switcher</span>
+          <button onclick="copyPrompt('세그먼트 컨트롤', '동일 영역 내에서 일간/주간/월간 옵션을 부드러운 슬라이딩 배경 알약으로 전환하는 Segmented Control(세그먼트 컨트롤)을 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-cyan-600/30 hover:bg-cyan-600 text-cyan-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- L5. 칩 vs 배지 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="layout" data-keywords="칩 배지 chip badge 태그 필터 상태 라벨">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-cyan-600 text-white flex items-center justify-center text-xs font-bold font-mono">5</span>
+              <h3 class="text-base font-bold text-white">칩 vs 배지</h3>
+            </div>
+            <span class="text-xs font-mono text-cyan-300">Chip vs Badge</span>
+          </div>
+          <div class="preview-stage p-4 flex-col gap-3">
+            <div class="flex items-center gap-2 flex-wrap justify-center">
+              <button onclick="this.classList.toggle('bg-cyan-600'); this.classList.toggle('text-white'); this.classList.toggle('bg-slate-800'); this.classList.toggle('text-slate-300')" class="px-2.5 py-1 rounded-full bg-cyan-600 text-white text-[11px] font-semibold border border-cyan-400/40 transition-all">클릭 필터 칩 ✕</button>
+              <div class="relative px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-[11px] border border-white/10">
+                알림 배지
+                <span class="ml-1 px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-bold">NEW</span>
+              </div>
+            </div>
+            <span class="text-[10px] text-slate-400">칩은 클릭·필터 조작 / 배지는 상태 표시 전용</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            칩(Chip)은 사용자가 클릭해 선택·해제하는 인터랙티브 태그이고, 배지(Badge)는 상태나 알림 개수를 알리는 정적 라벨입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Interactive vs Static</span>
+          <button onclick="copyPrompt('칩 vs 배지', '사용자가 클릭해 토글·삭제할 수 있는 Filter Chip(칩)과 상태/개수만 표시하는 정적 Status Badge(배지)를 명확히 구분해 구현해줘.')" class="px-3 py-1.5 rounded-lg bg-cyan-600/30 hover:bg-cyan-600 text-cyan-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- L6. 팝오버 vs 툴팁 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="layout" data-keywords="팝오버 툴팁 popover tooltip 말풍선 호버 클릭">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-cyan-600 text-white flex items-center justify-center text-xs font-bold font-mono">6</span>
+              <h3 class="text-base font-bold text-white">팝오버 vs 툴팁</h3>
+            </div>
+            <span class="text-xs font-mono text-cyan-300">Popover</span>
+          </div>
+          <div class="preview-stage p-4 gap-3 relative">
+            <div class="relative group">
+              <span class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-white/10 text-xs text-slate-300 cursor-help">호버(Tooltip)</span>
+              <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 px-2 py-1 rounded bg-slate-950 border border-white/15 text-[10px] text-white whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity">짧은 힌트 텍스트</div>
+            </div>
+            <div class="relative">
+              <button onclick="togglePopoverDemo()" class="px-2.5 py-1.5 rounded-lg bg-cyan-600/30 border border-cyan-400/50 text-xs font-bold text-cyan-200">클릭(Popover)</button>
+              <div id="demo-popover" class="hidden absolute bottom-full right-0 mb-1.5 w-36 p-2 rounded-xl bg-slate-800 border border-cyan-400/50 shadow-xl text-[10px] text-slate-200 z-20">
+                <p class="font-bold text-white mb-1">공유 설정</p>
+                <button onclick="togglePopoverDemo()" class="w-full py-1 rounded bg-cyan-600 text-white font-bold">링크 복사</button>
+              </div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            마우스를 올리면 뜨는 짧은 텍스트 힌트는 툴팁(Tooltip), 클릭 시 버튼·폼이 포함된 말풍선이 열리면 팝오버(Popover)입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Tooltip vs Popover</span>
+          <button onclick="copyPrompt('팝오버 vs 툴팁', '호버 시 짧은 설명만 띄우는 Tooltip과 클릭 시 내부에 버튼·입력 폼을 조작할 수 있는 Popover(팝오버)를 구현해줘.')" class="px-3 py-1.5 rounded-lg bg-cyan-600/30 hover:bg-cyan-600 text-cyan-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- L7. 햄버거 vs 케밥 메뉴 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="layout" data-keywords="햄버거 케밥 메뉴 hamburger kebab 더보기 내비게이션">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-cyan-600 text-white flex items-center justify-center text-xs font-bold font-mono">7</span>
+              <h3 class="text-base font-bold text-white">햄버거 vs 케밥 메뉴</h3>
+            </div>
+            <span class="text-xs font-mono text-cyan-300">Hamburger · Kebab</span>
+          </div>
+          <div class="preview-stage p-4 gap-4 relative">
+            <button onclick="toggleMenuCompareDemo('ham')" class="px-3 py-2 rounded-lg bg-slate-800 border border-white/10 text-white text-sm font-bold hover:border-cyan-400/50" title="햄버거 메뉴">≡ 전체메뉴</button>
+            <button onclick="toggleMenuCompareDemo('keb')" class="px-3 py-2 rounded-lg bg-slate-800 border border-white/10 text-white text-sm font-bold hover:border-cyan-400/50" title="케밥 메뉴">⋮ 더보기</button>
+            <span id="demo-menu-compare-label" class="absolute bottom-2 text-[10px] font-mono text-cyan-300">버튼을 눌러 차이를 확인하세요</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            줄 세 개(≡)는 앱 전체 내비게이션을 여는 '햄버거 메뉴', 점 세 개(⋮)는 해당 항목의 수정·삭제를 여는 '케밥 메뉴'입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Global vs Item Menu</span>
+          <button onclick="copyPrompt('햄버거 vs 케밥 메뉴', '상단 헤더에는 전체 내비게이션용 Hamburger(≡) 메뉴를, 각 리스트 카드 우측에는 수정/삭제용 Kebab(⋮) 더보기 메뉴를 배치해줘.')" class="px-3 py-1.5 rounded-lg bg-cyan-600/30 hover:bg-cyan-600 text-cyan-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- L8. 플로팅 vs 하단 고정 버튼 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="layout" data-keywords="플로팅 버튼 하단 고정 fab sticky bottom cta">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-cyan-600 text-white flex items-center justify-center text-xs font-bold font-mono">8</span>
+              <h3 class="text-base font-bold text-white">플로팅 vs 하단 고정</h3>
+            </div>
+            <span class="text-xs font-mono text-cyan-300">FAB vs Sticky CTA</span>
+          </div>
+          <div class="preview-stage p-3 gap-3">
+            <div class="w-24 h-24 rounded-xl bg-slate-900 border border-white/10 relative p-2">
+              <span class="text-[9px] text-slate-400">FAB (둥둥)</span>
+              <button onclick="this.classList.toggle('rotate-45')" class="absolute bottom-2 right-2 w-8 h-8 rounded-full bg-cyan-500 text-white font-bold shadow-lg flex items-center justify-center transition-transform">+</button>
+            </div>
+            <div class="w-24 h-24 rounded-xl bg-slate-900 border border-white/10 relative p-2 overflow-hidden">
+              <span class="text-[9px] text-slate-400">Sticky (바닥)</span>
+              <button class="absolute inset-x-1.5 bottom-1.5 py-1 rounded-lg bg-indigo-500 text-white text-[10px] font-bold">구매하기</button>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            우측 하단에 떠 있는 원형 글쓰기·추가 버튼은 플로팅 버튼(FAB), 바닥을 꽉 채우는 결제·신청 버튼은 하단 고정 버튼입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Mobile Action Placement</span>
+          <button onclick="copyPrompt('플로팅 vs 하단 고정 버튼', '목록 화면에는 우측 하단 원형 Floating Action Button(FAB)을, 상세/결제 화면에는 바닥에 꽉 차는 Sticky Bottom CTA 버튼을 적용해줘.')" class="px-3 py-1.5 rounded-lg bg-cyan-600/30 hover:bg-cyan-600 text-cyan-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- L9. 패럴랙스 스크롤 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="layout" data-keywords="패럴랙스 parallax 스크롤 깊이감 배경 전경">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-cyan-600 text-white flex items-center justify-center text-xs font-bold font-mono">9</span>
+              <h3 class="text-base font-bold text-white">패럴랙스 스크롤</h3>
+            </div>
+            <span class="text-xs font-mono text-cyan-300">Parallax</span>
+          </div>
+          <div class="preview-stage p-3 flex-col gap-2">
+            <div class="w-48 h-16 rounded-lg bg-slate-900 border border-white/10 relative overflow-hidden flex items-center justify-center">
+              <span id="demo-parallax-bg" class="absolute text-2xl opacity-35 transition-transform duration-100">🏔️ ☁️</span>
+              <span id="demo-parallax-fg" class="relative z-10 text-xs font-bold text-cyan-300 bg-slate-950/80 px-2.5 py-1 rounded-md border border-cyan-500/40 transition-transform duration-100">전경 카드</span>
+            </div>
+            <input type="range" min="-30" max="30" value="0" oninput="updateParallaxDemo(this.value)" class="w-44 accent-cyan-400 cursor-pointer">
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            스크롤할 때 멀리 있는 배경은 천천히, 앞에 있는 콘텐츠는 빠르게 움직여 깊이감과 입체감을 주는 스크롤 효과입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Depth Scroll Layer</span>
+          <button onclick="copyPrompt('패럴랙스 스크롤', '스크롤에 따라 배경 레이어(0.3배속)와 전경 콘텐츠(1배속)가 다른 속도로 이동하는 Parallax Scroll 히어로 섹션을 만들어줘.')" class="px-3 py-1.5 rounded-lg bg-cyan-600/30 hover:bg-cyan-600 text-cyan-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- L10. 스티키 vs 고정 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="layout" data-keywords="스티키 고정 sticky fixed 스크롤 헤더 css">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-cyan-600 text-white flex items-center justify-center text-xs font-bold font-mono">10</span>
+              <h3 class="text-base font-bold text-white">스티키 vs 고정</h3>
+            </div>
+            <span class="text-xs font-mono text-cyan-300">Sticky vs Fixed</span>
+          </div>
+          <div class="preview-stage p-3">
+            <div class="w-48 h-24 rounded-xl bg-slate-900 border border-white/15 overflow-y-auto text-[11px] text-slate-300">
+              <div class="p-2 text-slate-500">위쪽 콘텐츠 (스크롤 해보세요 ↓)</div>
+              <div class="sticky top-0 bg-cyan-600/90 backdrop-blur px-2 py-1 font-bold text-white">📌 Sticky 섹션 제목</div>
+              <div class="p-2 space-y-1">
+                <p>본문 1번째 줄...</p>
+                <p>본문 2번째 줄...</p>
+                <p>본문 3번째 줄...</p>
+                <p>본문 4번째 줄...</p>
+              </div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Fixed는 화면에 항상 고정되고, Sticky는 평소엔 같이 스크롤되다가 상단에 닿는 순간 자석처럼 딱 붙어 따라옵니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">position: sticky</span>
+          <button onclick="copyPrompt('스티키 섹션', '평소에는 본문과 함께 스크롤되다가 뷰포트 상단에 닿으면 고정되는 CSS position: sticky 섹션 헤더를 구현해줘.')" class="px-3 py-1.5 rounded-lg bg-cyan-600/30 hover:bg-cyan-600 text-cyan-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- L11. 스와이프 덱 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="layout" data-keywords="스와이프 덱 swipe deck 카드 넘기기 틴더 스택">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-cyan-600 text-white flex items-center justify-center text-xs font-bold font-mono">11</span>
+              <h3 class="text-base font-bold text-white">스와이프 덱</h3>
+            </div>
+            <span class="text-xs font-mono text-cyan-300">Swipe Deck</span>
+          </div>
+          <div class="preview-stage p-4 cursor-pointer" onclick="nextSwipeDeckDemo()">
+            <div class="relative w-32 h-16">
+              <div class="absolute inset-0 translate-y-2 scale-90 rounded-xl bg-slate-700/60 border border-white/10"></div>
+              <div class="absolute inset-0 translate-y-1 scale-95 rounded-xl bg-indigo-500/30 border border-indigo-400/30"></div>
+              <div id="demo-swipe-card" class="absolute inset-0 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 flex items-center justify-center text-xs font-bold text-white shadow-lg transition-all duration-300">
+                카드 #1 (클릭해 넘기기)
+              </div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            겹쳐진 카드 뭉치에서 맨 위 카드를 좌우로 밀어 넘기며 다음 카드를 고르는 직관적인 모바일 카드 스택 인터랙션입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Stacked Card Swipe</span>
+          <button onclick="copyPrompt('스와이프 덱', '겹쳐진 카드 스택에서 맨 위 카드를 좌우로 스와이프해 넘기면 뒤 카드가 앞으로 올라오는 Swipe Deck UI를 구현해줘.')" class="px-3 py-1.5 rounded-lg bg-cyan-600/30 hover:bg-cyan-600 text-cyan-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
+      <!-- L12. 빈 상태 & 오류 상태 -->
+      <div class="effect-card glass-card rounded-2xl p-5 flex flex-col justify-between" data-category="layout" data-keywords="빈 상태 오류 상태 empty state error loading 예외 상태">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-cyan-600 text-white flex items-center justify-center text-xs font-bold font-mono">12</span>
+              <h3 class="text-base font-bold text-white">빈 상태 &amp; 오류 상태</h3>
+            </div>
+            <span class="text-xs font-mono text-cyan-300">UI Edge States</span>
+          </div>
+          <div class="preview-stage p-3 flex-col gap-2">
+            <div class="flex gap-1.5">
+              <button onclick="setEdgeStateDemo('empty')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-600 text-[10px] font-bold text-slate-200">Empty</button>
+              <button onclick="setEdgeStateDemo('loading')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-600 text-[10px] font-bold text-slate-200">Loading</button>
+              <button onclick="setEdgeStateDemo('error')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-600 text-[10px] font-bold text-slate-200">Error</button>
+            </div>
+            <div id="demo-edge-box" class="w-48 h-16 rounded-lg bg-slate-900 border border-white/10 flex flex-col items-center justify-center text-[11px] text-slate-300 px-2 text-center">
+              <span>📭 아직 등록된 글이 없어요</span>
+              <span class="text-[10px] text-cyan-300 font-bold mt-0.5">+ 첫 글 작성하기</span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            AI에게 시키지 않으면 누락되는 3대 화면(데이터 없음, 로딩 중, 오류 발생)을 명시해 사용자 이탈을 막는 필수 설계입니다.
+          </p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
+          <span class="text-[11px] font-mono text-slate-400">Empty · Loading · Error</span>
+          <button onclick="copyPrompt('빈 상태 및 오류 상태', '정상 화면뿐만 아니라 데이터가 0건일 때의 Empty State(행동 유도 버튼 포함), Loading Skeleton, Error Retry 상태 화면까지 모두 구현해줘.')" class="px-3 py-1.5 rounded-lg bg-cyan-600/30 hover:bg-cyan-600 text-cyan-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i> AI 프롬프트 복사
+          </button>
+        </div>
+      </div>
+
     </div>
 
     <!-- 검색 결과 없을 때 -->
@@ -3246,6 +3629,113 @@
       setTimeout(() => {
         [...bars].forEach((b, i) => b.style.height = targets[i]);
       }, 80);
+    }
+
+    // -------------------------------------------------------------
+    // D-2. 실전 레이아웃 & 상태 패턴 12종 인터랙션 (@uxwoodytips)
+    // -------------------------------------------------------------
+    // L1. 벤토 그리드 포커스
+    let bentoIdx = 0;
+    function cycleBentoFocus() {
+      const boxes = document.querySelectorAll('#demo-bento .bento-box');
+      bentoIdx = (bentoIdx + 1) % boxes.length;
+      boxes.forEach((box, i) => {
+        if (i === bentoIdx) {
+          box.classList.add('bg-cyan-500/25', 'border-cyan-400/50', 'text-cyan-200', 'font-bold');
+          box.classList.remove('bg-slate-800', 'border-white/10', 'text-slate-300');
+        } else {
+          box.classList.remove('bg-cyan-500/25', 'border-cyan-400/50', 'text-cyan-200', 'font-bold');
+          box.classList.add('bg-slate-800', 'border-white/10', 'text-slate-300');
+        }
+      });
+    }
+
+    // L2. 바텀 시트
+    let isSheetOpen = false;
+    function toggleBottomSheetDemo() {
+      isSheetOpen = !isSheetOpen;
+      const sheet = document.getElementById('demo-bottom-sheet');
+      if (sheet) sheet.style.transform = isSheetOpen ? 'translateY(0)' : 'translateY(100%)';
+    }
+
+    // L3. 스낵바
+    let snackbarTimer = null;
+    function triggerSnackbarDemo() {
+      const sb = document.getElementById('demo-snackbar');
+      document.getElementById('demo-snackbar-msg').textContent = '1개 항목 삭제됨';
+      sb.classList.remove('translate-y-14', 'opacity-0');
+      clearTimeout(snackbarTimer);
+      snackbarTimer = setTimeout(() => {
+        sb.classList.add('translate-y-14', 'opacity-0');
+      }, 2800);
+    }
+    function undoSnackbarDemo() {
+      document.getElementById('demo-snackbar-msg').textContent = '✓ 복구되었습니다!';
+      clearTimeout(snackbarTimer);
+      snackbarTimer = setTimeout(() => {
+        document.getElementById('demo-snackbar').classList.add('translate-y-14', 'opacity-0');
+      }, 1200);
+    }
+
+    // L4. 세그먼트 컨트롤
+    function setSegmentedDemo(idx) {
+      const pill = document.getElementById('demo-seg-pill');
+      const labels = ['일간 통계', '주간 통계', '월간 통계'];
+      pill.style.transform = `translateX(${idx * 100}%)`;
+      document.getElementById('demo-seg-label').textContent = `현재 보기: ${labels[idx]}`;
+    }
+
+    // L6. 팝오버
+    function togglePopoverDemo() {
+      document.getElementById('demo-popover').classList.toggle('hidden');
+    }
+
+    // L7. 햄버거 vs 케밥 메뉴
+    function toggleMenuCompareDemo(kind) {
+      const label = document.getElementById('demo-menu-compare-label');
+      label.textContent = kind === 'ham'
+        ? '≡ 햄버거: 전체 내비게이션 서랍 열기'
+        : '⋮ 케밥: 이 항목의 수정/삭제 메뉴';
+    }
+
+    // L9. 패럴랙스 스크롤
+    function updateParallaxDemo(val) {
+      const bg = document.getElementById('demo-parallax-bg');
+      const fg = document.getElementById('demo-parallax-fg');
+      bg.style.transform = `translateX(${val * 0.4}px)`;
+      fg.style.transform = `translateX(${val * 1.1}px)`;
+    }
+
+    // L11. 스와이프 덱
+    let swipeCardNum = 1;
+    const swipeGradients = [
+      'from-cyan-500 to-blue-500',
+      'from-purple-500 to-pink-500',
+      'from-emerald-500 to-teal-500'
+    ];
+    function nextSwipeDeckDemo() {
+      const card = document.getElementById('demo-swipe-card');
+      card.style.transform = 'translateX(60px) rotate(8deg)';
+      card.style.opacity = '0';
+      setTimeout(() => {
+        swipeCardNum = (swipeCardNum % 3) + 1;
+        card.className = `absolute inset-0 rounded-xl bg-gradient-to-r ${swipeGradients[swipeCardNum - 1]} flex items-center justify-center text-xs font-bold text-white shadow-lg transition-all duration-300`;
+        card.textContent = `카드 #${swipeCardNum} (클릭해 넘기기)`;
+        card.style.transform = 'translateX(0) rotate(0deg)';
+        card.style.opacity = '1';
+      }, 220);
+    }
+
+    // L12. 빈 상태 & 오류 상태
+    function setEdgeStateDemo(state) {
+      const box = document.getElementById('demo-edge-box');
+      if (state === 'empty') {
+        box.innerHTML = '<span>📭 아직 등록된 글이 없어요</span><span class="text-[10px] text-cyan-300 font-bold mt-0.5">+ 첫 글 작성하기</span>';
+      } else if (state === 'loading') {
+        box.innerHTML = '<div class="w-36 h-3 rounded shimmer-box mb-1.5"></div><div class="w-24 h-2.5 rounded shimmer-box"></div>';
+      } else {
+        box.innerHTML = '<span class="text-rose-300">⚠️ 연결에 실패했어요</span><span class="text-[10px] text-white underline mt-0.5">다시 시도</span>';
+      }
     }
 
     // -------------------------------------------------------------
