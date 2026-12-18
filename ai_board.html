@@ -611,29 +611,14 @@
         function appendRoleBadge(container, role) {
             const badge = document.createElement('span');
             badge.className = 'badge';
-            badge.style.padding = '2px 6px';
-            badge.style.fontSize = '0.78rem';
-            badge.style.borderRadius = '4px';
-            badge.style.marginLeft = '6px';
-            badge.style.color = '#fff';
-
-            if (role === 'admin') {
-                badge.textContent = '관리자';
-                badge.style.background = '#f43f5e';
-            } else if (role === 'level_1') {
-                badge.textContent = '1급';
-                badge.style.background = '#8b5cf6';
-            } else if (role === 'level_2') {
-                badge.textContent = '2급';
-                badge.style.background = '#10b981';
-            } else if (role === 'beginner') {
-                badge.textContent = '기초반';
-                badge.style.background = '#0284c7';
-            } else {
-                badge.textContent = '3급';
-                badge.style.background = '#3b82f6';
-            }
-            container.appendChild(badge);
+            const labels = { admin: '관리자', level_1: '1급', level_2: '2급', level_3: '3급', beginner: '기초반' };
+            badge.textContent = labels[role] || '3급';
+            if (role === 'level_1') badge.classList.add('badge-diff-5');
+            else if (role === 'level_2') badge.classList.add('badge-diff-3');
+            else if (role === 'admin') badge.style.cssText = 'background-color:#7c3aed; color:white;';
+            else if (role === 'beginner') badge.style.cssText = 'background-color:#0284c7; color:white;';
+            else badge.classList.add('badge-diff-1');
+            container.append(' ', badge);
         }
 
         const navNickname = document.getElementById('nav-nickname');
