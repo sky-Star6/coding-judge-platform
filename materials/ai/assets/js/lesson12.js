@@ -120,6 +120,16 @@
       if (count === questions.length) {
         localStorage.setItem(lessonKey + '_completed', 'true');
         if (card) card.classList.remove('hidden');
+        var serverLessonId = lessonKey.replace(/^ai_/, '');
+        if (!window._aiCompleteSent && /^lesson_\d{2}$/.test(serverLessonId)) {
+          window._aiCompleteSent = true;
+          fetch('/api/ai/complete-lesson', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ lesson_id: serverLessonId })
+          }).catch(function () {});
+        }
       } else {
         localStorage.removeItem(lessonKey + '_completed');
         if (card) card.classList.add('hidden');

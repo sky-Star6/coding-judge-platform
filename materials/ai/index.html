@@ -68,6 +68,12 @@
       </div>
     </section>
 
+    <!-- 잠금 안내 배너 (?locked=XX) -->
+    <div id="locked-banner" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-sm font-bold flex items-center gap-2">
+      <i data-lucide="lock" class="w-4 h-4 text-amber-600 shrink-0"></i>
+      <span id="locked-banner-text"></span>
+    </div>
+
     <!-- 시즌별 12강 카드 그리드 -->
     <section id="roadmap-container" class="space-y-8"></section>
   </main>
@@ -185,7 +191,22 @@
       renderRoadmap();
     }
 
+    function checkLockedBanner() {
+      var params = new URLSearchParams(window.location.search);
+      var locked = params.get('locked');
+      if (locked) {
+        var n = parseInt(locked, 10);
+        if (n > 1) {
+          var el = document.getElementById('locked-banner');
+          var txt = document.getElementById('locked-banner-text');
+          txt.textContent = n + '강을 열려면 먼저 ' + (n - 1) + '강 스피드 퀴즈 3문제를 완료해 주세요!';
+          el.classList.remove('hidden');
+        }
+      }
+    }
+
     renderRoadmap();
+    checkLockedBanner();
   </script>
 </body>
 </html>
