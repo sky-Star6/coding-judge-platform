@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>11강: 나만의 AI 챗봇 만들기 | AI·코딩 12강</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'], mono: ['JetBrains Mono', 'Consolas', 'monospace'] } } } };</script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="../../assets/js/lesson12.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 h-16 flex-none">
+    <div class="w-full px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="../../index.html" class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center text-white shrink-0"><i data-lucide="sparkles" class="w-5 h-5"></i></a>
+        <div class="flex items-center gap-2 truncate">
+          <a href="../../index.html" class="text-sm font-semibold text-slate-500 hover:text-slate-900 hidden sm:inline whitespace-nowrap">AI·코딩 12강</a>
+          <span class="text-slate-300 hidden sm:inline">/</span>
+          <span class="text-sm font-bold text-slate-900 truncate">11강: 나만의 AI 챗봇 만들기</span>
+        </div>
+      </div>
+      <nav class="hidden md:flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200 shrink-0" role="tablist">
+        <button type="button" id="step-btn-stage1" onclick="switchStage('stage1')" role="tab" aria-selected="true" class="px-3 py-1.5 rounded-lg text-sm font-bold flex items-center gap-1.5 bg-white text-indigo-700 shadow-sm cursor-pointer"><span class="step-num-badge w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold shrink-0">1</span><span>핵심&amp;실습</span></button>
+        <button type="button" id="step-btn-stage2" onclick="switchStage('stage2')" role="tab" aria-selected="false" class="px-3 py-1.5 rounded-lg text-sm font-bold flex items-center gap-1.5 text-slate-600 hover:text-slate-900 hover:bg-white/80 cursor-pointer"><span class="step-num-badge w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold shrink-0">2</span><span>실전 미션</span></button>
+        <button type="button" id="step-btn-stage3" onclick="switchStage('stage3')" role="tab" aria-selected="false" class="px-3 py-1.5 rounded-lg text-sm font-bold flex items-center gap-1.5 text-slate-600 hover:text-slate-900 hover:bg-white/80 cursor-pointer"><span class="step-num-badge w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold shrink-0">3</span><span>스피드 퀴즈</span></button>
+      </nav>
+    </div>
+  </header>
+  <div class="md:hidden bg-white border-b border-slate-200 px-3 py-2 flex items-center gap-1">
+    <button type="button" id="m-step-btn-stage1" onclick="switchStage('stage1')" class="flex-1 py-2 rounded-lg text-center text-sm font-bold bg-indigo-50 text-indigo-700 cursor-pointer">1. 핵심&amp;실습</button>
+    <button type="button" id="m-step-btn-stage2" onclick="switchStage('stage2')" class="flex-1 py-2 rounded-lg text-center text-sm font-bold text-slate-600 cursor-pointer">2. 실전 미션</button>
+    <button type="button" id="m-step-btn-stage3" onclick="switchStage('stage3')" class="flex-1 py-2 rounded-lg text-center text-sm font-bold text-slate-600 cursor-pointer">3. 퀴즈</button>
+  </div>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <section id="stage-content-stage1" class="space-y-6">
+      <div class="rounded-2xl p-5 sm:p-6 bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900 text-white shadow-lg space-y-4">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/25 border border-indigo-400/30 text-cyan-300 text-sm font-bold"><i data-lucide="message-circle" class="w-4 h-4"></i><span>시즌 4 · 11강 핵심 요약</span></div>
+        <h1 class="text-xl sm:text-2xl font-extrabold leading-snug">직접 규칙을 가르쳐서 나만의 챗봇을 동작시켜 보자!</h1>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-sm">
+          <div class="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 font-medium">알파: 기본 대화창 연결</div>
+          <div class="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 font-medium">베타: 키워드·추천 칩 추가</div>
+          <div class="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 font-medium">모르면 기본 안내 멘트 출력</div>
+        </div>
+      </div>
+
+      <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2"><i data-lucide="sparkles" class="w-5 h-5 text-indigo-600"></i><span>미니 AI 챗봇 실험실 (직접 학습 가능)</span></h2>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="sendChat('안녕')" class="px-3 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-sm font-bold cursor-pointer">안녕</button>
+          <button type="button" onclick="sendChat('급식')" class="px-3 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-sm font-bold cursor-pointer">급식 뭐야?</button>
+          <button type="button" onclick="sendChat('힌트')" class="px-3 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-sm font-bold cursor-pointer">코딩 힌트 줘</button>
+        </div>
+
+        <div id="chat-log" class="p-4 rounded-xl bg-slate-900 text-slate-100 space-y-2.5 h-56 overflow-y-auto text-sm">
+          <div class="px-3.5 py-2 rounded-xl bg-slate-800 text-cyan-200 max-w-md"><strong>챗봇:</strong> 안녕! 궁금한 걸 물어보거나 아래에서 새 규칙을 가르쳐줘.</div>
+        </div>
+
+        <div class="flex gap-2">
+          <input id="chat-input" type="text" placeholder="챗봇에게 말 걸기..." onkeydown="if(event.key==='Enter')sendChat()" class="flex-1 p-2.5 rounded-xl border border-slate-300 text-sm font-medium">
+          <button type="button" onclick="sendChat()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold cursor-pointer">전송</button>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <span class="text-sm font-bold text-slate-700 block">새 지식 가르치기 (키워드 → 답변)</span>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="rule-kw" type="text" placeholder="키워드 (예: 숙제)" class="p-2 rounded-lg border border-slate-300 bg-white text-sm">
+            <input id="rule-ans" type="text" placeholder="답변 (예: 내일까지 1문제만!)" class="p-2 rounded-lg border border-slate-300 bg-white text-sm sm:col-span-2">
+          </div>
+          <button type="button" onclick="addRule()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold cursor-pointer">규칙 추가하기</button>
+        </div>
+      </article>
+
+      <div class="flex justify-end"><button type="button" onclick="switchStage('stage2')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm cursor-pointer"><span>다음: 실전 AI 미션</span><i data-lucide="arrow-right" class="w-4 h-4"></i></button></div>
+    </section>
+
+    <section id="stage-content-stage2" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div><h2 class="text-lg font-bold text-slate-900">실전 AI 미션</h2><p class="text-sm text-slate-500">챗봇 UI를 진짜 메신저처럼 업그레이드해 보세요.</p></div>
+        <div class="flex items-center gap-2" role="tablist">
+          <button type="button" data-mission-tab="0" onclick="switchMission(0)" aria-selected="true" class="px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-sm cursor-pointer">미션 1</button>
+          <button type="button" data-mission-tab="1" onclick="switchMission(1)" aria-selected="false" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">미션 2</button>
+          <button type="button" data-mission-tab="2" onclick="switchMission(2)" aria-selected="false" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">미션 3</button>
+        </div>
+      </div>
+      <article data-mission-card="0" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-3"><h3 class="text-base font-bold text-slate-900">미션 1. 나만의 챗봇 웹앱 파일 생성</h3><button type="button" onclick="copyPromptText(this, 'prompt-1')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer"><i data-lucide="copy" class="w-4 h-4"></i><span>복사</span></button></div>
+        <div id="prompt-1" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">HTML 파일 1개로 작동하는 "학교 생활 도우미 챗봇"을 만들어줘.
+기능: 말풍선 UI, 빠른 질문 버튼 3개, 엔터키 전송, 규칙 배열 검색.</div>
+        <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> 필요한 핵심 기능 4가지만 딱 적으면 군더더기 없는 코드가 나옵니다.</p>
+      </article>
+      <article data-mission-card="1" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-3"><h3 class="text-base font-bold text-slate-900">미션 2. 타이핑 중... 효과 넣기</h3><button type="button" onclick="copyPromptText(this, 'prompt-2')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer"><i data-lucide="copy" class="w-4 h-4"></i><span>복사</span></button></div>
+        <div id="prompt-2" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">챗봇이 답하기 전 0.5초 동안 "생각 중..." 표시를 띄웠다가
+말풍선이 부드럽게 나타나도록 코드를 수정해줘.</div>
+        <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> 아주 짧은 지연 효과가 실제 AI와 대화하는 느낌을 크게 살려줍니다.</p>
+      </article>
+      <article data-mission-card="2" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-3"><h3 class="text-base font-bold text-slate-900">미션 3. 대화 내용 localStorage 저장</h3><button type="button" onclick="copyPromptText(this, 'prompt-3')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer"><i data-lucide="copy" class="w-4 h-4"></i><span>복사</span></button></div>
+        <div id="prompt-3" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">새로고침해도 이전 채팅 기록이 남아있도록 localStorage에 저장하고,
+"대화 지우기" 버튼을 하나 추가해줘.</div>
+        <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> 5강에서 배운 저장 기술을 챗봇에도 그대로 재사용할 수 있어요.</p>
+      </article>
+      <div class="flex items-center justify-between">
+        <button type="button" onclick="switchStage('stage1')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer"><i data-lucide="arrow-left" class="w-4 h-4"></i><span>이전: 핵심&amp;실습</span></button>
+        <button type="button" onclick="switchStage('stage3')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm cursor-pointer"><span>다음: 스피드 퀴즈</span><i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+      </div>
+    </section>
+
+    <section id="stage-content-stage3" class="hidden space-y-6">
+      <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2"><h2 class="text-lg font-bold text-slate-900 flex items-center gap-2"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i><span>스피드 퀴즈 3문제</span></h2><span id="quiz-counter" class="text-sm font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">0 / 3 정답</span></div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-indigo-600 rounded-full transition-all duration-300 w-0"></div></div>
+        <div id="speed-quiz-container" class="space-y-3"></div>
+      </article>
+      <article id="completion-card" class="hidden rounded-2xl p-6 bg-gradient-to-r from-emerald-900 via-slate-900 to-indigo-950 text-white border-2 border-emerald-500/50 shadow-lg flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-1"><h3 class="text-lg font-bold text-emerald-300">11강 클리어! 마지막 12강이 열렸어요</h3><p class="text-sm text-slate-300">유저 테스트와 데모데이 발표로 과정을 멋지게 마무리하세요!</p></div>
+        <a href="../12-demo-day/index.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm"><span>12강으로 이동</span><i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+      </article>
+      <article class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 space-y-3">
+        <h3 class="text-base font-bold text-cyan-300 flex items-center gap-2"><i data-lucide="book-open" class="w-4 h-4"></i><span>용어 더보기</span></h3>
+        <details class="rounded-xl bg-slate-800 border border-slate-700 p-4"><summary class="text-base font-bold cursor-pointer">키워드 매칭</summary><span class="text-sm font-mono text-slate-400 block mt-1">Keyword Matching</span><p class="text-sm text-slate-300 mt-2">사용자 문장에 특정 단어가 포함되었는지 확인해 알맞은 답을 고르는 방식입니다.</p></details>
+        <details class="rounded-xl bg-slate-800 border border-slate-700 p-4"><summary class="text-base font-bold cursor-pointer">폴백 응답</summary><span class="text-sm font-mono text-slate-400 block mt-1">Fallback Response</span><p class="text-sm text-slate-300 mt-2">챗봇이 이해하지 못한 질문을 받았을 때 대신 보여주는 기본 안내 문장입니다.</p></details>
+      </article>
+      <div class="flex justify-start"><button type="button" onclick="switchStage('stage2')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer"><i data-lucide="arrow-left" class="w-4 h-4"></i><span>이전: 실전 미션</span></button></div>
+    </section>
+  </main>
+  <footer class="w-full px-4 sm:px-6 lg:px-8 py-5 border-t border-slate-200 bg-white text-center text-sm text-slate-500">AI·코딩 12강 · 모든 실습은 브라우저 안에서 바로 동작합니다.</footer>
+
+  <script>
+    var botRules = [
+      { kw: '안녕', ans: '반가워! 오늘도 멋진 거 만들어보자!' },
+      { kw: '급식', ans: '8강 급식 탭에서 요일별 메뉴와 칼로리를 볼 수 있어!' },
+      { kw: '힌트', ans: '큰 문제를 한 번에 짜지 말고, 입력 → 처리 → 출력 3단계로 쪼개봐!' }
+    ];
+    function addBubble(who, text) {
+      var log = document.getElementById('chat-log');
+      var div = document.createElement('div');
+      div.className = who === 'user'
+        ? 'ml-auto px-3.5 py-2 rounded-xl bg-indigo-600 text-white max-w-md w-fit'
+        : 'px-3.5 py-2 rounded-xl bg-slate-800 text-cyan-200 max-w-md w-fit';
+      div.textContent = (who === 'user' ? '나: ' : '챗봇: ') + text;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+    function sendChat(preset) {
+      var input = document.getElementById('chat-input');
+      var msg = (preset || input.value || '').trim();
+      if (!msg) return;
+      input.value = '';
+      addBubble('user', msg);
+      var hit = botRules.find(function (r) { return msg.indexOf(r.kw) !== -1; });
+      setTimeout(function () {
+        addBubble('bot', hit ? hit.ans : '아직 잘 모르는 말이야! 아래에서 새 규칙을 가르쳐줘.');
+      }, 250);
+    }
+    function addRule() {
+      var kw = document.getElementById('rule-kw').value.trim();
+      var ans = document.getElementById('rule-ans').value.trim();
+      if (!kw || !ans) return;
+      botRules.unshift({ kw: kw, ans: ans });
+      document.getElementById('rule-kw').value = '';
+      document.getElementById('rule-ans').value = '';
+      addBubble('bot', '"' + kw + '" 규칙을 배웠어! 이제 물어봐!');
+    }
+    initSpeedQuiz({
+      lessonKey: 'ai_lesson_11',
+      questions: [
+        { q: '챗봇이 이해하지 못한 질문을 받았을 때 대신 보여주는 기본 답은?', options: ['폴백(Fallback) 응답', '에러 404'], answer: 0, explain: '친절한 폴백 문구가 있으면 대화가 끊기지 않습니다.' },
+        { q: '사용자 문장 안에 "급식"이 들어있는지 확인할 때 유용한 메서드는?', options: ['includes() / indexOf()', 'Math.random()'], answer: 0, explain: '문자열 포함 여부를 검사해 알맞은 답변을 찾습니다.' },
+        { q: '빠른 질문 버튼(추천 칩)을 넣으면 사용자가 무엇을 물어야 할지 쉽게 알 수 있다.', options: ['O (맞다)', 'X (틀리다)'], answer: 0, explain: '첫 화면에서 클릭 한 번으로 바로 대화할 수 있어 편리합니다.' }
+      ]
+    });
+  </script>
+</body>
+</html>

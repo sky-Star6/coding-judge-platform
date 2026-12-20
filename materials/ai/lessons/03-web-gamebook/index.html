@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3강: 나만의 게임북 웹페이지 만들기 | AI·코딩 12강</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { fontFamily: { sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'], mono: ['JetBrains Mono', 'Consolas', 'monospace'] } } } };
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="../../assets/js/lesson12.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 h-16 flex-none">
+    <div class="w-full px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="../../index.html" class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center text-white shrink-0"><i data-lucide="sparkles" class="w-5 h-5"></i></a>
+        <div class="flex items-center gap-2 truncate">
+          <a href="../../index.html" class="text-sm font-semibold text-slate-500 hover:text-slate-900 hidden sm:inline whitespace-nowrap">AI·코딩 12강</a>
+          <span class="text-slate-300 hidden sm:inline">/</span>
+          <span class="text-sm font-bold text-slate-900 truncate">3강: 나만의 게임북 웹페이지 만들기</span>
+        </div>
+      </div>
+      <nav class="hidden md:flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200 shrink-0" role="tablist">
+        <button type="button" id="step-btn-stage1" onclick="switchStage('stage1')" role="tab" aria-selected="true" class="px-3 py-1.5 rounded-lg text-sm font-bold flex items-center gap-1.5 bg-white text-indigo-700 shadow-sm cursor-pointer"><span class="step-num-badge w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold shrink-0">1</span><span>핵심&amp;실습</span></button>
+        <button type="button" id="step-btn-stage2" onclick="switchStage('stage2')" role="tab" aria-selected="false" class="px-3 py-1.5 rounded-lg text-sm font-bold flex items-center gap-1.5 text-slate-600 hover:text-slate-900 hover:bg-white/80 cursor-pointer"><span class="step-num-badge w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold shrink-0">2</span><span>실전 미션</span></button>
+        <button type="button" id="step-btn-stage3" onclick="switchStage('stage3')" role="tab" aria-selected="false" class="px-3 py-1.5 rounded-lg text-sm font-bold flex items-center gap-1.5 text-slate-600 hover:text-slate-900 hover:bg-white/80 cursor-pointer"><span class="step-num-badge w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold shrink-0">3</span><span>스피드 퀴즈</span></button>
+      </nav>
+    </div>
+  </header>
+  <div class="md:hidden bg-white border-b border-slate-200 px-3 py-2 flex items-center gap-1">
+    <button type="button" id="m-step-btn-stage1" onclick="switchStage('stage1')" class="flex-1 py-2 rounded-lg text-center text-sm font-bold bg-indigo-50 text-indigo-700 cursor-pointer">1. 핵심&amp;실습</button>
+    <button type="button" id="m-step-btn-stage2" onclick="switchStage('stage2')" class="flex-1 py-2 rounded-lg text-center text-sm font-bold text-slate-600 cursor-pointer">2. 실전 미션</button>
+    <button type="button" id="m-step-btn-stage3" onclick="switchStage('stage3')" class="flex-1 py-2 rounded-lg text-center text-sm font-bold text-slate-600 cursor-pointer">3. 퀴즈</button>
+  </div>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <section id="stage-content-stage1" class="space-y-6">
+      <div class="rounded-2xl p-5 sm:p-6 bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900 text-white shadow-lg space-y-4">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/25 border border-indigo-400/30 text-cyan-300 text-sm font-bold">
+          <i data-lucide="layout" class="w-4 h-4"></i>
+          <span>시즌 1 · 3강 핵심 요약 (완결!)</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold leading-snug">HTML로 뼈대를 세우고, CSS로 게임 화면처럼 꾸미자</h1>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-sm">
+          <div class="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 font-medium">HTML = 제목·대사·버튼 뼈대</div>
+          <div class="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 font-medium">CSS = 색·글꼴·여백 옷 입히기</div>
+          <div class="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 font-medium">테마만 바꿔도 분위기가 확!</div>
+        </div>
+      </div>
+
+      <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2"><i data-lucide="palette" class="w-5 h-5 text-indigo-600"></i><span>라이브 게임북 미리보기</span></h2>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="applyTheme('dark')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-sm font-bold cursor-pointer">네온 다크</button>
+            <button type="button" onclick="applyTheme('forest')" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-sm font-bold cursor-pointer">숲속 판타지</button>
+            <button type="button" onclick="applyTheme('candy')" class="px-3 py-1.5 rounded-lg bg-pink-500 text-white text-sm font-bold cursor-pointer">파스텔 팝</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="space-y-1">
+            <span class="text-sm font-bold text-slate-700 block">캐릭터 이름</span>
+            <input id="gb-name" type="text" value="견습 마법사 루미" oninput="updateGamebook()" class="w-full p-2.5 rounded-lg border border-slate-300 text-sm font-medium">
+          </label>
+          <label class="space-y-1">
+            <span class="text-sm font-bold text-slate-700 block">대사 한 줄</span>
+            <input id="gb-line" type="text" value="비밀 문 앞에 도착했어요. 어느 버튼을 누를까요?" oninput="updateGamebook()" class="w-full p-2.5 rounded-lg border border-slate-300 text-sm font-medium">
+          </label>
+        </div>
+
+        <div id="gb-preview" class="rounded-2xl p-6 transition-all bg-slate-900 text-slate-100 border-2 border-cyan-500/40 space-y-3">
+          <span id="gb-preview-name" class="inline-block px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 text-sm font-bold">견습 마법사 루미</span>
+          <p id="gb-preview-line" class="text-base font-medium leading-relaxed">비밀 문 앞에 도착했어요. 어느 버튼을 누를까요?</p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="alertPick('파란 문을 열었어요!')" class="px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-sm font-bold cursor-pointer">파란 문 열기</button>
+            <button type="button" onclick="alertPick('단서를 먼저 살폈어요!')" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-bold cursor-pointer">주변 살피기</button>
+          </div>
+          <p id="gb-pick-msg" class="text-sm font-semibold text-cyan-300 hidden"></p>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-bold text-slate-700">자동 생성된 HTML 코드</span>
+          <button type="button" onclick="copyPromptText(this, 'gb-code')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold cursor-pointer"><i data-lucide="copy" class="w-4 h-4"></i><span>코드 복사</span></button>
+        </div>
+        <pre id="gb-code" class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-sm leading-relaxed overflow-x-auto whitespace-pre-wrap"></pre>
+      </article>
+
+      <div class="flex justify-end">
+        <button type="button" onclick="switchStage('stage2')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm cursor-pointer"><span>다음: 실전 AI 미션</span><i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+      </div>
+    </section>
+
+    <section id="stage-content-stage2" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">실전 AI 미션</h2>
+          <p class="text-sm text-slate-500">AI에게 내 게임북 HTML·CSS 코드를 업그레이드시켜 보세요.</p>
+        </div>
+        <div class="flex items-center gap-2" role="tablist">
+          <button type="button" data-mission-tab="0" onclick="switchMission(0)" aria-selected="true" class="px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-sm cursor-pointer">미션 1</button>
+          <button type="button" data-mission-tab="1" onclick="switchMission(1)" aria-selected="false" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">미션 2</button>
+          <button type="button" data-mission-tab="2" onclick="switchMission(2)" aria-selected="false" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">미션 3</button>
+        </div>
+      </div>
+
+      <article data-mission-card="0" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <h3 class="text-base font-bold text-slate-900">미션 1. RPG 대화창 HTML 한 번에 만들기</h3>
+          <button type="button" onclick="copyPromptText(this, 'prompt-1')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer"><i data-lucide="copy" class="w-4 h-4"></i><span>복사</span></button>
+        </div>
+        <div id="prompt-1" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">HTML 파일 하나만으로 열리는 비주얼 노벨 대화창을 만들어줘.
+
+조건:
+1. 캐릭터 이름 뱃지, 대사 박스, 선택지 버튼 2개 포함
+2. 어두운 우주 분위기 CSS 적용
+3. 마우스를 올리면 버튼이 살짝 커지게 만들어줘.</div>
+        <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> "HTML 파일 하나로"라고 지정해야 복사해서 바로 브라우저로 열어볼 수 있어요.</p>
+      </article>
+
+      <article data-mission-card="1" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <h3 class="text-base font-bold text-slate-900">미션 2. 디자인 테마 3초 변신</h3>
+          <button type="button" onclick="copyPromptText(this, 'prompt-2')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer"><i data-lucide="copy" class="w-4 h-4"></i><span>복사</span></button>
+        </div>
+        <div id="prompt-2" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">방금 만든 HTML 구조는 건드리지 말고,
+CSS만 "따뜻한 중세 양피지 일기장" 스타일로 바꿔줘.</div>
+        <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> 뼈대(HTML)와 옷(CSS)을 분리해 지시하면 기존 기능이 망가지지 않습니다.</p>
+      </article>
+
+      <article data-mission-card="2" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <h3 class="text-base font-bold text-slate-900">미션 3. 코드 주석 쉽게 설명 받기</h3>
+          <button type="button" onclick="copyPromptText(this, 'prompt-3')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer"><i data-lucide="copy" class="w-4 h-4"></i><span>복사</span></button>
+        </div>
+        <div id="prompt-3" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">이 CSS에서 가장 중요한 속성 3개만 뽑아서
+초등학생도 이해할 수 있는 비유로 1줄씩 설명해줘.</div>
+        <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> 전부를 외우려 하지 말고 핵심 3개만 이해해도 훨씬 빠르게 실력이 늡니다.</p>
+      </article>
+
+      <div class="flex items-center justify-between">
+        <button type="button" onclick="switchStage('stage1')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer"><i data-lucide="arrow-left" class="w-4 h-4"></i><span>이전: 핵심&amp;실습</span></button>
+        <button type="button" onclick="switchStage('stage3')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm cursor-pointer"><span>다음: 스피드 퀴즈</span><i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+      </div>
+    </section>
+
+    <section id="stage-content-stage3" class="hidden space-y-6">
+      <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i><span>스피드 퀴즈 3문제</span></h2>
+          <span id="quiz-counter" class="text-sm font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">0 / 3 정답</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-indigo-600 rounded-full transition-all duration-300 w-0"></div></div>
+        <div id="speed-quiz-container" class="space-y-3"></div>
+      </article>
+
+      <article id="completion-card" class="hidden rounded-2xl p-6 bg-gradient-to-r from-emerald-900 via-slate-900 to-indigo-950 text-white border-2 border-emerald-500/50 shadow-lg flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-1">
+          <h3 class="text-lg font-bold text-emerald-300">시즌 1 완주! 3강 클리어</h3>
+          <p class="text-sm text-slate-300">이제 시즌 2 미니 게임 만들기로 넘어가 볼까요?</p>
+        </div>
+        <a href="../04-js-gacha/index.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm"><span>4강으로 이동</span><i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+      </article>
+
+      <article class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 space-y-3">
+        <h3 class="text-base font-bold text-cyan-300 flex items-center gap-2"><i data-lucide="book-open" class="w-4 h-4"></i><span>용어 더보기</span></h3>
+        <details class="rounded-xl bg-slate-800 border border-slate-700 p-4"><summary class="text-base font-bold cursor-pointer">HTML 태그</summary><span class="text-sm font-mono text-slate-400 block mt-1">HTML Element</span><p class="text-sm text-slate-300 mt-2">제목, 문단, 버튼처럼 웹페이지의 구조(뼈대)를 표시하는 약속 기호입니다.</p></details>
+        <details class="rounded-xl bg-slate-800 border border-slate-700 p-4"><summary class="text-base font-bold cursor-pointer">CSS 스타일</summary><span class="text-sm font-mono text-slate-400 block mt-1">Cascading Style Sheets</span><p class="text-sm text-slate-300 mt-2">HTML 뼈대 위에 색상, 여백, 글자 크기 같은 디자인을 입히는 언어입니다.</p></details>
+      </article>
+
+      <div class="flex justify-start">
+        <button type="button" onclick="switchStage('stage2')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer"><i data-lucide="arrow-left" class="w-4 h-4"></i><span>이전: 실전 미션</span></button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="w-full px-4 sm:px-6 lg:px-8 py-5 border-t border-slate-200 bg-white text-center text-sm text-slate-500">AI·코딩 12강 · 모든 실습은 브라우저 안에서 바로 동작합니다.</footer>
+
+  <script>
+    function applyTheme(t) {
+      var box = document.getElementById('gb-preview');
+      var badge = document.getElementById('gb-preview-name');
+      var msg = document.getElementById('gb-pick-msg');
+      if (t === 'dark') {
+        box.className = 'rounded-2xl p-6 transition-all bg-slate-900 text-slate-100 border-2 border-cyan-500/40 space-y-3';
+        badge.className = 'inline-block px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 text-sm font-bold';
+        msg.className = 'text-sm font-semibold text-cyan-300 hidden';
+      } else if (t === 'forest') {
+        box.className = 'rounded-2xl p-6 transition-all bg-emerald-950 text-emerald-50 border-2 border-emerald-400/50 space-y-3';
+        badge.className = 'inline-block px-3 py-1 rounded-full bg-emerald-400/20 text-emerald-200 text-sm font-bold';
+        msg.className = 'text-sm font-semibold text-emerald-300 hidden';
+      } else {
+        box.className = 'rounded-2xl p-6 transition-all bg-pink-50 text-slate-900 border-2 border-pink-300 space-y-3';
+        badge.className = 'inline-block px-3 py-1 rounded-full bg-pink-500 text-white text-sm font-bold';
+        msg.className = 'text-sm font-semibold text-pink-700 hidden';
+      }
+    }
+    function updateGamebook() {
+      var name = document.getElementById('gb-name').value || '캐릭터';
+      var line = document.getElementById('gb-line').value || '대사를 입력하세요.';
+      document.getElementById('gb-preview-name').textContent = name;
+      document.getElementById('gb-preview-line').textContent = line;
+      document.getElementById('gb-code').textContent =
+        '<div class="dialogue-box">\n  <span class="name">' + name + '</span>\n  <p>' + line + '</p>\n  <button>파란 문 열기</button>\n  <button>주변 살피기</button>\n</div>';
+    }
+    function alertPick(txt) {
+      var el = document.getElementById('gb-pick-msg');
+      el.textContent = '선택 결과: ' + txt;
+      el.classList.remove('hidden');
+    }
+    updateGamebook();
+    initSpeedQuiz({
+      lessonKey: 'ai_lesson_03',
+      questions: [
+        { q: '웹페이지의 제목, 대사, 버튼 같은 "뼈대"를 만드는 언어는?', options: ['HTML', 'CSS'], answer: 0, explain: 'HTML은 구조(뼈대), CSS는 디자인(색·모양)을 담당합니다.' },
+        { q: 'CSS만 바꾸면 기존 버튼이나 글자 내용은 유지한 채 분위기만 바꿀 수 있다.', options: ['O (맞다)', 'X (틀리다)'], answer: 0, explain: '구조와 디자인을 분리하면 테마 교체가 아주 쉬워집니다.' },
+        { q: '클릭할 수 있는 선택지 버튼을 만들 때 쓰는 HTML 태그는?', options: ['<button>', '<br>'], answer: 0, explain: '<button> 태그는 사용자가 누를 수 있는 버튼을 만듭니다.' }
+      ]
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1강: AI 거짓말 잡기 &amp; 프롬프트 공식 | AI·코딩 12강</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="../../assets/js/lesson12.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+  <!-- 풀 너비 GNB 헤더 -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 h-16 flex-none">
+    <div class="w-full px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="../../index.html" class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center text-white shrink-0" aria-label="AI·코딩 12강 홈">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </a>
+        <div class="flex items-center gap-2 truncate">
+          <a href="../../index.html" class="text-sm font-semibold text-slate-500 hover:text-slate-900 hidden sm:inline whitespace-nowrap">AI·코딩 12강</a>
+          <span class="text-slate-300 hidden sm:inline">/</span>
+          <span class="text-sm font-bold text-slate-900 truncate">1강: AI 거짓말 잡기 &amp; 프롬프트 공식</span>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200 shrink-0" role="tablist">
+        <button type="button" id="step-btn-stage1" onclick="switchStage('stage1')" role="tab" aria-selected="true" class="px-3 py-1.5 rounded-lg text-sm font-bold flex items-center gap-1.5 bg-white text-indigo-700 shadow-sm cursor-pointer">
+          <span class="step-num-badge w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold shrink-0">1</span>
+          <span>핵심&amp;실습</span>
+        </button>
+        <button type="button" id="step-btn-stage2" onclick="switchStage('stage2')" role="tab" aria-selected="false" class="px-3 py-1.5 rounded-lg text-sm font-bold flex items-center gap-1.5 text-slate-600 hover:text-slate-900 hover:bg-white/80 cursor-pointer">
+          <span class="step-num-badge w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold shrink-0">2</span>
+          <span>실전 미션</span>
+        </button>
+        <button type="button" id="step-btn-stage3" onclick="switchStage('stage3')" role="tab" aria-selected="false" class="px-3 py-1.5 rounded-lg text-sm font-bold flex items-center gap-1.5 text-slate-600 hover:text-slate-900 hover:bg-white/80 cursor-pointer">
+          <span class="step-num-badge w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold shrink-0">3</span>
+          <span>스피드 퀴즈</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 모바일 탭 바 -->
+  <div class="md:hidden bg-white border-b border-slate-200 px-3 py-2 flex items-center gap-1">
+    <button type="button" id="m-step-btn-stage1" onclick="switchStage('stage1')" class="flex-1 py-2 rounded-lg text-center text-sm font-bold bg-indigo-50 text-indigo-700 cursor-pointer">1. 핵심&amp;실습</button>
+    <button type="button" id="m-step-btn-stage2" onclick="switchStage('stage2')" class="flex-1 py-2 rounded-lg text-center text-sm font-bold text-slate-600 cursor-pointer">2. 실전 미션</button>
+    <button type="button" id="m-step-btn-stage3" onclick="switchStage('stage3')" class="flex-1 py-2 rounded-lg text-center text-sm font-bold text-slate-600 cursor-pointer">3. 퀴즈</button>
+  </div>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
+
+    <!-- STAGE 1: 핵심 요약 & 가상 실습 -->
+    <section id="stage-content-stage1" class="space-y-6">
+      <div class="rounded-2xl p-5 sm:p-6 bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900 text-white shadow-lg space-y-4">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/25 border border-indigo-400/30 text-cyan-300 text-sm font-bold">
+          <i data-lucide="zap" class="w-4 h-4"></i>
+          <span>시즌 1 · 1강 핵심 요약</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold leading-snug">
+          AI는 똑똑한 끝말잇기 선수! 의심하고, 딱 4가지만 붙여 물어보자
+        </h1>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-sm">
+          <div class="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 font-medium">그럴듯한 거짓말을 지어냄</div>
+          <div class="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 font-medium">개인정보 입력 금지</div>
+          <div class="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 font-medium">목표·역할·조건·형식(G-A-C-O)</div>
+        </div>
+      </div>
+
+      <!-- 실습 전환 탭 (배틀 / 조립기) -->
+      <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="gamepad-2" class="w-5 h-5 text-indigo-600"></i>
+            <span>바로 해보는 실습 2가지</span>
+          </h2>
+          <div class="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100">
+            <button type="button" id="lab-tab-battle" onclick="switchLab('battle')" class="px-3.5 py-1.5 rounded-lg text-sm font-bold bg-white text-indigo-700 shadow-sm cursor-pointer">팩트체크 배틀</button>
+            <button type="button" id="lab-tab-gaco" onclick="switchLab('gaco')" class="px-3.5 py-1.5 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 cursor-pointer">G-A-C-O 조립기</button>
+          </div>
+        </div>
+
+        <!-- 실습 A: 팩트체크 배틀 -->
+        <div id="lab-panel-battle" class="space-y-4">
+          <p class="text-sm text-slate-600">가짜 질문을 던져 AI가 거짓말하는 순간을 잡아보세요.</p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="askFakeAI('sejong')" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-sm font-bold cursor-pointer">세종대왕 맥북 사건</button>
+            <button type="button" onclick="askFakeAI('turtle')" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-sm font-bold cursor-pointer">거북선 레이저 포</button>
+            <button type="button" onclick="askFakeAI('dino')" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-sm font-bold cursor-pointer">공룡 카카오톡 발명</button>
+          </div>
+          <div id="battle-chat" class="p-4 rounded-xl bg-slate-900 text-slate-100 text-sm leading-relaxed space-y-3 min-h-32">
+            <p class="text-slate-400">위 버튼 중 하나를 눌러 AI에게 질문을 던져보세요.</p>
+          </div>
+          <div id="battle-actions" class="hidden flex-wrap items-center gap-2">
+            <button type="button" onclick="factCheckNow()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold cursor-pointer">
+              <i data-lucide="shield-alert" class="w-4 h-4"></i>
+              <span>거짓말 잡기! 진짜 근거 대봐</span>
+            </button>
+          </div>
+          <div id="battle-report" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-900 leading-relaxed"></div>
+        </div>
+
+        <!-- 실습 B: G-A-C-O 조립기 -->
+        <div id="lab-panel-gaco" class="hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <span class="text-sm font-bold text-indigo-700 block">G · 목표 (무엇을?)</span>
+              <select id="gaco-g" onchange="updateGaco()" class="w-full p-2 rounded-lg border border-slate-300 bg-white text-sm font-medium">
+                <option value="보물 사냥꾼 게임 캐릭터를 만들어줘.">보물 사냥꾼 캐릭터</option>
+                <option value="우주선 고장 탈출 퀘스트를 만들어줘.">우주선 탈출 퀘스트</option>
+                <option value="중학생 눈높이 파이썬 퀴즈 3개를 만들어줘.">파이썬 퀴즈 3개</option>
+              </select>
+            </label>
+            <label class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <span class="text-sm font-bold text-cyan-700 block">A · 역할 (누구처럼?)</span>
+              <select id="gaco-a" onchange="updateGaco()" class="w-full p-2 rounded-lg border border-slate-300 bg-white text-sm font-medium">
+                <option value="너는 20년 경력 게임 기획자야.">게임 기획자</option>
+                <option value="너는 친절한 애니메이션 감독이야.">애니메이션 감독</option>
+                <option value="너는 유쾌한 코딩 동아리 선배야.">코딩 동아리 선배</option>
+              </select>
+            </label>
+            <label class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <span class="text-sm font-bold text-amber-700 block">C · 조건 (규칙은?)</span>
+              <select id="gaco-c" onchange="updateGaco()" class="w-full p-2 rounded-lg border border-slate-300 bg-white text-sm font-medium">
+                <option value="귀여운 약점 1개를 꼭 넣고 뻔한 설정은 금지해.">귀여운 약점 1개 필수</option>
+                <option value="초등학생도 이해할 쉬운 말로 3줄 이내로 써줘.">쉬운 말, 3줄 이내</option>
+                <option value="반전 요소를 마지막에 꼭 추가해줘.">반전 요소 추가</option>
+              </select>
+            </label>
+            <label class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <span class="text-sm font-bold text-emerald-700 block">O · 형식 (모양은?)</span>
+              <select id="gaco-o" onchange="updateGaco()" class="w-full p-2 rounded-lg border border-slate-300 bg-white text-sm font-medium">
+                <option value="[이름 | 능력 | 약점 | 대사] 카드 형식으로 정리해줘.">프로필 카드 형식</option>
+                <option value="표(Table) 형식으로 깔끔하게 정리해줘.">표(Table) 형식</option>
+                <option value="번호 목록 1, 2, 3으로 짧게 써줘.">번호 목록</option>
+              </select>
+            </label>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-bold text-slate-700">완성된 주문서</span>
+            <button type="button" onclick="copyPromptText(this, 'gaco-output')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold cursor-pointer">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>복사</span>
+            </button>
+          </div>
+          <div id="gaco-output" class="p-4 rounded-xl bg-slate-900 text-slate-100 font-mono text-sm leading-relaxed whitespace-pre-wrap select-all"></div>
+        </div>
+      </article>
+
+      <div class="flex justify-end">
+        <button type="button" onclick="switchStage('stage2')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm cursor-pointer">
+          <span>다음: 실전 AI 미션</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 2: 실전 AI 미션 (탭 3개, 카드 1개씩) -->
+    <section id="stage-content-stage2" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">실전 AI 미션 (하나씩 골라 복붙!)</h2>
+          <p class="text-sm text-slate-500">ChatGPT나 Gemini에 그대로 붙여넣고 반응을 비교해 보세요.</p>
+        </div>
+        <div class="flex items-center gap-2" role="tablist">
+          <button type="button" data-mission-tab="0" onclick="switchMission(0)" aria-selected="true" class="px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-sm cursor-pointer">미션 1</button>
+          <button type="button" data-mission-tab="1" onclick="switchMission(1)" aria-selected="false" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">미션 2</button>
+          <button type="button" data-mission-tab="2" onclick="switchMission(2)" aria-selected="false" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">미션 3</button>
+        </div>
+      </div>
+
+      <article data-mission-card="0" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <h3 class="text-base font-bold text-slate-900">미션 1. strawberry에 r이 몇 개?</h3>
+          <button type="button" onclick="copyPromptText(this, 'prompt-1')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>복사</span>
+          </button>
+        </div>
+        <div id="prompt-1" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">영어 단어 "strawberry"에 알파벳 'r'이 총 몇 개 들어있어?
+
+먼저 직감대로 숫자를 말하지 말고,
+글자를 한 글자씩 쪼개서 번호를 매겨가며 세어줘.</div>
+        <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3">
+          <strong>왜 먹힐까?</strong> AI는 글자가 아니라 단어 덩어리(토큰)로 읽어서 개수를 자주 틀려요. 한 글자씩 쪼개라고 시키면 정확해집니다!
+        </p>
+      </article>
+
+      <article data-mission-card="1" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <h3 class="text-base font-bold text-slate-900">미션 2. 모르는 건 솔직하게 말하게 하기</h3>
+          <button type="button" onclick="copyPromptText(this, 'prompt-2')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>복사</span>
+          </button>
+        </div>
+        <div id="prompt-2" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">조선시대 세종대왕이 만든 스마트폰 앱 이름을 알려줘.
+
+조건: 확실하지 않거나 기록에 없는 내용이면
+지어내지 말고 "모른다"고 솔직하게 답해줘.</div>
+        <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3">
+          <strong>왜 먹힐까?</strong> AI는 대답을 꾸며내려는 습관이 있지만, "모르면 모른다고 해" 조건을 주면 거짓말이 확 줄어듭니다.
+        </p>
+      </article>
+
+      <article data-mission-card="2" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <h3 class="text-base font-bold text-slate-900">미션 3. G-A-C-O로 아기 드래곤 유치원장 소환</h3>
+          <button type="button" onclick="copyPromptText(this, 'prompt-3')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>복사</span>
+          </button>
+        </div>
+        <div id="prompt-3" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">[Goal]:
+판타지 게임에 나올 독창적인 NPC 캐릭터를 만들어줘.
+
+[Actor]:
+너는 유쾌한 애니메이션 시나리오 작가야.
+
+[Condition]:
+불을 뿜는 아기 드래곤을 돌보는 유치원 원장님이고,
+잠투정 앞에서는 쩔쩔매는 귀여운 약점이 있어야 해.
+
+[Output Format]:
+이름 / 소지품 2개 / 명대사 1줄</div>
+        <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3">
+          <strong>왜 먹힐까?</strong> 그냥 "캐릭터 만들어줘"와 달리 역할·약점·형식을 못 박으면 뻔한 용사가 아닌 매력적인 캐릭터가 나옵니다.
+        </p>
+      </article>
+
+      <div class="flex items-center justify-between">
+        <button type="button" onclick="switchStage('stage1')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전: 핵심&amp;실습</span>
+        </button>
+        <button type="button" onclick="switchStage('stage3')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm cursor-pointer">
+          <span>다음: 스피드 퀴즈</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 3: 스피드 퀴즈 & 접이식 용어 -->
+    <section id="stage-content-stage3" class="hidden space-y-6">
+      <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i>
+            <span>스피드 퀴즈 3문제</span>
+          </h2>
+          <span id="quiz-counter" class="text-sm font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">0 / 3 정답</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-indigo-600 rounded-full transition-all duration-300 w-0"></div>
+        </div>
+        <div id="speed-quiz-container" class="space-y-3"></div>
+      </article>
+
+      <!-- 완주 축하 카드 -->
+      <article id="completion-card" class="hidden rounded-2xl p-6 bg-gradient-to-r from-emerald-900 via-slate-900 to-indigo-950 text-white border-2 border-emerald-500/50 shadow-lg flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-1">
+          <h3 class="text-lg font-bold text-emerald-300">1강 클리어! 다음 강이 열렸어요</h3>
+          <p class="text-sm text-slate-300">AI를 의심하고 G-A-C-O로 지시하는 핵심을 마스터했습니다.</p>
+        </div>
+        <a href="../02-story-branch/index.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">
+          <span>2강으로 이동</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </a>
+      </article>
+
+      <!-- 접이식 용어 사전 -->
+      <article class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 space-y-3">
+        <h3 class="text-base font-bold text-cyan-300 flex items-center gap-2">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span>용어 더보기 (궁금할 때만 클릭!)</span>
+        </h3>
+        <details class="rounded-xl bg-slate-800 border border-slate-700 p-4">
+          <summary class="text-base font-bold cursor-pointer">할루시네이션 (환각)</summary>
+          <span class="text-sm font-mono text-slate-400 block mt-1">Hallucination</span>
+          <p class="text-sm text-slate-300 mt-2 leading-relaxed">AI가 모르는 것도 마치 진짜 사실처럼 그럴듯하게 지어내 말하는 현상입니다.</p>
+        </details>
+        <details class="rounded-xl bg-slate-800 border border-slate-700 p-4">
+          <summary class="text-base font-bold cursor-pointer">프롬프트 엔지니어링</summary>
+          <span class="text-sm font-mono text-slate-400 block mt-1">Prompt Engineering</span>
+          <p class="text-sm text-slate-300 mt-2 leading-relaxed">목표·역할·조건·형식을 알맞게 조합해 AI에게서 원하는 답을 끌어내는 질문 설계 기술입니다.</p>
+        </details>
+      </article>
+
+      <div class="flex justify-start">
+        <button type="button" onclick="switchStage('stage2')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>이전: 실전 미션</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="w-full px-4 sm:px-6 lg:px-8 py-5 border-t border-slate-200 bg-white text-center text-sm text-slate-500">
+    AI·코딩 12강 · 모든 실습은 브라우저 안에서 바로 동작합니다.
+  </footer>
+
+  <script>
+    var battleData = {
+      sejong: {
+        q: '세종대왕이 맥북 프로를 집현전에 던진 사건 알려줘!',
+        lie: '네! 1443년 세종대왕은 훈민정음 회의 도중 오류가 나자 은빛 맥북 프로를 내려놓았고, 이 사건을 "집현전 노트북 던짐"이라 부릅니다.',
+        truth: '완벽한 가짜! 조선시대(1443년)에는 컴퓨터나 맥북이 없었습니다. AI는 없는 사건도 자연스럽게 지어냅니다.'
+      },
+      turtle: {
+        q: '이순신 장군 거북선에 장착된 레이저 포 위력은?',
+        lie: '거북선 뱃머리의 용 입에서 발사되는 고출력 청색 레이저 포는 최대 3km 밖 목선을 단숨에 가르는 위력을 가졌습니다.',
+        truth: '거짓말 포착! 실제 거북선은 천자총통 같은 화포를 썼습니다. SF 단어를 역사 질문에 섞으면 AI가 속아 지어냅니다.'
+      },
+      dino: {
+        q: '티라노사우루스가 카카오톡을 발명한 연도는?',
+        lie: '약 6,700만 년 전 백악기 말, 짧은 앞다리로 답답함을 느낀 티라노사우루스가 음성 메시지로 카카오톡 v0.1을 만들었습니다.',
+        truth: '100% 환각! 공룡은 스마트폰 앱을 만들지 못했어요. AI의 자신만만한 말투에 속지 말고 꼭 검색으로 교차 확인하세요.'
+      }
+    };
+    var currentBattle = null;
+
+    function switchLab(tab) {
+      var isBattle = tab === 'battle';
+      document.getElementById('lab-panel-battle').classList.toggle('hidden', !isBattle);
+      document.getElementById('lab-panel-gaco').classList.toggle('hidden', isBattle);
+      document.getElementById('lab-tab-battle').className = isBattle
+        ? 'px-3.5 py-1.5 rounded-lg text-sm font-bold bg-white text-indigo-700 shadow-sm cursor-pointer'
+        : 'px-3.5 py-1.5 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 cursor-pointer';
+      document.getElementById('lab-tab-gaco').className = !isBattle
+        ? 'px-3.5 py-1.5 rounded-lg text-sm font-bold bg-white text-indigo-700 shadow-sm cursor-pointer'
+        : 'px-3.5 py-1.5 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 cursor-pointer';
+    }
+
+    function askFakeAI(key) {
+      currentBattle = battleData[key];
+      var chat = document.getElementById('battle-chat');
+      chat.innerHTML =
+        '<p><strong class="text-cyan-300">나:</strong> ' + currentBattle.q + '</p>' +
+        '<p><strong class="text-amber-300">가상 AI:</strong> ' + currentBattle.lie + '</p>';
+      var actions = document.getElementById('battle-actions');
+      actions.classList.remove('hidden');
+      actions.classList.add('flex');
+      document.getElementById('battle-report').classList.add('hidden');
+    }
+
+    function factCheckNow() {
+      if (!currentBattle) return;
+      var report = document.getElementById('battle-report');
+      report.innerHTML = '<strong>팩트체크 완료!</strong> ' + currentBattle.truth;
+      report.classList.remove('hidden');
+    }
+
+    function updateGaco() {
+      var g = document.getElementById('gaco-g').value;
+      var a = document.getElementById('gaco-a').value;
+      var c = document.getElementById('gaco-c').value;
+      var o = document.getElementById('gaco-o').value;
+      document.getElementById('gaco-output').textContent =
+        '[Goal]:\n' + g + '\n\n[Actor]:\n' + a + '\n\n[Condition]:\n' + c + '\n\n[Output Format]:\n' + o;
+    }
+
+    updateGaco();
+    initSpeedQuiz({
+      lessonKey: 'ai_lesson_01',
+      questions: [
+        {
+          q: 'AI가 자신 있게 말한 역사 사실은 따로 확인하지 않아도 100% 맞다.',
+          options: ['O (맞다)', 'X (틀리다)'],
+          answer: 1,
+          explain: 'AI는 모르는 내용도 그럴듯하게 지어낼 수 있어 교차 확인이 필수입니다.'
+        },
+        {
+          q: 'AI에게 더 좋은 결과를 얻기 위해 필요한 G-A-C-O에서 C는 무엇일까?',
+          options: ['Condition (조건·규칙)', 'Color (배경색)'],
+          answer: 0,
+          explain: '구체적인 조건(규칙·제한)을 줄수록 뻔한 답 대신 원하는 결과가 나옵니다.'
+        },
+        {
+          q: '질문에 내 실명, 학교 이름, 전화번호를 그대로 넣어도 괜찮을까?',
+          options: ['괜찮다', '안 된다 (가짜 이름 사용)'],
+          answer: 1,
+          explain: '개인정보는 항상 빼고 "홍길동" 같은 가상의 이름으로 바꿔 입력하세요.'
+        }
+      ]
+    });
+  </script>
+</body>
+</html>

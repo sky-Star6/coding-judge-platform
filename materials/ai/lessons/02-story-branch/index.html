@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2강: 선택지 스토리 기획 &amp; 다듬기 | AI·코딩 12강</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="../../assets/js/lesson12.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 h-16 flex-none">
+    <div class="w-full px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="../../index.html" class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center text-white shrink-0" aria-label="AI·코딩 12강 홈">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </a>
+        <div class="flex items-center gap-2 truncate">
+          <a href="../../index.html" class="text-sm font-semibold text-slate-500 hover:text-slate-900 hidden sm:inline whitespace-nowrap">AI·코딩 12강</a>
+          <span class="text-slate-300 hidden sm:inline">/</span>
+          <span class="text-sm font-bold text-slate-900 truncate">2강: 선택지 스토리 기획 &amp; 다듬기</span>
+        </div>
+      </div>
+      <nav class="hidden md:flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200 shrink-0" role="tablist">
+        <button type="button" id="step-btn-stage1" onclick="switchStage('stage1')" role="tab" aria-selected="true" class="px-3 py-1.5 rounded-lg text-sm font-bold flex items-center gap-1.5 bg-white text-indigo-700 shadow-sm cursor-pointer">
+          <span class="step-num-badge w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold shrink-0">1</span>
+          <span>핵심&amp;실습</span>
+        </button>
+        <button type="button" id="step-btn-stage2" onclick="switchStage('stage2')" role="tab" aria-selected="false" class="px-3 py-1.5 rounded-lg text-sm font-bold flex items-center gap-1.5 text-slate-600 hover:text-slate-900 hover:bg-white/80 cursor-pointer">
+          <span class="step-num-badge w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold shrink-0">2</span>
+          <span>실전 미션</span>
+        </button>
+        <button type="button" id="step-btn-stage3" onclick="switchStage('stage3')" role="tab" aria-selected="false" class="px-3 py-1.5 rounded-lg text-sm font-bold flex items-center gap-1.5 text-slate-600 hover:text-slate-900 hover:bg-white/80 cursor-pointer">
+          <span class="step-num-badge w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold shrink-0">3</span>
+          <span>스피드 퀴즈</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+  <div class="md:hidden bg-white border-b border-slate-200 px-3 py-2 flex items-center gap-1">
+    <button type="button" id="m-step-btn-stage1" onclick="switchStage('stage1')" class="flex-1 py-2 rounded-lg text-center text-sm font-bold bg-indigo-50 text-indigo-700 cursor-pointer">1. 핵심&amp;실습</button>
+    <button type="button" id="m-step-btn-stage2" onclick="switchStage('stage2')" class="flex-1 py-2 rounded-lg text-center text-sm font-bold text-slate-600 cursor-pointer">2. 실전 미션</button>
+    <button type="button" id="m-step-btn-stage3" onclick="switchStage('stage3')" class="flex-1 py-2 rounded-lg text-center text-sm font-bold text-slate-600 cursor-pointer">3. 퀴즈</button>
+  </div>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <section id="stage-content-stage1" class="space-y-6">
+      <div class="rounded-2xl p-5 sm:p-6 bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900 text-white shadow-lg space-y-4">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/25 border border-indigo-400/30 text-cyan-300 text-sm font-bold">
+          <i data-lucide="git-branch" class="w-4 h-4"></i>
+          <span>시즌 1 · 2강 핵심 요약</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold leading-snug">선택에 따라 결말이 바뀌는 이야기, 구멍(모순)까지 잡자!</h1>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-sm">
+          <div class="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 font-medium">장면 → 선택 A/B → 엔딩</div>
+          <div class="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 font-medium">최대 3단계 깊이로 단순화</div>
+          <div class="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 font-medium">앞뒤 안 맞는 모순 수정</div>
+        </div>
+      </div>
+
+      <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="map" class="w-5 h-5 text-indigo-600"></i>
+            <span>인터랙티브 스토리 실습</span>
+          </h2>
+          <div class="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100">
+            <button type="button" id="story-tab-play" onclick="switchStoryTab('play')" class="px-3.5 py-1.5 rounded-lg text-sm font-bold bg-white text-indigo-700 shadow-sm cursor-pointer">분기 트리 플레이</button>
+            <button type="button" id="story-tab-fix" onclick="switchStoryTab('fix')" class="px-3.5 py-1.5 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 cursor-pointer">모순 찾기 패치</button>
+          </div>
+        </div>
+
+        <div id="story-panel-play" class="space-y-4">
+          <div id="story-box" class="p-5 rounded-xl bg-slate-900 text-slate-100 space-y-3">
+            <span id="story-badge" class="inline-block px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 text-sm font-bold">장면 1</span>
+            <p id="story-text" class="text-base font-medium leading-relaxed"></p>
+            <div id="story-choices" class="flex flex-wrap gap-2 pt-1"></div>
+          </div>
+          <div class="flex items-center justify-between text-sm">
+            <span id="story-path" class="text-slate-500 font-mono">경로: 시작</span>
+            <button type="button" onclick="resetStory()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              <span>처음으로</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="story-panel-fix" class="hidden space-y-4">
+          <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-950 space-y-2">
+            <p class="font-bold">버그가 숨어 있는 대본</p>
+            <p>"1장: 열쇠를 줍지 않고 그냥 지나쳤다. → 2장: 잠긴 금고 문을 황금 열쇠로 활짝 열었다!"</p>
+          </div>
+          <p class="text-sm font-bold text-slate-700">가장 논리적인 패치(수정) 방법을 골라보세요.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" onclick="checkPatch(false)" class="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-400 text-sm font-bold text-slate-700 text-left cursor-pointer">그냥 "마법으로 열렸다"고 넘긴다</button>
+            <button type="button" onclick="checkPatch(true)" class="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-400 text-sm font-bold text-slate-700 text-left cursor-pointer">열쇠 없음 상태면 "잠겨 있다" 선택지로 분기한다</button>
+          </div>
+          <p id="patch-result" class="hidden p-3.5 rounded-xl text-sm font-semibold"></p>
+        </div>
+      </article>
+
+      <div class="flex justify-end">
+        <button type="button" onclick="switchStage('stage2')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm cursor-pointer">
+          <span>다음: 실전 AI 미션</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <section id="stage-content-stage2" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">실전 AI 미션</h2>
+          <p class="text-sm text-slate-500">나만의 게임북 대본을 AI와 만들고 구멍을 찾아보세요.</p>
+        </div>
+        <div class="flex items-center gap-2" role="tablist">
+          <button type="button" data-mission-tab="0" onclick="switchMission(0)" aria-selected="true" class="px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-sm cursor-pointer">미션 1</button>
+          <button type="button" data-mission-tab="1" onclick="switchMission(1)" aria-selected="false" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">미션 2</button>
+          <button type="button" data-mission-tab="2" onclick="switchMission(2)" aria-selected="false" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">미션 3</button>
+        </div>
+      </div>
+
+      <article data-mission-card="0" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <h3 class="text-base font-bold text-slate-900">미션 1. 2단계 분기 스토리 초안 뽑기</h3>
+          <button type="button" onclick="copyPromptText(this, 'prompt-1')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer">
+            <i data-lucide="copy" class="w-4 h-4"></i><span>복사</span>
+          </button>
+        </div>
+        <div id="prompt-1" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">배경: 밤의 학교 과학실 탈출
+1장 상황과 선택지 A, B를 만들고,
+각 선택의 결과로 이어지는 해피엔딩 1개와 배드엔딩 1개를 써줘.
+
+형식: 번호 트리 구조로 짧게 정리해줘.</div>
+        <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> 깊이를 2단계로 제한해야 이야기가 산으로 가지 않고 깔끔한 결말이 나옵니다.</p>
+      </article>
+
+      <article data-mission-card="1" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <h3 class="text-base font-bold text-slate-900">미션 2. AI에게 모순(버그) 감시시키기</h3>
+          <button type="button" onclick="copyPromptText(this, 'prompt-2')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer">
+            <i data-lucide="copy" class="w-4 h-4"></i><span>복사</span>
+          </button>
+        </div>
+        <div id="prompt-2" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">아래 게임 대본을 읽고 앞뒤가 안 맞는 부분(모순) 1개와
+너무 뻔한 선택지 1개를 찾아 고쳐줘.
+
+[대본]:
+1장: 손전등 배터리가 0%라 앞이 안 보인다.
+2장: 천장 메모를 멀리서 환하게 읽었다.</div>
+        <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> AI를 작가가 아니라 "깐깐한 QA 검수자"로 쓰면 논리 구멍을 빠르게 찾아줍니다.</p>
+      </article>
+
+      <article data-mission-card="2" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <h3 class="text-base font-bold text-slate-900">미션 3. 반전 엔딩 1개 추가하기</h3>
+          <button type="button" onclick="copyPromptText(this, 'prompt-3')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer">
+            <i data-lucide="copy" class="w-4 h-4"></i><span>복사</span>
+          </button>
+        </div>
+        <div id="prompt-3" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">위 스토리에 "비밀 엔딩(반전)"을 1개 추가해줘.
+조건: 앞 장면에서 놓치기 쉬운 사소한 단서 1개와 연결되게 만들어줘.</div>
+        <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> 단서를 심어두라고 조건을 주면 플레이어가 다시 해보고 싶어지는 게임이 됩니다.</p>
+      </article>
+
+      <div class="flex items-center justify-between">
+        <button type="button" onclick="switchStage('stage1')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i><span>이전: 핵심&amp;실습</span>
+        </button>
+        <button type="button" onclick="switchStage('stage3')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm cursor-pointer">
+          <span>다음: 스피드 퀴즈</span><i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <section id="stage-content-stage3" class="hidden space-y-6">
+      <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i>
+            <span>스피드 퀴즈 3문제</span>
+          </h2>
+          <span id="quiz-counter" class="text-sm font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">0 / 3 정답</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-indigo-600 rounded-full transition-all duration-300 w-0"></div>
+        </div>
+        <div id="speed-quiz-container" class="space-y-3"></div>
+      </article>
+
+      <article id="completion-card" class="hidden rounded-2xl p-6 bg-gradient-to-r from-emerald-900 via-slate-900 to-indigo-950 text-white border-2 border-emerald-500/50 shadow-lg flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-1">
+          <h3 class="text-lg font-bold text-emerald-300">2강 클리어! 다음 강이 열렸어요</h3>
+          <p class="text-sm text-slate-300">선택지 분기와 모순 패치로 탄탄한 게임 대본을 완성했습니다.</p>
+        </div>
+        <a href="../03-web-gamebook/index.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">
+          <span>3강으로 이동</span><i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </a>
+      </article>
+
+      <article class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 space-y-3">
+        <h3 class="text-base font-bold text-cyan-300 flex items-center gap-2"><i data-lucide="book-open" class="w-4 h-4"></i><span>용어 더보기</span></h3>
+        <details class="rounded-xl bg-slate-800 border border-slate-700 p-4">
+          <summary class="text-base font-bold cursor-pointer">분기 구조</summary>
+          <span class="text-sm font-mono text-slate-400 block mt-1">Branching</span>
+          <p class="text-sm text-slate-300 mt-2">사용자 선택에 따라 서로 다른 장면이나 결말로 갈라지는 흐름입니다.</p>
+        </details>
+        <details class="rounded-xl bg-slate-800 border border-slate-700 p-4">
+          <summary class="text-base font-bold cursor-pointer">설정 구멍 (모순)</summary>
+          <span class="text-sm font-mono text-slate-400 block mt-1">Plot Hole</span>
+          <p class="text-sm text-slate-300 mt-2">앞 장면과 뒷 장면의 조건이 서로 충돌하는 논리적 오류입니다.</p>
+        </details>
+      </article>
+
+      <div class="flex justify-start">
+        <button type="button" onclick="switchStage('stage2')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i><span>이전: 실전 미션</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="w-full px-4 sm:px-6 lg:px-8 py-5 border-t border-slate-200 bg-white text-center text-sm text-slate-500">AI·코딩 12강 · 모든 실습은 브라우저 안에서 바로 동작합니다.</footer>
+
+  <script>
+    var nodes = {
+      start: { badge: '장면 1', text: '어두운 동굴 입구에 갈림길이 보입니다. 왼쪽에서는 바람이, 오른쪽에서는 반짝이는 빛이 새어 나와요.', choices: [{ label: '왼쪽 바람 길', next: 'left' }, { label: '오른쪽 빛 길', next: 'right' }] },
+      left: { badge: '장면 2-A', text: '바람 끝에 비밀 쪽지를 발견! "금고 비밀번호는 777"이라고 적혀 있어요.', choices: [{ label: '출구로 달리기', next: 'happy' }, { label: '잠든 박쥐 깨우기', next: 'bad' }] },
+      right: { badge: '장면 2-B', text: '반짝이던 건 금화가 아니라 잠긴 보물 상자! 열쇠가 필요해요.', choices: [{ label: '억지로 흔들기', next: 'bad' }, { label: '돌아가기', next: 'start' }] },
+      happy: { badge: '해피 엔딩', text: '비밀번호 777로 비밀 문을 열고 무사히 탈출 성공!', choices: [] },
+      bad: { badge: '배드 엔딩', text: '쿵! 함정이 발동해서 처음부터 다시 도전해야 해요.', choices: [] }
+    };
+    var historyPath = ['시작'];
+
+    function renderNode(key, label) {
+      if (label) historyPath.push(label);
+      var n = nodes[key];
+      document.getElementById('story-badge').textContent = n.badge;
+      document.getElementById('story-text').textContent = n.text;
+      document.getElementById('story-path').textContent = '경로: ' + historyPath.join(' → ');
+      var cEl = document.getElementById('story-choices');
+      cEl.innerHTML = '';
+      n.choices.forEach(function (ch) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold cursor-pointer';
+        b.textContent = ch.label;
+        b.onclick = function () { renderNode(ch.next, ch.label); };
+        cEl.appendChild(b);
+      });
+    }
+    function resetStory() { historyPath = ['시작']; renderNode('start'); }
+    function switchStoryTab(tab) {
+      var isPlay = tab === 'play';
+      document.getElementById('story-panel-play').classList.toggle('hidden', !isPlay);
+      document.getElementById('story-panel-fix').classList.toggle('hidden', isPlay);
+      document.getElementById('story-tab-play').className = isPlay ? 'px-3.5 py-1.5 rounded-lg text-sm font-bold bg-white text-indigo-700 shadow-sm cursor-pointer' : 'px-3.5 py-1.5 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 cursor-pointer';
+      document.getElementById('story-tab-fix').className = !isPlay ? 'px-3.5 py-1.5 rounded-lg text-sm font-bold bg-white text-indigo-700 shadow-sm cursor-pointer' : 'px-3.5 py-1.5 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 cursor-pointer';
+    }
+    function checkPatch(ok) {
+      var el = document.getElementById('patch-result');
+      el.classList.remove('hidden');
+      if (ok) {
+        el.className = 'p-3.5 rounded-xl text-sm font-semibold bg-emerald-50 border border-emerald-200 text-emerald-800';
+        el.textContent = '정답! 아이템 보유 여부에 따라 분기해야 모순 없는 게임이 됩니다.';
+      } else {
+        el.className = 'p-3.5 rounded-xl text-sm font-semibold bg-rose-50 border border-rose-200 text-rose-800';
+        el.textContent = '아쉬워요! 근거 없이 열리면 플레이어가 규칙이 망가졌다고 느껴요.';
+      }
+    }
+
+    resetStory();
+    initSpeedQuiz({
+      lessonKey: 'ai_lesson_02',
+      questions: [
+        { q: '선택지가 있는 이야기를 처음 설계할 때 추천하는 분기 깊이는?', options: ['2~3단계로 짧고 명확하게', '끝없이 20단계 이상'], answer: 0, explain: '깊이를 2~3단계로 잡아야 결말까지 깔끔하게 완성됩니다.' },
+        { q: '열쇠가 없는데 문이 열린다면 무엇이라고 부를까?', options: ['설정 구멍 (모순)', '최적화'], answer: 0, explain: '앞뒤 조건이 맞지 않는 논리 오류는 설정 구멍(Plot Hole)입니다.' },
+        { q: 'AI가 쓴 대본은 바로 쓰지 않고 검수(패치) 과정을 거치는 게 좋다.', options: ['O (맞다)', 'X (틀리다)'], answer: 0, explain: 'AI 초안은 항상 검수해서 완성도를 올려야 합니다.' }
+      ]
+    });
+  </script>
+</body>
+</html>

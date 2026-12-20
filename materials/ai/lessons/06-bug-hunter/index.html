@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>6강: 버그 잡고 재발 방지 테스트 | AI·코딩 12강</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'], mono: ['JetBrains Mono', 'Consolas', 'monospace'] } } } };</script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="../../assets/js/lesson12.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 h-16 flex-none">
+    <div class="w-full px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="../../index.html" class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center text-white shrink-0"><i data-lucide="sparkles" class="w-5 h-5"></i></a>
+        <div class="flex items-center gap-2 truncate">
+          <a href="../../index.html" class="text-sm font-semibold text-slate-500 hover:text-slate-900 hidden sm:inline whitespace-nowrap">AI·코딩 12강</a>
+          <span class="text-slate-300 hidden sm:inline">/</span>
+          <span class="text-sm font-bold text-slate-900 truncate">6강: 버그 잡고 재발 방지 테스트</span>
+        </div>
+      </div>
+      <nav class="hidden md:flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200 shrink-0" role="tablist">
+        <button type="button" id="step-btn-stage1" onclick="switchStage('stage1')" role="tab" aria-selected="true" class="px-3 py-1.5 rounded-lg text-sm font-bold flex items-center gap-1.5 bg-white text-indigo-700 shadow-sm cursor-pointer"><span class="step-num-badge w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold shrink-0">1</span><span>핵심&amp;실습</span></button>
+        <button type="button" id="step-btn-stage2" onclick="switchStage('stage2')" role="tab" aria-selected="false" class="px-3 py-1.5 rounded-lg text-sm font-bold flex items-center gap-1.5 text-slate-600 hover:text-slate-900 hover:bg-white/80 cursor-pointer"><span class="step-num-badge w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold shrink-0">2</span><span>실전 미션</span></button>
+        <button type="button" id="step-btn-stage3" onclick="switchStage('stage3')" role="tab" aria-selected="false" class="px-3 py-1.5 rounded-lg text-sm font-bold flex items-center gap-1.5 text-slate-600 hover:text-slate-900 hover:bg-white/80 cursor-pointer"><span class="step-num-badge w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold shrink-0">3</span><span>스피드 퀴즈</span></button>
+      </nav>
+    </div>
+  </header>
+  <div class="md:hidden bg-white border-b border-slate-200 px-3 py-2 flex items-center gap-1">
+    <button type="button" id="m-step-btn-stage1" onclick="switchStage('stage1')" class="flex-1 py-2 rounded-lg text-center text-sm font-bold bg-indigo-50 text-indigo-700 cursor-pointer">1. 핵심&amp;실습</button>
+    <button type="button" id="m-step-btn-stage2" onclick="switchStage('stage2')" class="flex-1 py-2 rounded-lg text-center text-sm font-bold text-slate-600 cursor-pointer">2. 실전 미션</button>
+    <button type="button" id="m-step-btn-stage3" onclick="switchStage('stage3')" class="flex-1 py-2 rounded-lg text-center text-sm font-bold text-slate-600 cursor-pointer">3. 퀴즈</button>
+  </div>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <section id="stage-content-stage1" class="space-y-6">
+      <div class="rounded-2xl p-5 sm:p-6 bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900 text-white shadow-lg space-y-4">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/25 border border-indigo-400/30 text-cyan-300 text-sm font-bold"><i data-lucide="bug" class="w-4 h-4"></i><span>시즌 2 · 6강 핵심 요약 (완결!)</span></div>
+        <h1 class="text-xl sm:text-2xl font-extrabold leading-snug">에러 메시지는 적이 아니라 범인을 가리키는 힌트다!</h1>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-sm">
+          <div class="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 font-medium">ReferenceError = 이름 오타</div>
+          <div class="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 font-medium">TypeError = 빈 값(null) 호출</div>
+          <div class="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 font-medium">고친 뒤 기존 기능 재확인</div>
+        </div>
+      </div>
+
+      <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2"><i data-lucide="shield-alert" class="w-5 h-5 text-rose-500"></i><span>3대 에러 버그 헌터</span></h2>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="showBug('a')" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold cursor-pointer">A. 오타 에러</button>
+            <button type="button" onclick="showBug('b')" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold cursor-pointer">B. null 에러</button>
+            <button type="button" onclick="showBug('c')" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold cursor-pointer">C. 괄호 누락</button>
+          </div>
+        </div>
+        <pre id="bug-code" class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-sm leading-relaxed overflow-x-auto"></pre>
+        <p id="bug-log" class="px-4 py-2.5 rounded-xl bg-rose-50 border border-rose-200 font-mono text-sm text-rose-700"></p>
+        <div id="bug-options" class="grid grid-cols-1 gap-2"></div>
+        <p id="bug-feedback" class="hidden p-3.5 rounded-xl text-sm font-semibold"></p>
+      </article>
+
+      <div class="flex justify-end"><button type="button" onclick="switchStage('stage2')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm cursor-pointer"><span>다음: 실전 AI 미션</span><i data-lucide="arrow-right" class="w-4 h-4"></i></button></div>
+    </section>
+
+    <section id="stage-content-stage2" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div><h2 class="text-lg font-bold text-slate-900">실전 AI 미션</h2><p class="text-sm text-slate-500">에러 로그를 똑똑하게 AI에게 보여주고 고쳐보세요.</p></div>
+        <div class="flex items-center gap-2" role="tablist">
+          <button type="button" data-mission-tab="0" onclick="switchMission(0)" aria-selected="true" class="px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-sm cursor-pointer">미션 1</button>
+          <button type="button" data-mission-tab="1" onclick="switchMission(1)" aria-selected="false" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">미션 2</button>
+          <button type="button" data-mission-tab="2" onclick="switchMission(2)" aria-selected="false" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">미션 3</button>
+        </div>
+      </div>
+      <article data-mission-card="0" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-3"><h3 class="text-base font-bold text-slate-900">미션 1. 에러 원인만 1줄로 짚게 하기</h3><button type="button" onclick="copyPromptText(this, 'prompt-1')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer"><i data-lucide="copy" class="w-4 h-4"></i><span>복사</span></button></div>
+        <div id="prompt-1" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">아래 에러가 왜 났는지 1줄로 설명하고,
+전체 코드를 다시 쓰지 말고 바뀐 줄만 보여줘.
+
+[에러]: Uncaught ReferenceError: socre is not defined
+[코드]: socre += points;</div>
+        <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> "바뀐 줄만" 달라고 하면 다른 멀쩡한 코드가 망가지는 사고를 막을 수 있습니다.</p>
+      </article>
+      <article data-mission-card="1" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-3"><h3 class="text-base font-bold text-slate-900">미션 2. 고친 뒤 재발 방지 체크리스트 뽑기</h3><button type="button" onclick="copyPromptText(this, 'prompt-2')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer"><i data-lucide="copy" class="w-4 h-4"></i><span>복사</span></button></div>
+        <div id="prompt-2" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">점수 계산 버그를 고쳤어.
+이 수정 때문에 다른 기능이 망가지지 않았는지 확인할
+회귀 테스트 항목 3가지만 번호 목록으로 써줘.</div>
+        <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> 하나 고치다 둘 깨지는 도미노 버그를 막는 가장 빠른 습관입니다.</p>
+      </article>
+      <article data-mission-card="2" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-3"><h3 class="text-base font-bold text-slate-900">미션 3. 코드 수정 금지 리뷰 요청</h3><button type="button" onclick="copyPromptText(this, 'prompt-3')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer"><i data-lucide="copy" class="w-4 h-4"></i><span>복사</span></button></div>
+        <div id="prompt-3" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">이 코드는 수정하지 말고, 나중에 버그가 터질 것 같은 위험한 부분 2곳만 짚어줘.</div>
+        <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> 사고가 터지기 전에 미리 예방 점검을 받을 수 있어요.</p>
+      </article>
+      <div class="flex items-center justify-between">
+        <button type="button" onclick="switchStage('stage1')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer"><i data-lucide="arrow-left" class="w-4 h-4"></i><span>이전: 핵심&amp;실습</span></button>
+        <button type="button" onclick="switchStage('stage3')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm cursor-pointer"><span>다음: 스피드 퀴즈</span><i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+      </div>
+    </section>
+
+    <section id="stage-content-stage3" class="hidden space-y-6">
+      <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2"><h2 class="text-lg font-bold text-slate-900 flex items-center gap-2"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i><span>스피드 퀴즈 3문제</span></h2><span id="quiz-counter" class="text-sm font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">0 / 3 정답</span></div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-indigo-600 rounded-full transition-all duration-300 w-0"></div></div>
+        <div id="speed-quiz-container" class="space-y-3"></div>
+      </article>
+      <article id="completion-card" class="hidden rounded-2xl p-6 bg-gradient-to-r from-emerald-900 via-slate-900 to-indigo-950 text-white border-2 border-emerald-500/50 shadow-lg flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-1"><h3 class="text-lg font-bold text-emerald-300">시즌 2 완주! 6강 클리어</h3><p class="text-sm text-slate-300">이제 시즌 3 오픈 API로 진짜 세상을 연결해 볼까요?</p></div>
+        <a href="../07-open-api/index.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm"><span>7강으로 이동</span><i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+      </article>
+      <article class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 space-y-3">
+        <h3 class="text-base font-bold text-cyan-300 flex items-center gap-2"><i data-lucide="book-open" class="w-4 h-4"></i><span>용어 더보기</span></h3>
+        <details class="rounded-xl bg-slate-800 border border-slate-700 p-4"><summary class="text-base font-bold cursor-pointer">디버깅</summary><span class="text-sm font-mono text-slate-400 block mt-1">Debugging</span><p class="text-sm text-slate-300 mt-2">에러 로그를 단서로 코드 속 버그를 찾아 고치는 과정입니다.</p></details>
+        <details class="rounded-xl bg-slate-800 border border-slate-700 p-4"><summary class="text-base font-bold cursor-pointer">회귀 테스트</summary><span class="text-sm font-mono text-slate-400 block mt-1">Regression Test</span><p class="text-sm text-slate-300 mt-2">버그를 고친 뒤 원래 잘 되던 다른 기능이 망가지지 않았는지 다시 확인하는 테스트입니다.</p></details>
+      </article>
+      <div class="flex justify-start"><button type="button" onclick="switchStage('stage2')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer"><i data-lucide="arrow-left" class="w-4 h-4"></i><span>이전: 실전 미션</span></button></div>
+    </section>
+  </main>
+  <footer class="w-full px-4 sm:px-6 lg:px-8 py-5 border-t border-slate-200 bg-white text-center text-sm text-slate-500">AI·코딩 12강 · 모든 실습은 브라우저 안에서 바로 동작합니다.</footer>
+
+  <script>
+    var bugs = {
+      a: { code: 'function addScore(points) {\n  socre += points; // 오타!\n}', log: 'Uncaught ReferenceError: socre is not defined', opts: [{ t: 'score += points; 로 철자를 고친다', ok: true, m: '정답! 선언되지 않은 오타 변수를 score로 고치면 해결됩니다.' }, { t: 'let socre = 0; 을 새로 만든다', ok: false, m: '기존 score와 따로 놀아 화면 점수가 안 오릅니다.' }] },
+      b: { code: 'const btn = document.getElementById("start-btn");\nbtn.addEventListener("click", startGame);', log: "Uncaught TypeError: Cannot read properties of null", opts: [{ t: 'DOMContentLoaded 뒤에 버튼을 찾는다', ok: true, m: '정답! HTML이 다 그려진 뒤 찾아야 null 에러가 안 납니다.' }, { t: 'const를 var로 바꾼다', ok: false, m: '키워드를 바꿔도 아직 없는 태그는 여전히 null입니다.' }] },
+      c: { code: "if (e.code === 'Space' {\n  fireLaser();\n}", log: "Uncaught SyntaxError: Unexpected token '{'", opts: [{ t: "if (e.code === 'Space') { 닫는 괄호 추가", ok: true, m: '정답! 괄호 짝만 맞춰주면 문법 에러가 바로 사라집니다.' }, { t: '끝에 세미콜론(;)을 추가한다', ok: false, m: '괄호 누락은 세미콜론으로 해결되지 않습니다.' }] }
+    };
+    function showBug(k) {
+      var b = bugs[k];
+      document.getElementById('bug-code').textContent = b.code;
+      document.getElementById('bug-log').textContent = b.log;
+      var fb = document.getElementById('bug-feedback'); fb.classList.add('hidden');
+      var o = document.getElementById('bug-options'); o.innerHTML = '';
+      b.opts.forEach(function (opt) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'p-3.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-400 text-sm font-bold text-slate-700 text-left cursor-pointer';
+        btn.textContent = opt.t;
+        btn.onclick = function () {
+          fb.classList.remove('hidden');
+          fb.className = opt.ok ? 'p-3.5 rounded-xl text-sm font-semibold bg-emerald-50 border border-emerald-200 text-emerald-800' : 'p-3.5 rounded-xl text-sm font-semibold bg-rose-50 border border-rose-200 text-rose-800';
+          fb.textContent = opt.m;
+        };
+        o.appendChild(btn);
+      });
+    }
+    showBug('a');
+    initSpeedQuiz({
+      lessonKey: 'ai_lesson_06',
+      questions: [
+        { q: '변수 이름을 잘못 써서 생기는 대표 에러는?', options: ['ReferenceError', 'SyntaxError'], answer: 0, explain: '정의되지 않은 이름을 찾으려 할 때 ReferenceError가 납니다.' },
+        { q: '버그를 고친 뒤에는 다른 멀쩡한 기능도 다시 확인하는 게 좋다.', options: ['O (맞다)', 'X (틀리다)'], answer: 0, explain: '이것이 바로 회귀 테스트(Regression Test)입니다.' },
+        { q: 'AI에게 에러를 물을 때는 에러 로그와 관련 코드를 함께 보여주는 게 좋다.', options: ['O (맞다)', 'X (틀리다)'], answer: 0, explain: '정확한 에러 줄을 줘야 AI가 정확히 고칩니다.' }
+      ]
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>7강: 오픈 API로 진짜 데이터 가져오기 | AI·코딩 12강</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'], mono: ['JetBrains Mono', 'Consolas', 'monospace'] } } } };</script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="../../assets/js/lesson12.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 h-16 flex-none">
+    <div class="w-full px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="../../index.html" class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center text-white shrink-0"><i data-lucide="sparkles" class="w-5 h-5"></i></a>
+        <div class="flex items-center gap-2 truncate">
+          <a href="../../index.html" class="text-sm font-semibold text-slate-500 hover:text-slate-900 hidden sm:inline whitespace-nowrap">AI·코딩 12강</a>
+          <span class="text-slate-300 hidden sm:inline">/</span>
+          <span class="text-sm font-bold text-slate-900 truncate">7강: 오픈 API로 진짜 데이터 가져오기</span>
+        </div>
+      </div>
+      <nav class="hidden md:flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200 shrink-0" role="tablist">
+        <button type="button" id="step-btn-stage1" onclick="switchStage('stage1')" role="tab" aria-selected="true" class="px-3 py-1.5 rounded-lg text-sm font-bold flex items-center gap-1.5 bg-white text-indigo-700 shadow-sm cursor-pointer"><span class="step-num-badge w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold shrink-0">1</span><span>핵심&amp;실습</span></button>
+        <button type="button" id="step-btn-stage2" onclick="switchStage('stage2')" role="tab" aria-selected="false" class="px-3 py-1.5 rounded-lg text-sm font-bold flex items-center gap-1.5 text-slate-600 hover:text-slate-900 hover:bg-white/80 cursor-pointer"><span class="step-num-badge w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold shrink-0">2</span><span>실전 미션</span></button>
+        <button type="button" id="step-btn-stage3" onclick="switchStage('stage3')" role="tab" aria-selected="false" class="px-3 py-1.5 rounded-lg text-sm font-bold flex items-center gap-1.5 text-slate-600 hover:text-slate-900 hover:bg-white/80 cursor-pointer"><span class="step-num-badge w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold shrink-0">3</span><span>스피드 퀴즈</span></button>
+      </nav>
+    </div>
+  </header>
+  <div class="md:hidden bg-white border-b border-slate-200 px-3 py-2 flex items-center gap-1">
+    <button type="button" id="m-step-btn-stage1" onclick="switchStage('stage1')" class="flex-1 py-2 rounded-lg text-center text-sm font-bold bg-indigo-50 text-indigo-700 cursor-pointer">1. 핵심&amp;실습</button>
+    <button type="button" id="m-step-btn-stage2" onclick="switchStage('stage2')" class="flex-1 py-2 rounded-lg text-center text-sm font-bold text-slate-600 cursor-pointer">2. 실전 미션</button>
+    <button type="button" id="m-step-btn-stage3" onclick="switchStage('stage3')" class="flex-1 py-2 rounded-lg text-center text-sm font-bold text-slate-600 cursor-pointer">3. 퀴즈</button>
+  </div>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <section id="stage-content-stage1" class="space-y-6">
+      <div class="rounded-2xl p-5 sm:p-6 bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900 text-white shadow-lg space-y-4">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/25 border border-indigo-400/30 text-cyan-300 text-sm font-bold"><i data-lucide="globe" class="w-4 h-4"></i><span>시즌 3 · 7강 핵심 요약</span></div>
+        <h1 class="text-xl sm:text-2xl font-extrabold leading-snug">API는 식당 웨이터! 주문하면 JSON 도시락을 가져다줘요</h1>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-sm">
+          <div class="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 font-medium">요청(URL) → 응답(JSON)</div>
+          <div class="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 font-medium">fetch()로 데이터 가져오기</div>
+          <div class="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 font-medium">data.name처럼 점(.)으로 꺼내기</div>
+        </div>
+      </div>
+
+      <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2"><i data-lucide="send" class="w-5 h-5 text-indigo-600"></i><span>가상 API 요청/응답 탐색기</span></h2>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="sendApi('user')" class="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-sm font-bold cursor-pointer">GET /profile/hero</button>
+          <button type="button" onclick="sendApi('quote')" class="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-sm font-bold cursor-pointer">GET /quotes/today</button>
+          <button type="button" onclick="sendApi('menu')" class="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-sm font-bold cursor-pointer">GET /school/lunch</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="space-y-1.5">
+            <span class="text-sm font-bold text-slate-700 block">응답 원본 (JSON)</span>
+            <pre id="api-json" class="bg-slate-900 text-emerald-300 p-4 rounded-xl font-mono text-sm leading-relaxed overflow-x-auto min-h-36">위 버튼을 눌러 요청을 보내보세요.</pre>
+          </div>
+          <div class="space-y-1.5">
+            <span class="text-sm font-bold text-slate-700 block">화면 카드로 변환한 결과</span>
+            <div id="api-card" class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 text-sm text-indigo-950 min-h-36 flex items-center justify-center font-medium">아직 받은 데이터가 없어요.</div>
+          </div>
+        </div>
+      </article>
+
+      <div class="flex justify-end"><button type="button" onclick="switchStage('stage2')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm cursor-pointer"><span>다음: 실전 AI 미션</span><i data-lucide="arrow-right" class="w-4 h-4"></i></button></div>
+    </section>
+
+    <section id="stage-content-stage2" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div><h2 class="text-lg font-bold text-slate-900">실전 AI 미션</h2><p class="text-sm text-slate-500">JSON 데이터 읽기와 무료 오픈 API 탐색을 AI와 함께 해보세요.</p></div>
+        <div class="flex items-center gap-2" role="tablist">
+          <button type="button" data-mission-tab="0" onclick="switchMission(0)" aria-selected="true" class="px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-sm cursor-pointer">미션 1</button>
+          <button type="button" data-mission-tab="1" onclick="switchMission(1)" aria-selected="false" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">미션 2</button>
+          <button type="button" data-mission-tab="2" onclick="switchMission(2)" aria-selected="false" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">미션 3</button>
+        </div>
+      </div>
+      <article data-mission-card="0" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-3"><h3 class="text-base font-bold text-slate-900">미션 1. JSON에서 원하는 값만 꺼내기</h3><button type="button" onclick="copyPromptText(this, 'prompt-1')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer"><i data-lucide="copy" class="w-4 h-4"></i><span>복사</span></button></div>
+        <div id="prompt-1" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">아래 JSON에서 "도시 이름"과 "현재 기온"만 꺼내는
+자바스크립트 한 줄 코드를 알려줘.
+
+{ "city": "Seoul", "weather": { "temp": 18, "sky": "맑음" } }</div>
+        <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> 중첩된 JSON(data.weather.temp)을 직접 물어보면 실수가 사라집니다.</p>
+      </article>
+      <article data-mission-card="1" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-3"><h3 class="text-base font-bold text-slate-900">미션 2. API 키 필요 없는 무료 API 추천받기</h3><button type="button" onclick="copyPromptText(this, 'prompt-2')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer"><i data-lucide="copy" class="w-4 h-4"></i><span>복사</span></button></div>
+        <div id="prompt-2" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">중학생 프로젝트용으로 API 키 발급 없이 브라우저에서 바로 호출 가능한
+무료 오픈 API 3개와 테스트 URL을 표로 정리해줘.</div>
+        <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> 복잡한 회원가입 없이도 진짜 데이터를 연결할 수 있는 API를 바로 찾습니다.</p>
+      </article>
+      <article data-mission-card="2" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-3"><h3 class="text-base font-bold text-slate-900">미션 3. fetch 에러 안전하게 막기</h3><button type="button" onclick="copyPromptText(this, 'prompt-3')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer"><i data-lucide="copy" class="w-4 h-4"></i><span>복사</span></button></div>
+        <div id="prompt-3" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">fetch()로 데이터를 불러올 때 인터넷이 끊기면
+"잠시 후 다시 시도해 주세요"라고 표시하는 try/catch 예제를 짧게 짜줘.</div>
+        <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> 실제 서비스는 항상 실패할 상황을 대비해야 멈추지 않습니다.</p>
+      </article>
+      <div class="flex items-center justify-between">
+        <button type="button" onclick="switchStage('stage1')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer"><i data-lucide="arrow-left" class="w-4 h-4"></i><span>이전: 핵심&amp;실습</span></button>
+        <button type="button" onclick="switchStage('stage3')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm cursor-pointer"><span>다음: 스피드 퀴즈</span><i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+      </div>
+    </section>
+
+    <section id="stage-content-stage3" class="hidden space-y-6">
+      <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2"><h2 class="text-lg font-bold text-slate-900 flex items-center gap-2"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i><span>스피드 퀴즈 3문제</span></h2><span id="quiz-counter" class="text-sm font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">0 / 3 정답</span></div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-indigo-600 rounded-full transition-all duration-300 w-0"></div></div>
+        <div id="speed-quiz-container" class="space-y-3"></div>
+      </article>
+      <article id="completion-card" class="hidden rounded-2xl p-6 bg-gradient-to-r from-emerald-900 via-slate-900 to-indigo-950 text-white border-2 border-emerald-500/50 shadow-lg flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-1"><h3 class="text-lg font-bold text-emerald-300">7강 클리어! 다음 강이 열렸어요</h3><p class="text-sm text-slate-300">이제 8강에서 급식·포켓몬·날씨 앱을 골라 만들어 보세요!</p></div>
+        <a href="../08-api-apps/index.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm"><span>8강으로 이동</span><i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+      </article>
+      <article class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 space-y-3">
+        <h3 class="text-base font-bold text-cyan-300 flex items-center gap-2"><i data-lucide="book-open" class="w-4 h-4"></i><span>용어 더보기</span></h3>
+        <details class="rounded-xl bg-slate-800 border border-slate-700 p-4"><summary class="text-base font-bold cursor-pointer">오픈 API</summary><span class="text-sm font-mono text-slate-400 block mt-1">Open API</span><p class="text-sm text-slate-300 mt-2">누구나 정해진 주소로 데이터를 받아갈 수 있게 공개된 창구입니다.</p></details>
+        <details class="rounded-xl bg-slate-800 border border-slate-700 p-4"><summary class="text-base font-bold cursor-pointer">제이슨 (JSON)</summary><span class="text-sm font-mono text-slate-400 block mt-1">JavaScript Object Notation</span><p class="text-sm text-slate-300 mt-2">"이름": 값 형태로 데이터를 깔끔하게 주고받는 표준 문서 양식입니다.</p></details>
+      </article>
+      <div class="flex justify-start"><button type="button" onclick="switchStage('stage2')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer"><i data-lucide="arrow-left" class="w-4 h-4"></i><span>이전: 실전 미션</span></button></div>
+    </section>
+  </main>
+  <footer class="w-full px-4 sm:px-6 lg:px-8 py-5 border-t border-slate-200 bg-white text-center text-sm text-slate-500">AI·코딩 12강 · 모든 실습은 브라우저 안에서 바로 동작합니다.</footer>
+
+  <script>
+    var apiMock = {
+      user: { json: { name: '별빛 탐험가', level: 12, badge: 'API 입문자' }, card: '<div class="text-center space-y-1"><strong class="text-base block">별빛 탐험가</strong><span class="text-indigo-700 font-bold block">Lv.12 · API 입문자</span></div>' },
+      quote: { json: { text: '완벽한 코드보다 돌아가는 코드가 먼저!', author: '선배 개발자' }, card: '<div class="text-center space-y-1"><p class="font-bold">"완벽한 코드보다 돌아가는 코드가 먼저!"</p><span class="text-slate-600 block">— 선배 개발자</span></div>' },
+      menu: { json: { date: '오늘 점심', kcal: 740, menu: ['잡곡밥', '불고기', '계란국', '귤'] }, card: '<div class="space-y-1 w-full"><strong class="block">오늘 점심 (740 kcal)</strong><p class="text-indigo-800">잡곡밥 · 불고기 · 계란국 · 귤</p></div>' }
+    };
+    function sendApi(k) {
+      var d = apiMock[k];
+      document.getElementById('api-json').textContent = JSON.stringify(d.json, null, 2);
+      document.getElementById('api-card').innerHTML = d.card;
+    }
+    initSpeedQuiz({
+      lessonKey: 'ai_lesson_07',
+      questions: [
+        { q: '프로그램끼리 데이터를 주고받기 위해 공개된 약속 창구는?', options: ['API', 'CSS'], answer: 0, explain: 'API는 요청을 받아 데이터를 돌려주는 창구입니다.' },
+        { q: '브라우저에서 다른 서버 데이터를 가져올 때 쓰는 기본 함수는?', options: ['fetch()', 'alert()'], answer: 0, explain: 'fetch(url)로 API 응답을 받아옵니다.' },
+        { q: 'JSON은 주로 { "키": "값" } 모양으로 데이터를 표현한다.', options: ['O (맞다)', 'X (틀리다)'], answer: 0, explain: '사람과 컴퓨터 모두 읽기 쉬운 표준 데이터 형식입니다.' }
+      ]
+    });
+  </script>
+</body>
+</html>

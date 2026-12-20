@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>8강: 실전 API 앱 골라 만들기 (급식·포켓몬·날씨) | AI·코딩 12강</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'], mono: ['JetBrains Mono', 'Consolas', 'monospace'] } } } };</script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="../../assets/js/lesson12.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 h-16 flex-none">
+    <div class="w-full px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="../../index.html" class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center text-white shrink-0"><i data-lucide="sparkles" class="w-5 h-5"></i></a>
+        <div class="flex items-center gap-2 truncate">
+          <a href="../../index.html" class="text-sm font-semibold text-slate-500 hover:text-slate-900 hidden sm:inline whitespace-nowrap">AI·코딩 12강</a>
+          <span class="text-slate-300 hidden sm:inline">/</span>
+          <span class="text-sm font-bold text-slate-900 truncate">8강: 실전 API 앱 골라 만들기</span>
+        </div>
+      </div>
+      <nav class="hidden md:flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200 shrink-0" role="tablist">
+        <button type="button" id="step-btn-stage1" onclick="switchStage('stage1')" role="tab" aria-selected="true" class="px-3 py-1.5 rounded-lg text-sm font-bold flex items-center gap-1.5 bg-white text-indigo-700 shadow-sm cursor-pointer"><span class="step-num-badge w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm font-bold shrink-0">1</span><span>핵심&amp;실습</span></button>
+        <button type="button" id="step-btn-stage2" onclick="switchStage('stage2')" role="tab" aria-selected="false" class="px-3 py-1.5 rounded-lg text-sm font-bold flex items-center gap-1.5 text-slate-600 hover:text-slate-900 hover:bg-white/80 cursor-pointer"><span class="step-num-badge w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold shrink-0">2</span><span>실전 미션</span></button>
+        <button type="button" id="step-btn-stage3" onclick="switchStage('stage3')" role="tab" aria-selected="false" class="px-3 py-1.5 rounded-lg text-sm font-bold flex items-center gap-1.5 text-slate-600 hover:text-slate-900 hover:bg-white/80 cursor-pointer"><span class="step-num-badge w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold shrink-0">3</span><span>스피드 퀴즈</span></button>
+      </nav>
+    </div>
+  </header>
+  <div class="md:hidden bg-white border-b border-slate-200 px-3 py-2 flex items-center gap-1">
+    <button type="button" id="m-step-btn-stage1" onclick="switchStage('stage1')" class="flex-1 py-2 rounded-lg text-center text-sm font-bold bg-indigo-50 text-indigo-700 cursor-pointer">1. 핵심&amp;실습</button>
+    <button type="button" id="m-step-btn-stage2" onclick="switchStage('stage2')" class="flex-1 py-2 rounded-lg text-center text-sm font-bold text-slate-600 cursor-pointer">2. 실전 미션</button>
+    <button type="button" id="m-step-btn-stage3" onclick="switchStage('stage3')" class="flex-1 py-2 rounded-lg text-center text-sm font-bold text-slate-600 cursor-pointer">3. 퀴즈</button>
+  </div>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <section id="stage-content-stage1" class="space-y-6">
+      <div class="rounded-2xl p-5 sm:p-6 bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900 text-white shadow-lg space-y-4">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/25 border border-indigo-400/30 text-cyan-300 text-sm font-bold"><i data-lucide="layers" class="w-4 h-4"></i><span>시즌 3 · 8강 골라 만들기 (3종 통합!)</span></div>
+        <h1 class="text-xl sm:text-2xl font-extrabold leading-snug">원리는 똑같다! 급식·포켓몬·날씨 중 마음에 드는 앱을 골라보자</h1>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-sm">
+          <div class="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 font-medium">1. 주소(URL)만 바꾸기</div>
+          <div class="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 font-medium">2. 필요한 칸(키) 꺼내기</div>
+          <div class="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 font-medium">3. 예쁜 카드로 보여주기</div>
+        </div>
+      </div>
+
+      <!-- 3탭 골라 만들기 스튜디오 -->
+      <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2"><i data-lucide="sparkles" class="w-5 h-5 text-indigo-600"></i><span>3탭 API 앱 스튜디오</span></h2>
+          <div class="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100" role="tablist">
+            <button type="button" id="api-tab-lunch" onclick="switchApiTab('lunch')" class="px-4 py-1.5 rounded-lg text-sm font-bold bg-white text-indigo-700 shadow-sm cursor-pointer">급식</button>
+            <button type="button" id="api-tab-pokemon" onclick="switchApiTab('pokemon')" class="px-4 py-1.5 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 cursor-pointer">포켓몬</button>
+            <button type="button" id="api-tab-weather" onclick="switchApiTab('weather')" class="px-4 py-1.5 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 cursor-pointer">날씨</button>
+          </div>
+        </div>
+
+        <!-- 탭 1: 급식 -->
+        <div id="api-panel-lunch" class="space-y-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="pickLunch('mon')" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-sm font-bold cursor-pointer">월요일 급식</button>
+            <button type="button" onclick="pickLunch('wed')" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-sm font-bold cursor-pointer">수요일 급식</button>
+            <button type="button" onclick="pickLunch('fri')" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-sm font-bold cursor-pointer">금요일 급식</button>
+          </div>
+          <div id="lunch-card" class="p-5 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200 space-y-2">
+            <strong class="text-base text-emerald-950 block">월요일 · 720 kcal</strong>
+            <p class="text-sm text-emerald-900">현미밥 · 돼지불고기 · 미역국 · 배추김치 · 요구르트</p>
+            <span class="inline-block px-3 py-1 rounded-full bg-white text-emerald-700 text-sm font-bold border border-emerald-200">알레르기 주의: 대두, 밀</span>
+          </div>
+          <div class="flex items-center justify-between"><span class="text-sm font-bold text-slate-700">급식 API 핵심 코드</span><button type="button" onclick="copyPromptText(this, 'code-lunch')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold cursor-pointer"><i data-lucide="copy" class="w-4 h-4"></i><span>복사</span></button></div>
+          <pre id="code-lunch" class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-sm leading-relaxed overflow-x-auto whitespace-pre-wrap">const url = "https://open.neis.go.kr/hub/mealServiceDietInfo?Type=json";
+const res = await fetch(url);
+const data = await res.json();
+const menu = data.mealServiceDietInfo[1].row[0].DDISH_NM;</pre>
+        </div>
+
+        <!-- 탭 2: 포켓몬 -->
+        <div id="api-panel-pokemon" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="pickPokemon('pikachu')" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-sm font-bold cursor-pointer">피카츄 (#25)</button>
+            <button type="button" onclick="pickPokemon('charmander')" class="px-3.5 py-2 rounded-xl bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-900 text-sm font-bold cursor-pointer">파이리 (#4)</button>
+            <button type="button" onclick="pickPokemon('squirtle')" class="px-3.5 py-2 rounded-xl bg-cyan-50 hover:bg-cyan-100 border border-cyan-200 text-cyan-900 text-sm font-bold cursor-pointer">꼬부기 (#7)</button>
+          </div>
+          <div id="pokemon-card" class="p-5 rounded-2xl bg-gradient-to-br from-amber-50 to-yellow-50 border border-amber-200 flex flex-wrap items-center justify-between gap-4">
+            <div class="space-y-1">
+              <strong id="pk-name" class="text-lg text-slate-900 block">pikachu (#25)</strong>
+              <p id="pk-meta" class="text-sm text-slate-700 font-medium">타입: electric · 키: 4 · 몸무게: 60</p>
+              <span id="pk-status" class="inline-block text-sm text-amber-800 font-semibold">버튼을 누르면 PokéAPI 실시간 조회를 시도해요!</span>
+            </div>
+            <img id="pk-img" alt="포켓몬 이미지" class="w-24 h-24 rounded-xl bg-white border border-amber-200 hidden">
+          </div>
+          <div class="flex items-center justify-between"><span class="text-sm font-bold text-slate-700">포켓몬 API 핵심 코드</span><button type="button" onclick="copyPromptText(this, 'code-pokemon')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold cursor-pointer"><i data-lucide="copy" class="w-4 h-4"></i><span>복사</span></button></div>
+          <pre id="code-pokemon" class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-sm leading-relaxed overflow-x-auto whitespace-pre-wrap">const res = await fetch("https://pokeapi.co/api/v2/pokemon/pikachu");
+const data = await res.json();
+console.log(data.name, data.types[0].type.name);</pre>
+        </div>
+
+        <!-- 탭 3: 날씨 -->
+        <div id="api-panel-weather" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="pickWeather('seoul')" class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 text-sm font-bold cursor-pointer">서울</button>
+            <button type="button" onclick="pickWeather('busan')" class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 text-sm font-bold cursor-pointer">부산</button>
+            <button type="button" onclick="pickWeather('jeju')" class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 text-sm font-bold cursor-pointer">제주</button>
+          </div>
+          <div id="weather-card" class="p-5 rounded-2xl bg-gradient-to-br from-sky-50 to-indigo-50 border border-sky-200 space-y-1.5">
+            <strong id="wt-city" class="text-lg text-slate-900 block">서울 · 18°C</strong>
+            <p id="wt-tip" class="text-sm text-sky-900 font-medium">맑음 · 얇은 겉옷 챙기면 딱 좋아요!</p>
+            <span id="wt-coord" class="text-sm font-mono text-slate-500 block">위도 37.57 / 경도 126.98</span>
+          </div>
+          <div class="flex items-center justify-between"><span class="text-sm font-bold text-slate-700">날씨 API 핵심 코드 (키 불필요)</span><button type="button" onclick="copyPromptText(this, 'code-weather')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold cursor-pointer"><i data-lucide="copy" class="w-4 h-4"></i><span>복사</span></button></div>
+          <pre id="code-weather" class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-sm leading-relaxed overflow-x-auto whitespace-pre-wrap">const url = "https://api.open-meteo.com/v1/forecast?latitude=37.57&longitude=126.98&current_weather=true";
+const data = await (await fetch(url)).json();
+console.log(data.current_weather.temperature + "°C");</pre>
+        </div>
+      </article>
+
+      <div class="flex justify-end"><button type="button" onclick="switchStage('stage2')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm cursor-pointer"><span>다음: 실전 AI 미션</span><i data-lucide="arrow-right" class="w-4 h-4"></i></button></div>
+    </section>
+
+    <section id="stage-content-stage2" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div><h2 class="text-lg font-bold text-slate-900">실전 AI 미션</h2><p class="text-sm text-slate-500">고른 주제(급식·포켓몬·날씨)를 AI로 바로 완성해 보세요.</p></div>
+        <div class="flex items-center gap-2" role="tablist">
+          <button type="button" data-mission-tab="0" onclick="switchMission(0)" aria-selected="true" class="px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-sm cursor-pointer">급식 앱</button>
+          <button type="button" data-mission-tab="1" onclick="switchMission(1)" aria-selected="false" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">포켓몬 도감</button>
+          <button type="button" data-mission-tab="2" onclick="switchMission(2)" aria-selected="false" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">날씨 옷차림</button>
+        </div>
+      </div>
+      <article data-mission-card="0" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-3"><h3 class="text-base font-bold text-slate-900">미션 1. 우리 학교 급식 평점 카드</h3><button type="button" onclick="copyPromptText(this, 'prompt-1')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer"><i data-lucide="copy" class="w-4 h-4"></i><span>복사</span></button></div>
+        <div id="prompt-1" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">HTML 파일 1개로 "오늘의 급식 카드" 웹앱을 만들어줘.
+임시 메뉴 데이터 3일 치를 넣고, 별점(1~5)을 눌러 저장할 수 있게 해줘.</div>
+        <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> 먼저 임시 데이터로 화면을 완성한 뒤 실제 API만 연결하면 훨씬 쉽습니다.</p>
+      </article>
+      <article data-mission-card="1" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-3"><h3 class="text-base font-bold text-slate-900">미션 2. PokéAPI 실시간 도감</h3><button type="button" onclick="copyPromptText(this, 'prompt-2')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer"><i data-lucide="copy" class="w-4 h-4"></i><span>복사</span></button></div>
+        <div id="prompt-2" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">PokéAPI(https://pokeapi.co/api/v2/pokemon/{이름})를 호출해서
+검색한 포켓몬의 그림, 타입, 키, 몸무게를 카드로 띄우는 HTML 파일 1개를 만들어줘.</div>
+        <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> API 키가 전혀 필요 없어 브라우저에서 열자마자 진짜 데이터가 나옵니다.</p>
+      </article>
+      <article data-mission-card="2" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-3"><h3 class="text-base font-bold text-slate-900">미션 3. 기온별 옷차림 추천기</h3><button type="button" onclick="copyPromptText(this, 'prompt-3')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer"><i data-lucide="copy" class="w-4 h-4"></i><span>복사</span></button></div>
+        <div id="prompt-3" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">Open-Meteo API로 서울 현재 기온을 가져오고,
+기온에 따라 추천 옷차림을 한 줄로 보여주는 HTML 파일 1개를 짜줘.</div>
+        <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> 숫자 데이터(기온)를 생활 정보(옷차림)로 바꾸면 진짜 유용한 도구가 됩니다.</p>
+      </article>
+      <div class="flex items-center justify-between">
+        <button type="button" onclick="switchStage('stage1')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer"><i data-lucide="arrow-left" class="w-4 h-4"></i><span>이전: 핵심&amp;실습</span></button>
+        <button type="button" onclick="switchStage('stage3')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm cursor-pointer"><span>다음: 스피드 퀴즈</span><i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+      </div>
+    </section>
+
+    <section id="stage-content-stage3" class="hidden space-y-6">
+      <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2"><h2 class="text-lg font-bold text-slate-900 flex items-center gap-2"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i><span>스피드 퀴즈 3문제</span></h2><span id="quiz-counter" class="text-sm font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">0 / 3 정답</span></div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-indigo-600 rounded-full transition-all duration-300 w-0"></div></div>
+        <div id="speed-quiz-container" class="space-y-3"></div>
+      </article>
+      <article id="completion-card" class="hidden rounded-2xl p-6 bg-gradient-to-r from-emerald-900 via-slate-900 to-indigo-950 text-white border-2 border-emerald-500/50 shadow-lg flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-1"><h3 class="text-lg font-bold text-emerald-300">8강 클리어! 다음 강이 열렸어요</h3><p class="text-sm text-slate-300">하나의 API 패턴으로 급식·포켓몬·날씨 앱을 모두 정복했습니다.</p></div>
+        <a href="../09-loading-showcase/index.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm"><span>9강으로 이동</span><i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+      </article>
+      <article class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 space-y-3">
+        <h3 class="text-base font-bold text-cyan-300 flex items-center gap-2"><i data-lucide="book-open" class="w-4 h-4"></i><span>용어 더보기</span></h3>
+        <details class="rounded-xl bg-slate-800 border border-slate-700 p-4"><summary class="text-base font-bold cursor-pointer">비동기 처리</summary><span class="text-sm font-mono text-slate-400 block mt-1">async / await</span><p class="text-sm text-slate-300 mt-2">서버 응답이 올 때까지 화면이 멈추지 않게 기다려주는 자바스크립트 문법입니다.</p></details>
+        <details class="rounded-xl bg-slate-800 border border-slate-700 p-4"><summary class="text-base font-bold cursor-pointer">위도와 경도</summary><span class="text-sm font-mono text-slate-400 block mt-1">Latitude / Longitude</span><p class="text-sm text-slate-300 mt-2">지구 위의 정확한 위치를 숫자로 나타내는 좌표로, 날씨 API에서 많이 씁니다.</p></details>
+      </article>
+      <div class="flex justify-start"><button type="button" onclick="switchStage('stage2')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer"><i data-lucide="arrow-left" class="w-4 h-4"></i><span>이전: 실전 미션</span></button></div>
+    </section>
+  </main>
+  <footer class="w-full px-4 sm:px-6 lg:px-8 py-5 border-t border-slate-200 bg-white text-center text-sm text-slate-500">AI·코딩 12강 · 모든 실습은 브라우저 안에서 바로 동작합니다.</footer>
+
+  <script>
+    function switchApiTab(tab) {
+      ['lunch', 'pokemon', 'weather'].forEach(function (k) {
+        var active = k === tab;
+        document.getElementById('api-panel-' + k).classList.toggle('hidden', !active);
+        document.getElementById('api-tab-' + k).className = active
+          ? 'px-4 py-1.5 rounded-lg text-sm font-bold bg-white text-indigo-700 shadow-sm cursor-pointer'
+          : 'px-4 py-1.5 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 cursor-pointer';
+      });
+    }
+    var lunchData = {
+      mon: { title: '월요일 · 720 kcal', menu: '현미밥 · 돼지불고기 · 미역국 · 배추김치 · 요구르트', allergy: '알레르기 주의: 대두, 밀' },
+      wed: { title: '수요일 · 690 kcal', menu: '카레라이스 · 치킨텐더 · 단무지무침 · 사과주스', allergy: '알레르기 주의: 닭고기, 우유' },
+      fri: { title: '금요일 · 760 kcal', menu: '흑미밥 · 로제떡볶이 · 어묵국 · 깍두기 · 멜론', allergy: '알레르기 주의: 밀, 우유, 대두' }
+    };
+    function pickLunch(day) {
+      var d = lunchData[day];
+      document.getElementById('lunch-card').innerHTML =
+        '<strong class="text-base text-emerald-950 block">' + d.title + '</strong>' +
+        '<p class="text-sm text-emerald-900">' + d.menu + '</p>' +
+        '<span class="inline-block px-3 py-1 rounded-full bg-white text-emerald-700 text-sm font-bold border border-emerald-200">' + d.allergy + '</span>';
+    }
+    var pkFallback = {
+      pikachu: { id: 25, type: 'electric', h: 4, w: 60 },
+      charmander: { id: 4, type: 'fire', h: 6, w: 85 },
+      squirtle: { id: 7, type: 'water', h: 5, w: 90 }
+    };
+    function pickPokemon(name) {
+      var status = document.getElementById('pk-status');
+      var img = document.getElementById('pk-img');
+      status.textContent = '불러오는 중...';
+      fetch('https://pokeapi.co/api/v2/pokemon/' + name)
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          document.getElementById('pk-name').textContent = d.name + ' (#' + d.id + ')';
+          document.getElementById('pk-meta').textContent = '타입: ' + d.types[0].type.name + ' · 키: ' + d.height + ' · 몸무게: ' + d.weight;
+          if (d.sprites && d.sprites.front_default) { img.src = d.sprites.front_default; img.classList.remove('hidden'); }
+          status.textContent = 'PokéAPI 실시간 응답 성공!';
+        })
+        .catch(function () {
+          var f = pkFallback[name];
+          document.getElementById('pk-name').textContent = name + ' (#' + f.id + ')';
+          document.getElementById('pk-meta').textContent = '타입: ' + f.type + ' · 키: ' + f.h + ' · 몸무게: ' + f.w;
+          img.classList.add('hidden');
+          status.textContent = '오프라인 모드 · 샘플 데이터 표시 중';
+        });
+    }
+    var wtFallback = {
+      seoul: { name: '서울', temp: 18, tip: '맑음 · 얇은 겉옷 챙기면 딱 좋아요!', lat: 37.57, lon: 126.98 },
+      busan: { name: '부산', temp: 21, tip: '선선함 · 가디건이나 긴팔 추천!', lat: 35.18, lon: 129.08 },
+      jeju: { name: '제주', temp: 22, tip: '바람 약간 · 바람막이가 유용해요!', lat: 33.50, lon: 126.53 }
+    };
+    function pickWeather(city) {
+      var c = wtFallback[city];
+      document.getElementById('wt-city').textContent = c.name + ' · 불러오는 중...';
+      document.getElementById('wt-coord').textContent = '위도 ' + c.lat + ' / 경도 ' + c.lon;
+      fetch('https://api.open-meteo.com/v1/forecast?latitude=' + c.lat + '&longitude=' + c.lon + '&current_weather=true')
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          var t = d.current_weather.temperature;
+          document.getElementById('wt-city').textContent = c.name + ' · ' + t + '°C (실시간)';
+          document.getElementById('wt-tip').textContent = t >= 20 ? '포근해요! 가벼운 긴팔·반팔 추천' : t >= 10 ? '선선해요! 자켓·맨투맨 추천' : '쌀쌀해요! 따뜻한 외투 필수';
+        })
+        .catch(function () {
+          document.getElementById('wt-city').textContent = c.name + ' · ' + c.temp + '°C (샘플)';
+          document.getElementById('wt-tip').textContent = c.tip;
+        });
+    }
+    initSpeedQuiz({
+      lessonKey: 'ai_lesson_08',
+      questions: [
+        { q: '급식·포켓몬·날씨 앱은 모두 fetch() → JSON 변환 → 카드 표시 패턴으로 만든다.', options: ['O (맞다)', 'X (틀리다)'], answer: 0, explain: '주소와 꺼낼 키 이름만 다르고 핵심 구조는 같습니다!' },
+        { q: 'fetch()를 기다릴 때 async 함수 안에서 쓰는 키워드는?', options: ['await', 'break'], answer: 0, explain: 'await은 응답이 도착할 때까지 깔끔하게 기다려줍니다.' },
+        { q: 'Open-Meteo 날씨 API처럼 위치 좌표가 필요할 때 쓰는 값은?', options: ['위도와 경도', '비밀번호'], answer: 0, explain: 'latitude(위도)와 longitude(경도)로 지역 날씨를 조회합니다.' }
+      ]
+    });
+  </script>
+</body>
+</html>
