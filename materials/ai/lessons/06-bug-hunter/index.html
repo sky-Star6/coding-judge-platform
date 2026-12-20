@@ -49,6 +49,51 @@
         </div>
       </div>
 
+      <!-- 핵심 개념 1분 정리 -->
+      <article data-concept-guide class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="space-y-1">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="book-open" class="w-5 h-5 text-indigo-600"></i>
+            <span>핵심 개념 1분 정리</span>
+          </h2>
+          <p class="text-sm text-slate-600 leading-relaxed">코딩하다 빨간 에러가 뜨는 건 누구나 겪는 자연스러운 과정이에요. 에러 메시지는 '어디서, 왜 멈췄는지' 알려주는 가장 고마운 힌트입니다.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="p-4 rounded-xl border bg-rose-50 border-rose-200 space-y-1.5">
+            <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
+              <i data-lucide="search" class="w-4 h-4 text-rose-600 shrink-0"></i>
+              <span>1. 대표 에러 3종 구별하기</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">ReferenceError는 변수 오타, TypeError는 빈 값(null) 사용, SyntaxError는 괄호·따옴표 누락이에요.</p>
+            <p class="text-sm font-semibold text-rose-600 pt-0.5">예: socre ≠ score 철자 하나 차이!</p>
+          </div>
+          <div class="p-4 rounded-xl border bg-indigo-50 border-indigo-200 space-y-1.5">
+            <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
+              <i data-lucide="scissors" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+              <span>2. 전체 수정 대신 바뀐 줄만!</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">AI에게 '다 다시 써줘'라고 하면 멀쩡하던 다른 기능까지 바뀔 수 있어 원인과 해당 줄만 먼저 물어야 해요.</p>
+            <p class="text-sm font-semibold text-indigo-600 pt-0.5">예: '바뀐 줄만 보여줘' 조건 필수</p>
+          </div>
+          <div class="p-4 rounded-xl border bg-emerald-50 border-emerald-200 space-y-1.5">
+            <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
+              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+              <span>3. 고친 뒤 도미노 버그 확인</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">하나를 고치면 옆 기능이 깨지는 일이 잦습니다. 수정 후 기존 핵심 기능이 잘 되는지 꼭 다시 눌러보세요.</p>
+            <p class="text-sm font-semibold text-emerald-600 pt-0.5">예: 점수 수정 후 타이머·랭킹 재확인(회귀 테스트)</p>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 flex items-start gap-2.5 text-sm text-indigo-950 leading-relaxed">
+          <i data-lucide="lightbulb" class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5"></i>
+          <span><strong>핵심 포인트:</strong> 에러를 AI에게 물어볼 때는 ①에러 메시지 원문 ②문제가 난 코드 ③'바뀐 줄만' 조건, 이 3가지를 함께 주세요.</span>
+        </div>
+        <p class="text-sm text-slate-600 flex items-center gap-2">
+          <i data-lucide="arrow-down-circle" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+          <span><strong>직접 해보기:</strong> A·B·C 세 가지 버그 버튼을 차례로 누르고, 에러 로그의 핵심 단어를 단서 삼아 정답 패치를 골라보세요.</span>
+        </p>
+      </article>
+
       <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2"><i data-lucide="shield-alert" class="w-5 h-5 text-rose-500"></i><span>3대 에러 버그 헌터</span></h2>
@@ -84,6 +129,7 @@
 [에러]: Uncaught ReferenceError: socre is not defined
 [코드]: socre += points;</div>
         <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> "바뀐 줄만" 달라고 하면 다른 멀쩡한 코드가 망가지는 사고를 막을 수 있습니다.</p>
+        <p data-compare-tip class="text-sm text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5"><strong>비교 포인트:</strong> 전체 코드 대신 딱 수정된 줄만 설명받을 때 얼마나 읽기 쉬운지 느껴보세요.</p>
       </article>
       <article data-mission-card="1" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
         <div class="flex items-center justify-between gap-3"><h3 class="text-base font-bold text-slate-900">미션 2. 고친 뒤 재발 방지 체크리스트 뽑기</h3><button type="button" onclick="copyPromptText(this, 'prompt-2')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer"><i data-lucide="copy" class="w-4 h-4"></i><span>복사</span></button></div>
@@ -91,11 +137,13 @@
 이 수정 때문에 다른 기능이 망가지지 않았는지 확인할
 회귀 테스트 항목 3가지만 번호 목록으로 써줘.</div>
         <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> 하나 고치다 둘 깨지는 도미노 버그를 막는 가장 빠른 습관입니다.</p>
+        <p data-compare-tip class="text-sm text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5"><strong>비교 포인트:</strong> AI가 뽑아준 회귀 테스트 3가지를 실제로 하나씩 클릭해 통과하는지 확인하세요.</p>
       </article>
       <article data-mission-card="2" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
         <div class="flex items-center justify-between gap-3"><h3 class="text-base font-bold text-slate-900">미션 3. 코드 수정 금지 리뷰 요청</h3><button type="button" onclick="copyPromptText(this, 'prompt-3')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer"><i data-lucide="copy" class="w-4 h-4"></i><span>복사</span></button></div>
         <div id="prompt-3" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">이 코드는 수정하지 말고, 나중에 버그가 터질 것 같은 위험한 부분 2곳만 짚어줘.</div>
         <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> 사고가 터지기 전에 미리 예방 점검을 받을 수 있어요.</p>
+        <p data-compare-tip class="text-sm text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5"><strong>비교 포인트:</strong> 수정하지 않고 리뷰만 받았을 때 미리 발견되는 위험 요소가 있는지 살펴보세요.</p>
       </article>
       <div class="flex items-center justify-between">
         <button type="button" onclick="switchStage('stage1')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer"><i data-lucide="arrow-left" class="w-4 h-4"></i><span>이전: 핵심&amp;실습</span></button>

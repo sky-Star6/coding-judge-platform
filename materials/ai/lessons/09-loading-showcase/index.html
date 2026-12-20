@@ -49,6 +49,51 @@
         </div>
       </div>
 
+      <!-- 핵심 개념 1분 정리 -->
+      <article data-concept-guide class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="space-y-1">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="book-open" class="w-5 h-5 text-indigo-600"></i>
+            <span>핵심 개념 1분 정리</span>
+          </h2>
+          <p class="text-sm text-slate-600 leading-relaxed">기능이 다 돌아가도 데이터를 기다리는 동안 화면이 하얗게 멈춰 있거나 에러가 그대로 노출되면 사용자는 고장 났다고 생각합니다.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="p-4 rounded-xl border bg-indigo-50 border-indigo-200 space-y-1.5">
+            <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
+              <i data-lucide="loader" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+              <span>1. 로딩 중 (Loading)</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">응답을 기다리는 0.5~2초 동안 깜빡이는 스켈레톤 박스나 '불러오는 중' 표시를 먼저 보여줘요.</p>
+            <p class="text-sm font-semibold text-indigo-600 pt-0.5">예: 빈 화면보다 훨씬 빠르고 안정적으로 느껴짐</p>
+          </div>
+          <div class="p-4 rounded-xl border bg-slate-100 border-slate-300 space-y-1.5">
+            <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
+              <i data-lucide="inbox" class="w-4 h-4 text-slate-700 shrink-0"></i>
+              <span>2. 빈 결과 (Empty)</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">에러는 아니지만 검색 결과가 0개일 때, '결과가 없어요'라는 친절한 안내 문구를 띄워줍니다.</p>
+            <p class="text-sm font-semibold text-slate-700 pt-0.5">예: 사용자가 오타나 다른 키워드로 재시도 가능</p>
+          </div>
+          <div class="p-4 rounded-xl border bg-rose-50 border-rose-200 space-y-1.5">
+            <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
+              <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600 shrink-0"></i>
+              <span>3. 에러 (Error) & 복구</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">연결이 실패하면 원인을 짧게 알리고, 새로고침 없이 바로 복구할 수 있는 '다시 시도' 버튼을 둬요.</p>
+            <p class="text-sm font-semibold text-rose-600 pt-0.5">예: 에러 화면 안에 재요청 버튼 배치!</p>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 flex items-start gap-2.5 text-sm text-indigo-950 leading-relaxed">
+          <i data-lucide="lightbulb" class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5"></i>
+          <span><strong>핵심 포인트:</strong> 좋은 웹앱은 성공 화면 하나만 만들지 않고 '로딩 · 성공 · 빈 결과 · 에러' 4가지 상태를 모두 챙깁니다.</span>
+        </div>
+        <p class="text-sm text-slate-600 flex items-center gap-2">
+          <i data-lucide="arrow-down-circle" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+          <span><strong>직접 해보기:</strong> 4개의 상태 버튼을 순서대로 눌러보고, 에러 화면에서 '다시 시도' 버튼을 눌러 성공으로 바뀌는지 체험해 보세요.</span>
+        </p>
+      </article>
+
       <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
         <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2"><i data-lucide="sliders" class="w-5 h-5 text-indigo-600"></i><span>4가지 UI 상태 체험기</span></h2>
         <div class="flex flex-wrap gap-2">
@@ -77,18 +122,21 @@
         <div id="prompt-1" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">API 응답을 기다리는 동안 빈 화면 대신
 회색 박스 3개가 부드럽게 깜빡이는 스켈레톤 UI를 CSS로 만들어줘.</div>
         <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> 빈 화면보다 뼈대 박스를 보여주면 체감 대기 시간이 훨씬 짧아집니다.</p>
+        <p data-compare-tip class="text-sm text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5"><strong>비교 포인트:</strong> 실제 API 호출 전후로 스켈레톤 박스가 보였다가 자연스럽게 카드로 바뀌는지 보세요.</p>
       </article>
       <article data-mission-card="1" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
         <div class="flex items-center justify-between gap-3"><h3 class="text-base font-bold text-slate-900">미션 2. 에러 시 "다시 시도" 버튼 연결</h3><button type="button" onclick="copyPromptText(this, 'prompt-2')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer"><i data-lucide="copy" class="w-4 h-4"></i><span>복사</span></button></div>
         <div id="prompt-2" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">데이터 호출이 실패했을 때 빨간 에러 문구와 함께
 누르면 API를 다시 부르는 "다시 시도" 버튼을 추가해줘.</div>
         <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> 사용자가 새로고침을 누르지 않아도 앱 안에서 바로 복구됩니다.</p>
+        <p data-compare-tip class="text-sm text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5"><strong>비교 포인트:</strong> 인터넷을 잠깐 끄거나 주소를 망가뜨려 '다시 시도' 버튼이 진짜 뜨는지 테스트하세요.</p>
       </article>
       <article data-mission-card="2" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
         <div class="flex items-center justify-between gap-3"><h3 class="text-base font-bold text-slate-900">미션 3. 30초 앱 소개 문구 쓰기</h3><button type="button" onclick="copyPromptText(this, 'prompt-3')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer"><i data-lucide="copy" class="w-4 h-4"></i><span>복사</span></button></div>
         <div id="prompt-3" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">내가 만든 [앱 이름]을 친구에게 30초 만에 소개하는 발표 대본을 써줘.
 구성: 1) 어떤 문제를 해결하는지 2) 핵심 기능 1개 3) 아쉬운 점 1개</div>
         <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> 길게 설명하는 것보다 핵심 3줄 구조가 훨씬 기억에 남습니다.</p>
+        <p data-compare-tip class="text-sm text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5"><strong>비교 포인트:</strong> 완성된 30초 발표 대본을 소리 내어 읽으며 실제로 30초 안에 끝나는지 재보세요.</p>
       </article>
       <div class="flex items-center justify-between">
         <button type="button" onclick="switchStage('stage1')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer"><i data-lucide="arrow-left" class="w-4 h-4"></i><span>이전: 핵심&amp;실습</span></button>

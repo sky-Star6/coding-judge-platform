@@ -49,6 +49,51 @@
         </div>
       </div>
 
+      <!-- 핵심 개념 1분 정리 -->
+      <article data-concept-guide class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="space-y-1">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="book-open" class="w-5 h-5 text-indigo-600"></i>
+            <span>핵심 개념 1분 정리</span>
+          </h2>
+          <p class="text-sm text-slate-600 leading-relaxed">지금까지는 내 코드 안에 적은 가짜 데이터만 썼지만, 오픈 API를 연결하면 실제 세상의 최신 정보를 내 웹앱에 띄울 수 있습니다.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="p-4 rounded-xl border bg-indigo-50 border-indigo-200 space-y-1.5">
+            <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
+              <i data-lucide="utensils" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+              <span>1. API는 주문 받는 웨이터</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">우리가 특정 주소(URL)로 데이터를 요청하면, 서버가 약속된 형식의 데이터를 가져다주는 창구예요.</p>
+            <p class="text-sm font-semibold text-indigo-600 pt-0.5">예: GET /school/lunch → 오늘 급식 메뉴</p>
+          </div>
+          <div class="p-4 rounded-xl border bg-cyan-50 border-cyan-200 space-y-1.5">
+            <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
+              <i data-lucide="braces" class="w-4 h-4 text-cyan-700 shrink-0"></i>
+              <span>2. JSON은 정리된 도시락</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">대부분의 API는 { "이름": 값 } 모양의 JSON으로 답합니다. 자바스크립트에서는 점(.)으로 쉽게 꺼내 써요.</p>
+            <p class="text-sm font-semibold text-cyan-700 pt-0.5">예: data.name, data.weather.temp</p>
+          </div>
+          <div class="p-4 rounded-xl border bg-amber-50 border-amber-200 space-y-1.5">
+            <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
+              <i data-lucide="shield-alert" class="w-4 h-4 text-amber-700 shrink-0"></i>
+              <span>3. 실패 대비(try / catch)</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">인터넷이 잠깐 끊기거나 서버가 느릴 수 있어요. 에러가 나도 화면이 멈추지 않게 예외 처리를 붙입니다.</p>
+            <p class="text-sm font-semibold text-amber-700 pt-0.5">예: 실패 시 '잠시 후 다시 시도' 안내</p>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 flex items-start gap-2.5 text-sm text-indigo-950 leading-relaxed">
+          <i data-lucide="lightbulb" class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5"></i>
+          <span><strong>핵심 포인트:</strong> 어떤 API든 순서는 항상 똑같습니다: ①주소로 요청(fetch) ②JSON으로 변환 ③원하는 칸 꺼내 화면에 표시.</span>
+        </div>
+        <p class="text-sm text-slate-600 flex items-center gap-2">
+          <i data-lucide="arrow-down-circle" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+          <span><strong>직접 해보기:</strong> 세 가지 가상 요청 버튼을 눌러 왼쪽의 JSON 원본 데이터와 오른쪽 화면 카드가 어떻게 짝지어지는지 살펴보세요.</span>
+        </p>
+      </article>
+
       <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
         <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2"><i data-lucide="send" class="w-5 h-5 text-indigo-600"></i><span>가상 API 요청/응답 탐색기</span></h2>
         <div class="flex flex-wrap gap-2">
@@ -87,18 +132,21 @@
 
 { "city": "Seoul", "weather": { "temp": 18, "sky": "맑음" } }</div>
         <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> 중첩된 JSON(data.weather.temp)을 직접 물어보면 실수가 사라집니다.</p>
+        <p data-compare-tip class="text-sm text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5"><strong>비교 포인트:</strong> 중첩된 객체({ weather: { temp } })에서 점을 몇 번 찍어 꺼내는지 확인해 보세요.</p>
       </article>
       <article data-mission-card="1" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
         <div class="flex items-center justify-between gap-3"><h3 class="text-base font-bold text-slate-900">미션 2. API 키 필요 없는 무료 API 추천받기</h3><button type="button" onclick="copyPromptText(this, 'prompt-2')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer"><i data-lucide="copy" class="w-4 h-4"></i><span>복사</span></button></div>
         <div id="prompt-2" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">중학생 프로젝트용으로 API 키 발급 없이 브라우저에서 바로 호출 가능한
 무료 오픈 API 3개와 테스트 URL을 표로 정리해줘.</div>
         <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> 복잡한 회원가입 없이도 진짜 데이터를 연결할 수 있는 API를 바로 찾습니다.</p>
+        <p data-compare-tip class="text-sm text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5"><strong>비교 포인트:</strong> 추천받은 무료 API URL을 새 브라우저 탭에 직접 붙여넣어 진짜 JSON을 구경해 보세요.</p>
       </article>
       <article data-mission-card="2" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
         <div class="flex items-center justify-between gap-3"><h3 class="text-base font-bold text-slate-900">미션 3. fetch 에러 안전하게 막기</h3><button type="button" onclick="copyPromptText(this, 'prompt-3')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer"><i data-lucide="copy" class="w-4 h-4"></i><span>복사</span></button></div>
         <div id="prompt-3" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">fetch()로 데이터를 불러올 때 인터넷이 끊기면
 "잠시 후 다시 시도해 주세요"라고 표시하는 try/catch 예제를 짧게 짜줘.</div>
         <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> 실제 서비스는 항상 실패할 상황을 대비해야 멈추지 않습니다.</p>
+        <p data-compare-tip class="text-sm text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5"><strong>비교 포인트:</strong> 주소를 일부러 틀리게 적었을 때 try/catch가 에러를 예쁘게 잡아주는지 시험해 보세요.</p>
       </article>
       <div class="flex items-center justify-between">
         <button type="button" onclick="switchStage('stage1')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer"><i data-lucide="arrow-left" class="w-4 h-4"></i><span>이전: 핵심&amp;실습</span></button>

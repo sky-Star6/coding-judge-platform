@@ -49,6 +49,51 @@
         </div>
       </div>
 
+      <!-- 핵심 개념 1분 정리 -->
+      <article data-concept-guide class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="space-y-1">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="book-open" class="w-5 h-5 text-indigo-600"></i>
+            <span>핵심 개념 1분 정리</span>
+          </h2>
+          <p class="text-sm text-slate-600 leading-relaxed">챗봇의 기본 동작은 의외로 단순합니다. 사용자가 보낸 문장에 아는 키워드가 있는지 찾고, 있으면 답변을·없으면 기본 안내를 돌려주는 거예요.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="p-4 rounded-xl border bg-indigo-50 border-indigo-200 space-y-1.5">
+            <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
+              <i data-lucide="search" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+              <span>1. 키워드 매칭 원리</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">사용자 문장 안에 미리 등록한 단어(예: '급식', '힌트')가 들어있는지 includes()로 검사해 답을 골라요.</p>
+            <p class="text-sm font-semibold text-indigo-600 pt-0.5">예: '오늘 급식 뭐야?' → '급식' 발견 → 급식 답변!</p>
+          </div>
+          <div class="p-4 rounded-xl border bg-cyan-50 border-cyan-200 space-y-1.5">
+            <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
+              <i data-lucide="mouse-pointer-click" class="w-4 h-4 text-cyan-700 shrink-0"></i>
+              <span>2. 빠른 질문 칩(추천 버튼)</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">빈 입력창만 있으면 사용자가 뭘 물어야 할지 막막해요. 자주 묻는 질문 3개를 버튼으로 놓아두면 친절해요.</p>
+            <p class="text-sm font-semibold text-cyan-700 pt-0.5">예: [안녕] [급식 뭐야?] [코딩 힌트 줘]</p>
+          </div>
+          <div class="p-4 rounded-xl border bg-emerald-50 border-emerald-200 space-y-1.5">
+            <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
+              <i data-lucide="corner-down-left" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+              <span>3. 폴백 & 자연스러운 지연</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">모르는 말은 폴백 멘트로 답하고, 0.2~0.5초 '생각 중' 지연을 주면 진짜 대화하는 느낌이 살아나요.</p>
+            <p class="text-sm font-semibold text-emerald-600 pt-0.5">예: setTimeout()으로 부드럽게 말풍선 출력</p>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 flex items-start gap-2.5 text-sm text-indigo-950 leading-relaxed">
+          <i data-lucide="lightbulb" class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5"></i>
+          <span><strong>핵심 포인트:</strong> 처음에는 작게 3~5개 규칙으로 시작하고, 친구들이 실제로 물어본 질문을 하나씩 추가하면 금방 똑똑한 챗봇이 됩니다.</span>
+        </div>
+        <p class="text-sm text-slate-600 flex items-center gap-2">
+          <i data-lucide="arrow-down-circle" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+          <span><strong>직접 해보기:</strong> 추천 버튼을 눌러 대화해 본 뒤, 아래 '새 지식 가르치기'로 나만의 키워드(예: 숙제)를 추가해 바로 물어보세요!</span>
+        </p>
+      </article>
+
       <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
         <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2"><i data-lucide="sparkles" class="w-5 h-5 text-indigo-600"></i><span>미니 AI 챗봇 실험실 (직접 학습 가능)</span></h2>
         <div class="flex flex-wrap gap-2">
@@ -93,18 +138,21 @@
         <div id="prompt-1" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">HTML 파일 1개로 작동하는 "학교 생활 도우미 챗봇"을 만들어줘.
 기능: 말풍선 UI, 빠른 질문 버튼 3개, 엔터키 전송, 규칙 배열 검색.</div>
         <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> 필요한 핵심 기능 4가지만 딱 적으면 군더더기 없는 코드가 나옵니다.</p>
+        <p data-compare-tip class="text-sm text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5"><strong>비교 포인트:</strong> 엔터키 전송과 전송 버튼 클릭 두 가지가 모두 편하게 작동하는지 확인하세요.</p>
       </article>
       <article data-mission-card="1" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
         <div class="flex items-center justify-between gap-3"><h3 class="text-base font-bold text-slate-900">미션 2. 타이핑 중... 효과 넣기</h3><button type="button" onclick="copyPromptText(this, 'prompt-2')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer"><i data-lucide="copy" class="w-4 h-4"></i><span>복사</span></button></div>
         <div id="prompt-2" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">챗봇이 답하기 전 0.5초 동안 "생각 중..." 표시를 띄웠다가
 말풍선이 부드럽게 나타나도록 코드를 수정해줘.</div>
         <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> 아주 짧은 지연 효과가 실제 AI와 대화하는 느낌을 크게 살려줍니다.</p>
+        <p data-compare-tip class="text-sm text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5"><strong>비교 포인트:</strong> 답변이 바로 튀어나올 때와 0.5초 지연이 있을 때 체감 차이를 비교해 보세요.</p>
       </article>
       <article data-mission-card="2" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
         <div class="flex items-center justify-between gap-3"><h3 class="text-base font-bold text-slate-900">미션 3. 대화 내용 localStorage 저장</h3><button type="button" onclick="copyPromptText(this, 'prompt-3')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer"><i data-lucide="copy" class="w-4 h-4"></i><span>복사</span></button></div>
         <div id="prompt-3" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">새로고침해도 이전 채팅 기록이 남아있도록 localStorage에 저장하고,
 "대화 지우기" 버튼을 하나 추가해줘.</div>
         <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> 5강에서 배운 저장 기술을 챗봇에도 그대로 재사용할 수 있어요.</p>
+        <p data-compare-tip class="text-sm text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5"><strong>비교 포인트:</strong> 브라우저를 새로고침해도 이전 채팅이 그대로 남아 있는지, '대화 지우기'가 되는지 확인하세요.</p>
       </article>
       <div class="flex items-center justify-between">
         <button type="button" onclick="switchStage('stage1')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer"><i data-lucide="arrow-left" class="w-4 h-4"></i><span>이전: 핵심&amp;실습</span></button>

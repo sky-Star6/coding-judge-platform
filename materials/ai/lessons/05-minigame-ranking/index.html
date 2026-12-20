@@ -49,6 +49,51 @@
         </div>
       </div>
 
+      <!-- 핵심 개념 1분 정리 -->
+      <article data-concept-guide class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="space-y-1">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="book-open" class="w-5 h-5 text-indigo-600"></i>
+            <span>핵심 개념 1분 정리</span>
+          </h2>
+          <p class="text-sm text-slate-600 leading-relaxed">점수만 오르고 끝나는 화면보다, 제한 시간 타이머와 '최고 기록 랭킹'이 붙어 있으면 친구들과 경쟁하며 계속 하게 됩니다.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="p-4 rounded-xl border bg-indigo-50 border-indigo-200 space-y-1.5">
+            <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
+              <i data-lucide="timer" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+              <span>1. 타이머로 게임 흐름 제어</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">setInterval()은 정해진 간격(1초)마다 코드를 반복 실행하고, 시간이 0이 되면 clearInterval()로 멈춰요.</p>
+            <p class="text-sm font-semibold text-indigo-600 pt-0.5">예: 5초 → 4초 → ... → 0초 '게임 종료!'</p>
+          </div>
+          <div class="p-4 rounded-xl border bg-emerald-50 border-emerald-200 space-y-1.5">
+            <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
+              <i data-lucide="database" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+              <span>2. localStorage는 브라우저 금고</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">서버가 없어도 브라우저 안에 기록을 저장해 두어 페이지를 새로고침해도 랭킹이 살아 남습니다.</p>
+            <p class="text-sm font-semibold text-emerald-600 pt-0.5">예: localStorage.setItem('rank', data)</p>
+          </div>
+          <div class="p-4 rounded-xl border bg-amber-50 border-amber-200 space-y-1.5">
+            <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
+              <i data-lucide="braces" class="w-4 h-4 text-amber-700 shrink-0"></i>
+              <span>3. 배열은 문자열로 바꿔 저장</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">localStorage는 글자만 담을 수 있어서 JSON.stringify()로 바꾸고, 꺼낼 땐 JSON.parse()로 되돌려요.</p>
+            <p class="text-sm font-semibold text-amber-700 pt-0.5">예: [{name:'코딩냥', score:30}] ↔ 문자열</p>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 flex items-start gap-2.5 text-sm text-indigo-950 leading-relaxed">
+          <i data-lucide="lightbulb" class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5"></i>
+          <span><strong>핵심 포인트:</strong> 저장(Save)과 정렬(Sort)을 분리하고 상위 5개만 자르면(slice(0, 5)) 깔끔한 랭킹 보드가 완성됩니다.</span>
+        </div>
+        <p class="text-sm text-slate-600 flex items-center gap-2">
+          <i data-lucide="arrow-down-circle" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+          <span><strong>직접 해보기:</strong> 5초 동안 열심히 클릭한 뒤 닉네임을 저장하고, 브라우저를 새로고침해도 기록이 남는지 시험해 보세요.</span>
+        </p>
+      </article>
+
       <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2"><i data-lucide="zap" class="w-5 h-5 text-indigo-600"></i><span>5초 스피드 클릭 &amp; 랭킹 보드</span></h2>
@@ -96,18 +141,21 @@
         <div id="prompt-1" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">5초 클릭 미니 게임에 "피버 타임"을 추가하고 싶어.
 10번 클릭할 때마다 2초 동안 점수가 2배로 오르는 JS 코드를 작성해줘.</div>
         <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> 목표 조건(10번마다)과 보상(2초간 2배)을 수치로 적으면 즉시 쓸 수 있는 코드가 나옵니다.</p>
+        <p data-compare-tip class="text-sm text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5"><strong>비교 포인트:</strong> 10번 클릭 시 2초 동안 점수가 실제로 +2씩 오르는지 타이머와 함께 확인하세요.</p>
       </article>
       <article data-mission-card="1" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
         <div class="flex items-center justify-between gap-3"><h3 class="text-base font-bold text-slate-900">미션 2. localStorage 랭킹 TOP 5</h3><button type="button" onclick="copyPromptText(this, 'prompt-2')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer"><i data-lucide="copy" class="w-4 h-4"></i><span>복사</span></button></div>
         <div id="prompt-2" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">브라우저 localStorage에 { name, score } 배열을 저장하고,
 점수 높은 순서로 TOP 5만 남기는 saveScore 함수를 만들어줘.</div>
         <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> 서버 없이도 새로고침 후 점수가 남아 진짜 게임처럼 보입니다.</p>
+        <p data-compare-tip class="text-sm text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5"><strong>비교 포인트:</strong> 동점이거나 6등이 생겼을 때 TOP 5가 점수 높은 순서대로 유지되는지 살펴보세요.</p>
       </article>
       <article data-mission-card="2" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
         <div class="flex items-center justify-between gap-3"><h3 class="text-base font-bold text-slate-900">미션 3. HTML 파일 1개짜리 미니 게임</h3><button type="button" onclick="copyPromptText(this, 'prompt-3')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer"><i data-lucide="copy" class="w-4 h-4"></i><span>복사</span></button></div>
         <div id="prompt-3" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">마우스로 떨어지는 별을 잡는 30초 미니 게임을
 외부 이미지 없이 이모지/도형만 써서 HTML 파일 1개로 완성해줘.</div>
         <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> "외부 이미지 없이" 조건을 주면 깨진 이미지가 없는 완성본이 나옵니다.</p>
+        <p data-compare-tip class="text-sm text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5"><strong>비교 포인트:</strong> 외부 이미지 없이 이모지와 CSS만으로 화면이 깔끔하게 뜨는지 열어보세요.</p>
       </article>
       <div class="flex items-center justify-between">
         <button type="button" onclick="switchStage('stage1')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer"><i data-lucide="arrow-left" class="w-4 h-4"></i><span>이전: 핵심&amp;실습</span></button>

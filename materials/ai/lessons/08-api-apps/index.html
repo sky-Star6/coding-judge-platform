@@ -49,6 +49,51 @@
         </div>
       </div>
 
+      <!-- 핵심 개념 1분 정리 -->
+      <article data-concept-guide class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="space-y-1">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="book-open" class="w-5 h-5 text-indigo-600"></i>
+            <span>핵심 개념 1분 정리</span>
+          </h2>
+          <p class="text-sm text-slate-600 leading-relaxed">급식·포켓몬·날씨 앱은 겉모습만 다를 뿐, 안쪽 원리는 7강에서 배운 fetch() → JSON → 카드 출력과 100% 같습니다.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="p-4 rounded-xl border bg-emerald-50 border-emerald-200 space-y-1.5">
+            <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
+              <i data-lucide="utensils" class="w-4 h-4 text-emerald-700 shrink-0"></i>
+              <span>1. 급식 앱 (공공데이터)</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">날짜·학교 코드를 넣어 메뉴와 칼로리, 알레르기 번호를 받아 깔끔한 식단 카드로 보여줘요.</p>
+            <p class="text-sm font-semibold text-emerald-700 pt-0.5">예: row[0].DDISH_NM으로 메뉴 꺼내기</p>
+          </div>
+          <div class="p-4 rounded-xl border bg-amber-50 border-amber-200 space-y-1.5">
+            <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
+              <i data-lucide="sparkles" class="w-4 h-4 text-amber-700 shrink-0"></i>
+              <span>2. 포켓몬 도감 (PokéAPI)</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">API 키가 필요 없어 연습하기 최고! 이름이나 번호로 그림·타입·키·몸무게를 바로 불러옵니다.</p>
+            <p class="text-sm font-semibold text-amber-700 pt-0.5">예: /pokemon/pikachu → 이미지와 스탯</p>
+          </div>
+          <div class="p-4 rounded-xl border bg-sky-50 border-sky-200 space-y-1.5">
+            <div class="flex items-center gap-2 font-bold text-slate-900 text-sm">
+              <i data-lucide="cloud-sun" class="w-4 h-4 text-sky-700 shrink-0"></i>
+              <span>3. 날씨 옷차림 (Open-Meteo)</span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">도시의 위도·경도 좌표로 현재 기온을 가져오고, 숫자에 따라 추천 옷차림을 알려주는 생활 앱이에요.</p>
+            <p class="text-sm font-semibold text-sky-700 pt-0.5">예: 20°C 이상 → 얇은 긴팔/반팔 추천</p>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 flex items-start gap-2.5 text-sm text-indigo-950 leading-relaxed">
+          <i data-lucide="lightbulb" class="w-4 h-4 text-indigo-600 shrink-0 mt-0.5"></i>
+          <span><strong>핵심 포인트:</strong> 하나의 API 패턴만 제대로 익히면, 주소(URL)와 꺼낼 키 이름만 바꿔 세상의 어떤 앱이든 만들 수 있습니다.</span>
+        </div>
+        <p class="text-sm text-slate-600 flex items-center gap-2">
+          <i data-lucide="arrow-down-circle" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+          <span><strong>직접 해보기:</strong> 아래 3개 탭(급식·포켓몬·날씨) 중 가장 마음에 드는 주제를 골라 버튼과 fetch 코드를 직접 확인해 보세요.</span>
+        </p>
+      </article>
+
       <!-- 3탭 골라 만들기 스튜디오 -->
       <article class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -136,18 +181,21 @@ console.log(data.current_weather.temperature + "°C");</pre>
         <div id="prompt-1" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">HTML 파일 1개로 "오늘의 급식 카드" 웹앱을 만들어줘.
 임시 메뉴 데이터 3일 치를 넣고, 별점(1~5)을 눌러 저장할 수 있게 해줘.</div>
         <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> 먼저 임시 데이터로 화면을 완성한 뒤 실제 API만 연결하면 훨씬 쉽습니다.</p>
+        <p data-compare-tip class="text-sm text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5"><strong>비교 포인트:</strong> 먼저 샘플 데이터로 예쁜 카드를 완성하면 나중에 실제 API만 갈아 끼우면 끝나요.</p>
       </article>
       <article data-mission-card="1" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
         <div class="flex items-center justify-between gap-3"><h3 class="text-base font-bold text-slate-900">미션 2. PokéAPI 실시간 도감</h3><button type="button" onclick="copyPromptText(this, 'prompt-2')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer"><i data-lucide="copy" class="w-4 h-4"></i><span>복사</span></button></div>
         <div id="prompt-2" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">PokéAPI(https://pokeapi.co/api/v2/pokemon/{이름})를 호출해서
 검색한 포켓몬의 그림, 타입, 키, 몸무게를 카드로 띄우는 HTML 파일 1개를 만들어줘.</div>
         <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> API 키가 전혀 필요 없어 브라우저에서 열자마자 진짜 데이터가 나옵니다.</p>
+        <p data-compare-tip class="text-sm text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5"><strong>비교 포인트:</strong> 검색창에 'eevee'나 'gengar'처럼 다른 포켓몬 영문 이름을 넣어 테스트해 보세요.</p>
       </article>
       <article data-mission-card="2" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
         <div class="flex items-center justify-between gap-3"><h3 class="text-base font-bold text-slate-900">미션 3. 기온별 옷차림 추천기</h3><button type="button" onclick="copyPromptText(this, 'prompt-3')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-bold shrink-0 cursor-pointer"><i data-lucide="copy" class="w-4 h-4"></i><span>복사</span></button></div>
         <div id="prompt-3" class="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm text-slate-800 leading-relaxed whitespace-pre-wrap select-all">Open-Meteo API로 서울 현재 기온을 가져오고,
 기온에 따라 추천 옷차림을 한 줄로 보여주는 HTML 파일 1개를 짜줘.</div>
         <p class="text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-3"><strong>왜 먹힐까?</strong> 숫자 데이터(기온)를 생활 정보(옷차림)로 바꾸면 진짜 유용한 도구가 됩니다.</p>
+        <p data-compare-tip class="text-sm text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5"><strong>비교 포인트:</strong> 서울 외에 다른 도시 위도·경도로 바꿔 기온에 따른 옷차림이 달라지는지 확인하세요.</p>
       </article>
       <div class="flex items-center justify-between">
         <button type="button" onclick="switchStage('stage1')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer"><i data-lucide="arrow-left" class="w-4 h-4"></i><span>이전: 핵심&amp;실습</span></button>
