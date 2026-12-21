@@ -1,0 +1,591 @@
+{
+  "name": "엔트리 실습 - 햄버거 가게 타이쿤",
+  "speed": 60,
+  "scenes": [
+    {
+      "id": "sc_p39",
+      "name": "장면 1"
+    }
+  ],
+  "variables": [
+    {
+      "id": "var_p39_sales",
+      "name": "매출",
+      "value": "0",
+      "variableType": "variable",
+      "visible": true,
+      "isCloud": false,
+      "object": null,
+      "x": -228,
+      "y": -124
+    },
+    {
+      "id": "var_p39_time",
+      "name": "남은시간",
+      "value": "60",
+      "variableType": "variable",
+      "visible": true,
+      "isCloud": false,
+      "object": null,
+      "x": -110,
+      "y": -124
+    },
+    {
+      "id": "var_p39_idx",
+      "name": "번호",
+      "value": "1",
+      "variableType": "variable",
+      "visible": false,
+      "isCloud": false,
+      "object": null,
+      "x": 150,
+      "y": 126
+    },
+    {
+      "id": "var_p39_ok",
+      "name": "정답여부",
+      "value": "1",
+      "variableType": "variable",
+      "visible": false,
+      "isCloud": false,
+      "object": null,
+      "x": 150,
+      "y": 100
+    },
+    {
+      "id": "var_p39_kind",
+      "name": "종류",
+      "value": "1",
+      "variableType": "variable",
+      "visible": false,
+      "isCloud": false,
+      "object": null,
+      "x": 150,
+      "y": 74
+    },
+    {
+      "id": "var_p39_active",
+      "name": "영업중",
+      "value": "1",
+      "variableType": "variable",
+      "visible": false,
+      "isCloud": false,
+      "object": null,
+      "x": 150,
+      "y": 48
+    },
+    {
+      "id": "list_p39_order",
+      "name": "주문서",
+      "value": 0,
+      "variableType": "list",
+      "visible": true,
+      "isCloud": false,
+      "object": null,
+      "x": -108,
+      "y": -94,
+      "width": 108,
+      "height": 148,
+      "array": []
+    },
+    {
+      "id": "list_p39_mine",
+      "name": "내 버거",
+      "value": 0,
+      "variableType": "list",
+      "visible": true,
+      "isCloud": false,
+      "object": null,
+      "x": 12,
+      "y": -94,
+      "width": 108,
+      "height": 148,
+      "array": []
+    }
+  ],
+  "messages": [
+    {
+      "id": "msg_p39_new",
+      "name": "주문생성"
+    },
+    {
+      "id": "msg_p39_check",
+      "name": "서빙확인"
+    },
+    {
+      "id": "msg_p39_ok",
+      "name": "성공"
+    },
+    {
+      "id": "msg_p39_end",
+      "name": "영업종료"
+    }
+  ],
+  "functions": [],
+  "objects": [
+    {
+      "id": "obj_p39_bear",
+      "name": "곰(1)",
+      "script": "[[{\"id\": \"b39_0001\", \"type\": \"when_run_button_click\", \"params\": [null], \"statements\": [], \"x\": 40, \"y\": 40}]]",
+      "objectType": "sprite",
+      "rotateMethod": "free",
+      "scene": "sc_p39",
+      "lock": false,
+      "sprite": {
+        "pictures": [
+          {
+            "id": "pic_obj_p39_bear_1",
+            "name": "곰(1)_1",
+            "filename": "033d23ce607063ea79c74f2286af4b4e",
+            "imageType": "png",
+            "fileurl": "/materials/entry/assets/sprites/033d23ce607063ea79c74f2286af4b4e.png",
+            "dimension": {
+              "width": 197,
+              "height": 283,
+              "scaleX": 0.4166667,
+              "scaleY": 0.4166667
+            }
+          },
+          {
+            "id": "pic_obj_p39_bear_2",
+            "name": "곰(1)_2",
+            "filename": "b003942655f07e6179bf42ca309f2a88",
+            "imageType": "png",
+            "fileurl": "/materials/entry/assets/sprites/b003942655f07e6179bf42ca309f2a88.png",
+            "dimension": {
+              "width": 184,
+              "height": 285,
+              "scaleX": 0.4264392,
+              "scaleY": 0.4264392
+            }
+          },
+          {
+            "id": "pic_obj_p39_bear_3",
+            "name": "곰(1)_3",
+            "filename": "b0adce59e13738fbb8b206c36138ff64",
+            "imageType": "png",
+            "fileurl": "/materials/entry/assets/sprites/b0adce59e13738fbb8b206c36138ff64.png",
+            "dimension": {
+              "width": 187,
+              "height": 285,
+              "scaleX": 0.4237288,
+              "scaleY": 0.4237288
+            }
+          },
+          {
+            "id": "pic_obj_p39_bear_4",
+            "name": "곰(1)_4",
+            "filename": "8e4e377628ba61463d9a6501d7ea4ad5",
+            "imageType": "png",
+            "fileurl": "/materials/entry/assets/sprites/8e4e377628ba61463d9a6501d7ea4ad5.png",
+            "dimension": {
+              "width": 203,
+              "height": 281,
+              "scaleX": 0.4132231,
+              "scaleY": 0.4132231
+            }
+          }
+        ],
+        "sounds": []
+      },
+      "selectedPictureId": "pic_obj_p39_bear_1",
+      "entity": {
+        "x": -176,
+        "y": 0,
+        "regX": 98.5,
+        "regY": 141.5,
+        "scaleX": 0.4,
+        "scaleY": 0.4,
+        "rotation": 0,
+        "direction": 90,
+        "width": 197,
+        "height": 283,
+        "font": "undefinedpx ",
+        "visible": true
+      }
+    },
+    {
+      "id": "obj_p39_confirm",
+      "name": "확인 버튼",
+      "script": "[[{\"id\": \"b39_0002\", \"type\": \"when_object_click\", \"params\": [null], \"statements\": [], \"x\": 40, \"y\": 40}]]",
+      "objectType": "sprite",
+      "rotateMethod": "free",
+      "scene": "sc_p39",
+      "lock": false,
+      "sprite": {
+        "pictures": [
+          {
+            "id": "pic_obj_p39_confirm_1",
+            "name": "확인 버튼_1",
+            "filename": "a44f379e97b68f7fe3d3e74f00fe9e9f",
+            "imageType": "png",
+            "fileurl": "/materials/entry/assets/sprites/a44f379e97b68f7fe3d3e74f00fe9e9f.png",
+            "dimension": {
+              "width": 230,
+              "height": 176,
+              "scaleX": 0.4926108,
+              "scaleY": 0.4926108
+            }
+          }
+        ],
+        "sounds": []
+      },
+      "selectedPictureId": "pic_obj_p39_confirm_1",
+      "entity": {
+        "x": 182,
+        "y": 8,
+        "regX": 115.0,
+        "regY": 88.0,
+        "scaleX": 0.3251231,
+        "scaleY": 0.3251231,
+        "rotation": 0,
+        "direction": 90,
+        "width": 230,
+        "height": 176,
+        "font": "undefinedpx ",
+        "visible": true
+      }
+    },
+    {
+      "id": "obj_p39_reset",
+      "name": "다시하기 버튼",
+      "script": "[[{\"id\": \"b39_0003\", \"type\": \"when_object_click\", \"params\": [null], \"statements\": [], \"x\": 40, \"y\": 40}]]",
+      "objectType": "sprite",
+      "rotateMethod": "free",
+      "scene": "sc_p39",
+      "lock": false,
+      "sprite": {
+        "pictures": [
+          {
+            "id": "pic_obj_p39_reset_1",
+            "name": "다시하기 버튼_1",
+            "filename": "a38bd8c2d3e2e2ffaa00e57aa42bf231",
+            "imageType": "png",
+            "fileurl": "/materials/entry/assets/sprites/a38bd8c2d3e2e2ffaa00e57aa42bf231.png",
+            "dimension": {
+              "width": 236,
+              "height": 99,
+              "scaleX": 0.5970149,
+              "scaleY": 0.5970149
+            }
+          }
+        ],
+        "sounds": []
+      },
+      "selectedPictureId": "pic_obj_p39_reset_1",
+      "entity": {
+        "x": 182,
+        "y": -38,
+        "regX": 118.0,
+        "regY": 49.5,
+        "scaleX": 0.3701492,
+        "scaleY": 0.3701492,
+        "rotation": 0,
+        "direction": 90,
+        "width": 236,
+        "height": 99,
+        "font": "undefinedpx ",
+        "visible": true
+      }
+    },
+    {
+      "id": "obj_p39_bread",
+      "name": "빵",
+      "script": "[[{\"id\": \"b39_0004\", \"type\": \"when_object_click\", \"params\": [null], \"statements\": [], \"x\": 40, \"y\": 40}]]",
+      "objectType": "sprite",
+      "rotateMethod": "free",
+      "scene": "sc_p39",
+      "lock": false,
+      "sprite": {
+        "pictures": [
+          {
+            "id": "pic_obj_p39_bread_1",
+            "name": "빵_1",
+            "filename": "8cf149553e36d3239168605c4f0c86be",
+            "imageType": "png",
+            "fileurl": "/materials/entry/assets/sprites/8cf149553e36d3239168605c4f0c86be.png",
+            "dimension": {
+              "width": 231,
+              "height": 136,
+              "scaleX": 0.5449591,
+              "scaleY": 0.5449591
+            }
+          }
+        ],
+        "sounds": []
+      },
+      "selectedPictureId": "pic_obj_p39_bread_1",
+      "entity": {
+        "x": -180,
+        "y": -96,
+        "regX": 115.5,
+        "regY": 68.0,
+        "scaleX": 0.3160763,
+        "scaleY": 0.3160763,
+        "rotation": 0,
+        "direction": 90,
+        "width": 231,
+        "height": 136,
+        "font": "undefinedpx ",
+        "visible": true
+      }
+    },
+    {
+      "id": "obj_p39_meat",
+      "name": "고기",
+      "script": "[[{\"id\": \"b39_0005\", \"type\": \"when_object_click\", \"params\": [null], \"statements\": [], \"x\": 40, \"y\": 40}]]",
+      "objectType": "sprite",
+      "rotateMethod": "free",
+      "scene": "sc_p39",
+      "lock": false,
+      "sprite": {
+        "pictures": [
+          {
+            "id": "pic_obj_p39_meat_1",
+            "name": "고기_1",
+            "filename": "bffed6395ab49ed5455d625a02ba724c",
+            "imageType": "png",
+            "fileurl": "/materials/entry/assets/sprites/bffed6395ab49ed5455d625a02ba724c.png",
+            "dimension": {
+              "width": 207,
+              "height": 241,
+              "scaleX": 0.4464286,
+              "scaleY": 0.4464286
+            }
+          }
+        ],
+        "sounds": []
+      },
+      "selectedPictureId": "pic_obj_p39_meat_1",
+      "entity": {
+        "x": -90,
+        "y": -96,
+        "regX": 103.5,
+        "regY": 120.5,
+        "scaleX": 0.2410714,
+        "scaleY": 0.2410714,
+        "rotation": 0,
+        "direction": 90,
+        "width": 207,
+        "height": 241,
+        "font": "undefinedpx ",
+        "visible": true
+      }
+    },
+    {
+      "id": "obj_p39_cheese",
+      "name": "치즈",
+      "script": "[[{\"id\": \"b39_0006\", \"type\": \"when_object_click\", \"params\": [null], \"statements\": [], \"x\": 40, \"y\": 40}]]",
+      "objectType": "sprite",
+      "rotateMethod": "free",
+      "scene": "sc_p39",
+      "lock": false,
+      "sprite": {
+        "pictures": [
+          {
+            "id": "pic_obj_p39_cheese_1",
+            "name": "치즈_1",
+            "filename": "41b2b6ba86cb259a86cb2277a28411b7",
+            "imageType": "png",
+            "fileurl": "/materials/entry/assets/sprites/41b2b6ba86cb259a86cb2277a28411b7.png",
+            "dimension": {
+              "width": 288,
+              "height": 192,
+              "scaleX": 0.4166667,
+              "scaleY": 0.4166667
+            }
+          }
+        ],
+        "sounds": []
+      },
+      "selectedPictureId": "pic_obj_p39_cheese_1",
+      "entity": {
+        "x": 0,
+        "y": -96,
+        "regX": 144.0,
+        "regY": 96.0,
+        "scaleX": 0.225,
+        "scaleY": 0.225,
+        "rotation": 0,
+        "direction": 90,
+        "width": 288,
+        "height": 192,
+        "font": "undefinedpx ",
+        "visible": true
+      }
+    },
+    {
+      "id": "obj_p39_tomato",
+      "name": "토마토",
+      "script": "[[{\"id\": \"b39_0007\", \"type\": \"when_object_click\", \"params\": [null], \"statements\": [], \"x\": 40, \"y\": 40}]]",
+      "objectType": "sprite",
+      "rotateMethod": "free",
+      "scene": "sc_p39",
+      "lock": false,
+      "sprite": {
+        "pictures": [
+          {
+            "id": "pic_obj_p39_tomato_1",
+            "name": "토마토_1",
+            "filename": "27aa5eba9f80bcced88ed1342a0f63c8",
+            "imageType": "png",
+            "fileurl": "/materials/entry/assets/sprites/27aa5eba9f80bcced88ed1342a0f63c8.png",
+            "dimension": {
+              "width": 132,
+              "height": 117,
+              "scaleX": 0.8032129,
+              "scaleY": 0.8032129
+            }
+          }
+        ],
+        "sounds": []
+      },
+      "selectedPictureId": "pic_obj_p39_tomato_1",
+      "entity": {
+        "x": 90,
+        "y": -96,
+        "regX": 66.0,
+        "regY": 58.5,
+        "scaleX": 0.4658635,
+        "scaleY": 0.4658635,
+        "rotation": 0,
+        "direction": 90,
+        "width": 132,
+        "height": 117,
+        "font": "undefinedpx ",
+        "visible": true
+      }
+    },
+    {
+      "id": "obj_p39_cabbage",
+      "name": "배추",
+      "script": "[[{\"id\": \"b39_0008\", \"type\": \"when_object_click\", \"params\": [null], \"statements\": [], \"x\": 40, \"y\": 40}]]",
+      "objectType": "sprite",
+      "rotateMethod": "free",
+      "scene": "sc_p39",
+      "lock": false,
+      "sprite": {
+        "pictures": [
+          {
+            "id": "pic_obj_p39_cabbage_1",
+            "name": "배추_1",
+            "filename": "fceca4e5cd5d86564688321d46203f37",
+            "imageType": "png",
+            "fileurl": "/materials/entry/assets/sprites/fceca4e5cd5d86564688321d46203f37.png",
+            "dimension": {
+              "width": 217,
+              "height": 216,
+              "scaleX": 0.4618938,
+              "scaleY": 0.4618938
+            }
+          }
+        ],
+        "sounds": []
+      },
+      "selectedPictureId": "pic_obj_p39_cabbage_1",
+      "entity": {
+        "x": 180,
+        "y": -96,
+        "regX": 108.5,
+        "regY": 108.0,
+        "scaleX": 0.2494227,
+        "scaleY": 0.2494227,
+        "rotation": 0,
+        "direction": 90,
+        "width": 217,
+        "height": 216,
+        "font": "undefinedpx ",
+        "visible": true
+      }
+    },
+    {
+      "id": "obj_p39_burger",
+      "name": "햄버거",
+      "script": "[[{\"id\": \"b39_0009\", \"type\": \"when_run_button_click\", \"params\": [null], \"statements\": [], \"x\": 40, \"y\": 40}]]",
+      "objectType": "sprite",
+      "rotateMethod": "free",
+      "scene": "sc_p39",
+      "lock": false,
+      "sprite": {
+        "pictures": [
+          {
+            "id": "pic_obj_p39_burger_1",
+            "name": "햄버거_1",
+            "filename": "5129f9f24e5bea84a25edd20cd07082c",
+            "imageType": "png",
+            "fileurl": "/materials/entry/assets/sprites/5129f9f24e5bea84a25edd20cd07082c.png",
+            "dimension": {
+              "width": 380,
+              "height": 380,
+              "scaleX": 0.2631579,
+              "scaleY": 0.2631579
+            }
+          }
+        ],
+        "sounds": []
+      },
+      "selectedPictureId": "pic_obj_p39_burger_1",
+      "entity": {
+        "x": 182,
+        "y": 74,
+        "regX": 190.0,
+        "regY": 190.0,
+        "scaleX": 0.1789474,
+        "scaleY": 0.1789474,
+        "rotation": 0,
+        "direction": 90,
+        "width": 380,
+        "height": 380,
+        "font": "undefinedpx ",
+        "visible": true
+      }
+    },
+    {
+      "id": "obj_p39_bg",
+      "name": "부엌(1)",
+      "script": "[]",
+      "objectType": "sprite",
+      "rotateMethod": "free",
+      "scene": "sc_p39",
+      "lock": false,
+      "sprite": {
+        "pictures": [
+          {
+            "id": "pic_obj_p39_bg_1",
+            "name": "부엌_1",
+            "filename": "0b0ac11e29483b523b5556e0fc57d1ad",
+            "imageType": "png",
+            "fileurl": "/materials/entry/assets/sprites/0b0ac11e29483b523b5556e0fc57d1ad.png",
+            "dimension": {
+              "width": 960,
+              "height": 481,
+              "scaleX": 0.5613306,
+              "scaleY": 0.5613306
+            }
+          }
+        ],
+        "sounds": []
+      },
+      "selectedPictureId": "pic_obj_p39_bg_1",
+      "entity": {
+        "x": 0,
+        "y": 0,
+        "regX": 480.0,
+        "regY": 240.5,
+        "scaleX": 0.5613306,
+        "scaleY": 0.5613306,
+        "rotation": 0,
+        "direction": 90,
+        "width": 960,
+        "height": 481,
+        "font": "undefinedpx ",
+        "visible": true
+      }
+    }
+  ],
+  "interface": {
+    "canvasWidth": 480,
+    "menuWidth": 280,
+    "object": "obj_p39_bear"
+  }
+}
