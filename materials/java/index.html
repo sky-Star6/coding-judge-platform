@@ -3551,7 +3551,8 @@ switch (rank) {
         <!-- 3. 실습 코드 & 상세 분석 -->
         <section>
             <h2>3. 실습 코드 & 상세 분석 (Code Snippet)</h2>
-            <p>1부터 5까지 순서대로 세어주는 프로그램을 `for`문을 사용해 단 3줄로 작성해 봅시다.</p>
+            <h3>① 증가 예제 (<code>i++</code>): 1부터 5까지 올라가기</h3>
+            <p>1부터 5까지 순서대로 세어주는 프로그램을 <code>for</code>문과 <code>i++</code>를 사용해 단 3줄로 작성해 봅시다.</p>
 
             <pre><code><span class="kw">public class</span> <span class="cls">LoopFor</span> {
     <span class="kw">public static void</span> <span class="fn">main</span>(String[] args) {
@@ -3565,6 +3566,25 @@ switch (rank) {
         } <span class="cmt">// 여기서 다시 위로 올라가서 i를 1 증가(i++)시키고 조건을 검사합니다.</span>
         
         System.out.<span class="fn">println</span>(<span class="str">"운동 끝!"</span>);
+        
+    }
+}</code></pre>
+
+            <h3>② 감소 예제 (<code>i--</code>): 5부터 1까지 카운트다운</h3>
+            <p>반대로 5부터 1까지 숫자를 1씩 줄이며 거꾸로 세고 싶을 때는 <code>i--</code> 감소 연산자를 사용합니다.</p>
+
+            <pre><code><span class="kw">public class</span> <span class="cls">LoopForDown</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(String[] args) {
+        
+        <span class="cmt">// for ( 1.시작값 5 ; 2.1 이상일 때까지 ; 3.매바퀴 1씩 감소 )</span>
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">5</span>; i >= <span class="num">1</span>; i--) {
+
+            <span class="cmt">// 5, 4, 3, 2, 1 순서로 5번 반복 실행됩니다.</span>
+            System.out.<span class="fn">println</span>(<span class="str">"카운트다운: "</span> + i);
+
+        } <span class="cmt">// 여기서 다시 위로 올라가서 i를 1 감소(i--)시키고 조건을 검사합니다.</span>
+        
+        System.out.<span class="fn">println</span>(<span class="str">"로켓 발사!"</span>);
         
     }
 }</code></pre>
