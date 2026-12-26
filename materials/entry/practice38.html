@@ -109,7 +109,7 @@
                     </div>
                     <div class="edu-card-body">
                         <div class="edu-mission-lead">
-                            오른쪽 엔트리 스튜디오에서 <strong>[[묶음] 펀치 뒷모습]</strong> 오브젝트를 선택하고, <strong>[속성 &gt; 변수(점수) / 신호(시작, 끝)]</strong>를 확인한 뒤 아래 블록들을 조립해 보세요!
+                            오른쪽 엔트리 스튜디오에서 <strong>[[묶음] 펀치 뒷모습]</strong>(크기 <code>50</code>), <strong>[폭탄]</strong>(크기 <code>50</code>), <strong>[웃음 엔트리봇]</strong> 오브젝트와 <strong>[속성 &gt; 변수(점수) / 신호(시작, 끝)]</strong>을 확인한 뒤 아래 블록들을 조립해 보세요! (소리는 각 오브젝트의 <strong>[소리]</strong> 탭에서 추가할 수 있습니다.)
                         </div>
 
                         
@@ -126,12 +126,12 @@
                                 <span><strong>[시작하기 버튼을 클릭했을 때]</strong> 블록을 배치합니다.</span>
                             </div>
                             <div class="edu-block-guide-item">
-                                <span class="edu-block-tag" style="background: #10b981;">시작</span>
-                                <span><strong>[( 시작 ) 신호 보내기]</strong> 블록을 연결합니다.</span>
-                            </div>
-                            <div class="edu-block-guide-item">
                                 <span class="edu-block-tag" style="background: #8b5cf6;">움직임</span>
                                 <span><strong>[x: ( 0 ), y: ( -100 ) 위치로 이동하기]</strong> 블록을 연결합니다.</span>
+                            </div>
+                            <div class="edu-block-guide-item">
+                                <span class="edu-block-tag" style="background: #10b981;">시작</span>
+                                <span><strong>[( 시작 ) 신호 보내기]</strong> 블록을 연결합니다.</span>
                             </div>
                             <div style="margin-top: 10px; margin-bottom: 6px; font-weight: 700; color: #1e293b; font-size: 0.88rem;">
                                 (2) ( 시작 ) 신호를 받았을 때
@@ -286,8 +286,8 @@
                                 <span><strong>[( 폭탄_터진 ) 모양으로 바꾸기]</strong> 블록을 연결합니다.</span>
                             </div>
                             <div class="edu-block-guide-item indent" style="margin-left: 36px;">
-                                <span class="edu-block-tag" style="background: #0ea5e9;">흐름</span>
-                                <span><strong>[( 0.15 ) 초 기다리기]</strong> 블록을 연결합니다.</span>
+                                <span class="edu-block-tag" style="background: #67b100;">소리</span>
+                                <span><strong>[소리 ( 작은 폭발음1 ▼ ) 재생하고 기다리기]</strong> 블록을 연결합니다.</span>
                             </div>
                             <div class="edu-block-guide-item indent" style="margin-left: 36px;">
                                 <span class="edu-block-tag" style="background: #dd47d8;">자료</span>
@@ -346,6 +346,10 @@
                                 <span><strong>[모양 보이기]</strong> 블록을 연결합니다.</span>
                             </div>
                             <div class="edu-block-guide-item">
+                                <span class="edu-block-tag" style="background: #67b100;">소리</span>
+                                <span><strong>[소리 ( 소녀 웃는 소리2 ▼ ) 재생하기]</strong> 블록을 연결합니다.</span>
+                            </div>
+                            <div class="edu-block-guide-item">
                                 <span class="edu-block-tag" style="background: #0ea5e9;">흐름</span>
                                 <span><strong>[( 모든 코드 ) 멈추기]</strong> 블록을 연결합니다.</span>
                             </div>
@@ -383,9 +387,10 @@
                             </div>
                         </div>
                         <ol style="margin: 0; padding-left: 18px; color: #334155; font-size: 0.87rem; line-height: 1.7;">
-                            <li><strong>바닥 폭발 감점 &amp; 효과음</strong>: 폭탄이 아래쪽 벽에 닿으면 터진 모양으로 바뀐 뒤 <code>점수 -1</code>이 되고, [소리] 탭에서 <code>작은 폭발음 1</code>과 <code>소녀 웃는 소리 2</code>를 추가해 보세요.</li>
-                            <li><strong>보너스 타겟(5초마다 생성)</strong>: 5초마다 등장하는 특별 오브젝트를 추가해 맞추면 보너스 점수를 얻도록 만들어 보세요.</li>
-                            <li><strong>스테이지 업그레이드</strong>: 시작·종료 장면과 다음 스테이지로 갈수록 폭탄 속도와 생성 간격이 빨라지는 규칙을 추가해 보세요.</li>
+                            <li><strong>시작 및 종료 장면 만들기</strong>: 게임 시작 화면과 종료 결과 장면을 추가로 구성해 보세요.</li>
+                            <li><strong>무조건 맞춰야 하는 오브젝트 추가</strong>: <code>5</code>초마다 생성되는 특별 오브젝트를 추가해 보세요.</li>
+                            <li><strong>바닥 폭발 감점 규칙</strong>: 폭탄이 아래쪽 벽에 닿으면 터진 모양으로 바꾸고 <code>점수</code>가 <code>-1</code>이 되도록 수정해 보세요.</li>
+                            <li><strong>스테이지 만들기</strong>: 다음 스테이지로 넘어가면 폭탄이 내려오는 속도가 빨라지고 생성 간격이 짧아지도록 업그레이드해 보세요.</li>
                         </ol>
                     </div>
                 </section>
